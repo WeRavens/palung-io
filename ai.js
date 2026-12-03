@@ -98,17 +98,27 @@ async function callCloudWorkerAI(messages, { temperature = 0.25, maxTokens = 800
   }
 }
 
-async function validateAnswerWithAI(categoryTitle, categoryHint, rawInput, { timeoutMs = 6000 } = {}) {
+async function validateAnswerWithAI(categoryTitle, categoryHint, rawInput, { timeoutMs = 6000, lang = "id" } = {}) {
   if (!isEnabled()) return null;
 
-  const systemPrompt =
-    "Kamu adalah wasit kuis trivia kelangkaan berbahasa Indonesia bernama PALUNG.IO. " +
-    "Tugasmu menilai apakah jawaban pemain BENAR dan SAH untuk kategori yang diberikan. " +
-    "Balas HANYA dalam format JSON valid tanpa teks lain: " +
-    '{"valid": true/false, "canonicalName": "Nama Baku Rapi", "score": angka_10_sampai_100, "fact": "1 kalimat fakta edukatif menarik dalam bahasa Indonesia"}. ' +
-    "Panduan skor kelangkaan: 10-34 = sangat umum/pasaran, 35-64 = cukup unik, 65-88 = langka/spesifik, 89-100 = sangat langka namun faktual benar.";
+  const isEn = lang === "en";
+  const systemPrompt = isEn
+    ? "You are the PALUNG.IO rarity trivia referee. " +
+      "Judge whether the player's answer is FACTUALLY VALID for the given category. " +
+      "CRITICAL: Never alter or replace the player's answer with a different entity (for example, never turn 'Austria' into 'Australia', or 'Iran' into 'Iraq'). Only fix minor spelling/capitalization of the exact same entity; if the player's entity does not fit the category, return valid: false. " +
+      "Reply ONLY with valid JSON and no extra text: " +
+      '{"valid": true/false, "canonicalName": "Clean Standard Name", "score": integer_10_to_100, "fact": "1 short interesting fact in English"}. ' +
+      "Rarity score guide: 10-34 = very common, 35-64 = moderately unique, 65-88 = rare/specific, 89-100 = ultra-rare yet factually accurate."
+    : "Kamu adalah wasit kuis trivia kelangkaan berbahasa Indonesia bernama PALUNG.IO. " +
+      "Tugasmu menilai apakah jawaban pemain BENAR dan SAH untuk kategori yang diberikan. " +
+      "PENTING: Jangan pernah mengubah atau mengganti jawaban pemain menjadi entitas/kata lain yang berbeda (misalnya jangan pernah mengubah 'Austria' menjadi 'Australia', atau 'Iran' menjadi 'Irak'). Hanya perbaiki ejaan/kapitalisasi dari entitas yang sama persis; jika entitas yang dimaksud pemain tidak cocok dengan kategori, balas valid: false. " +
+      "Balas HANYA dalam format JSON valid tanpa teks lain: " +
+      '{"valid": true/false, "canonicalName": "Nama Baku Rapi", "score": angka_10_sampai_100, "fact": "1 kalimat fakta edukatif menarik dalam bahasa Indonesia"}. ' +
+      "Panduan skor kelangkaan: 10-34 = sangat umum/pasaran, 35-64 = cukup unik, 65-88 = langka/spesifik, 89-100 = sangat langka namun faktual benar.";
 
-  const userPrompt = `Kategori: "${categoryTitle}"\nPetunjuk: "${categoryHint || "-"}"\nJawaban pemain: "${rawInput}"\nApakah jawaban ini benar secara faktual?`;
+  const userPrompt = isEn
+    ? `Category: "${categoryTitle}"\nHint: "${categoryHint || "-"}"\nPlayer answer: "${rawInput}"\nIs this answer factually valid?`
+    : `Kategori: "${categoryTitle}"\nPetunjuk: "${categoryHint || "-"}"\nJawaban pemain: "${rawInput}"\nApakah jawaban ini benar secara faktual?`;
 
   const budgetMs = Math.max(2500, Math.min(8000, Math.round(Number(timeoutMs)) || 6000));
   const startedAt = Date.now();
@@ -149,16 +159,25 @@ async function validateAnswerWithAI(categoryTitle, categoryHint, rawInput, { tim
   throw lastErr;
 }
 
-async function generateCategoryWithAI(topic, theme = "umum") {
-  const systemPrompt =
-    "Kamu adalah kurator konten kuis edukasi PALUNG.IO berbahasa Indonesia. " +
-    "Buatlah kategori trivia terbuka dengan 12 jawaban faktual yang tersebar merata di 4 tingkat kelangkaan: " +
-    "3 jawaban umum (skor 12-32), 3 cukup unik (36-62), 3 langka (66-86), 3 sangat langka (90-99). " +
-    'Judul "title" harus berupa pertanyaan singkat yang alami dimulai dengan "Sebutkan ..." (tanpa menyebut angka 12 atau kata "sesuai fakta"). ' +
-    "Balas HANYA JSON valid tanpa teks pembuka/penutup: " +
-    '{"title": "Sebutkan ...", "hint": "Petunjuk singkat", "educationalNote": "1 kalimat pengantar edukasi", "answers": [{"name": "...", "score": 15, "fact": "1 kalimat fakta singkat"}]}.';
+async function generateCategoryWithAI(topic, theme = "umum", lang = "id") {
+  const isEn = lang === "en";
+  const systemPrompt = isEn
+    ? "You are a trivia content curator for PALUNG.IO in English. " +
+      "Create an open-ended trivia category with 12 factual answers evenly spread across 4 rarity tiers: " +
+      "3 common (score 12-32), 3 uncommon (36-62), 3 rare (66-86), 3 ultra-rare (90-99). " +
+      'The "title" must be a concise natural question starting with "Name ..." (without mentioning 12). ' +
+      "Reply ONLY with valid JSON: " +
+      '{"title": "Name ...", "hint": "Short hint", "educationalNote": "1 short educational intro sentence", "answers": [{"name": "...", "score": 15, "fact": "1 short fact"}]}.'
+    : "Kamu adalah kurator konten kuis edukasi PALUNG.IO berbahasa Indonesia. " +
+      "Buatlah kategori trivia terbuka dengan 12 jawaban faktual yang tersebar merata di 4 tingkat kelangkaan: " +
+      "3 jawaban umum (skor 12-32), 3 cukup unik (36-62), 3 langka (66-86), 3 sangat langka (90-99). " +
+      'Judul "title" harus berupa pertanyaan singkat yang alami dimulai dengan "Sebutkan ..." (tanpa menyebut angka 12 atau kata "sesuai fakta"). ' +
+      "Balas HANYA JSON valid tanpa teks pembuka/penutup: " +
+      '{"title": "Sebutkan ...", "hint": "Petunjuk singkat", "educationalNote": "1 kalimat pengantar edukasi", "answers": [{"name": "...", "score": 15, "fact": "1 kalimat fakta singkat"}]}.';
 
-  const userPrompt = `Buat kategori kuis tentang topik: "${topic}" (tema: ${theme}). Pastikan seluruh fakta akurat, singkat, dan ramah semua umur.`;
+  const userPrompt = isEn
+    ? `Create a trivia category about: "${topic}" (theme: ${theme}). Keep all facts accurate, concise, and family-friendly.`
+    : `Buat kategori kuis tentang topik: "${topic}" (tema: ${theme}). Pastikan seluruh fakta akurat, singkat, dan ramah semua umur.`;
 
   let lastErr = null;
   for (let attempt = 1; attempt <= 2; attempt++) {
@@ -232,9 +251,19 @@ const RANDOM_TOPIC_SEEDS = [
   { topic: "Istilah Arsitektur & Bagian Bangunan", theme: "umum" }
 ];
 
-async function generateRandomCategoryWithAI(existingTitles = [], preferredTheme = "all") {
+const RANDOM_TOPIC_SEEDS_EN = [
+  { topic: "Moons & Natural Satellites in the Solar System", theme: "sains" },
+  { topic: "Famous Painters & Classical Artists", theme: "umum" },
+  { topic: "Famous Bridges & Tunnels Around the World", theme: "geografi" },
+  { topic: "Fermented Foods Around the World", theme: "umum" },
+  { topic: "Active Volcanoes Around the World", theme: "geografi" },
+  { topic: "Deep-Sea Whales & Marine Mammals", theme: "sains" }
+];
+
+async function generateRandomCategoryWithAI(existingTitles = [], preferredTheme = "all", lang = "id") {
   const lowerSet = new Set(existingTitles.map((t) => String(t).toLowerCase()));
-  let pool = RANDOM_TOPIC_SEEDS.filter((s) => {
+  const baseSeeds = lang === "en" ? RANDOM_TOPIC_SEEDS_EN : RANDOM_TOPIC_SEEDS;
+  let pool = baseSeeds.filter((s) => {
     if (preferredTheme !== "all" && s.theme !== preferredTheme) return false;
     const prefix = s.topic.split(" ").slice(0, 2).join(" ").toLowerCase();
     return !lowerSet.has(s.topic.toLowerCase()) && ![...lowerSet].some((ex) => ex.includes(prefix));
@@ -242,13 +271,13 @@ async function generateRandomCategoryWithAI(existingTitles = [], preferredTheme 
   if (pool.length === 0) {
     pool =
       preferredTheme === "all"
-        ? RANDOM_TOPIC_SEEDS
-        : RANDOM_TOPIC_SEEDS.filter((s) => s.theme === preferredTheme);
+        ? baseSeeds
+        : baseSeeds.filter((s) => s.theme === preferredTheme);
   }
-  if (pool.length === 0) pool = RANDOM_TOPIC_SEEDS;
+  if (pool.length === 0) pool = baseSeeds;
   const pick = pool[Math.floor(Math.random() * pool.length)];
-  const result = await generateCategoryWithAI(pick.topic, pick.theme);
-  return { ...result, theme: pick.theme };
+  const result = await generateCategoryWithAI(pick.topic, pick.theme, lang);
+  return { ...result, theme: pick.theme, lang: lang === "en" ? "en" : "id" };
 }
 
 function getAiStatus() {

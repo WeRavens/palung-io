@@ -54,7 +54,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Pixelify+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -87,6 +87,12 @@
       </button>
       <button class="icon-btn hide-on-small" id="btn-open-workshop" title="Buat Kategori Baru (Workshop)">
         ➕ Buat Kuis
+      </button>
+      <button class="icon-btn btn-theme-switcher" id="btn-lang-switcher" title="Ganti Bahasa / Switch Language (ID / EN)">
+        🇮🇩 ID
+      </button>
+      <button class="icon-btn btn-theme-switcher" id="btn-theme-switcher" title="Ganti Gaya Tampilan (Asli / Flat Clean / Pixel Art / Ringan)">
+        🌊 Asli
       </button>
       <button class="icon-btn" id="btn-sound-toggle" title="Backsound Samudra, Suara Sonar & Getar Haptic On/Off">
         🔊
@@ -378,13 +384,56 @@
             <h3>⚙️ Pengaturan Ekspedisi</h3>
 
             <div class="setting-item">
+              <label for="setting-lang">Bahasa Soal &amp; AI / Question Language</label>
+              <select id="setting-lang">
+                <option value="id">🇮🇩 Bahasa Indonesia</option>
+                <option value="en">🇬🇧 English (International)</option>
+              </select>
+            </div>
+
+            <div class="setting-item">
               <label>Mode Permainan</label>
               <select id="setting-gamemode">
                 <option value="competitive">⚔️ Kompetitif (Adu Kedalaman Pribadi)</option>
                 <option value="tide">🌊 Arus Pasang (Cocokkan Jawaban Paling Umum!)</option>
                 <option value="coop">🤝 Ekspedisi Co-op (Gabungkan Kedalaman Tim!)</option>
-                <option value="puffer">🦈 Teror Megalodon (Hiu Purba Menyenggol Jawaban Terlemah!)</option>
+                <option value="puffer">🐡 Teror Megalodon — Estafet Palung (Survival Nyawa!)</option>
               </select>
+            </div>
+
+            <!-- Pengaturan Khusus Mode Estafet Palung (Puffer Party) -->
+            <div id="puffer-settings-box" class="puffer-settings-box hidden">
+              <div class="setting-label-row">
+                <label>🐡 Aturan Estafet Palung (Survival)</label>
+                <small class="theme-summary-hint">Jawab bergantian sebelum meledak!</small>
+              </div>
+              <div class="setting-row-2">
+                <div class="setting-item">
+                  <label for="setting-puffer-lives">Nyawa Awal (1–5 Hati)</label>
+                  <input type="number" id="setting-puffer-lives" min="1" max="5" step="1" value="2" />
+                  <div id="puffer-lives-presets" class="rounds-preset-row">
+                    <button type="button" class="round-preset-btn" data-lives="1">1</button>
+                    <button type="button" class="round-preset-btn active" data-lives="2">2</button>
+                    <button type="button" class="round-preset-btn" data-lives="3">3</button>
+                    <button type="button" class="round-preset-btn" data-lives="4">4</button>
+                    <button type="button" class="round-preset-btn" data-lives="5">5</button>
+                  </div>
+                </div>
+                <div class="setting-item">
+                  <label for="setting-puffer-turntime">Waktu Giliran (5–30 dtk)</label>
+                  <input type="number" id="setting-puffer-turntime" min="5" max="30" step="1" value="12" />
+                </div>
+              </div>
+              <div class="puffer-checks-col">
+                <label class="switch-label">
+                  <input type="checkbox" id="setting-puffer-speedup" checked />
+                  <span>⚡ <strong>Tekanan Makin Cepat</strong> (waktu berkurang −1 dtk tiap 3 jawaban valid)</span>
+                </label>
+                <label class="switch-label">
+                  <input type="checkbox" id="setting-puffer-rotate-cat" checked />
+                  <span>🔄 <strong>Ganti Kategori Soal</strong> tiap ada ledakan nyawa</span>
+                </label>
+              </div>
             </div>
 
             <div class="setting-item">
@@ -415,7 +464,7 @@
               </div>
             </div>
 
-            <div class="setting-row-2">
+            <div class="setting-row-2 standard-only-setting">
               <div class="setting-item">
                 <label for="setting-rounds">Jumlah Ronde (1–30)</label>
                 <input type="number" id="setting-rounds" min="1" max="30" step="1" value="7" />
@@ -443,7 +492,7 @@
               <input type="number" id="setting-maxplayers" min="2" max="20" step="1" value="8" />
             </div>
 
-            <div class="setting-item checkbox-setting">
+            <div class="setting-item checkbox-setting standard-only-setting">
               <label class="switch-label">
                 <input type="checkbox" id="setting-collision" checked />
                 <span>💥 <strong>Aturan Tabrakan Kapal Selam</strong> (Jika 2+ pemain menjawab kata yang sama persis, poin kedalaman terpotong 50%!)</span>
@@ -547,6 +596,7 @@
 
             <!-- Dock Input Bawah (Timer Bulat + Input + SELAM!) -->
             <div class="ocean-dock-bottom">
+              <div id="puffer-used-strip" class="puffer-used-strip hidden"></div>
               <div id="sonar-feedback" class="sonar-feedback"></div>
               <form id="form-answer" class="ocean-answer-form" autocomplete="off">
                 <div class="timer-box ocean-timer" id="timer-box">
@@ -825,6 +875,14 @@
           <textarea id="ws-answers" rows="6" placeholder="Ketik Judul di atas lalu klik '✨ Generate Otomatis AI', atau tulis manual (Nama | Skor | Fakta):
 Komodo | 15 | Kadal terbesar di dunia asal NTT
 Anoa | 65 | Kerbau kerdil endemik hutan Sulawesi"></textarea>
+          <div id="ws-ai-sealed-box" class="ws-ai-sealed-box hidden">
+            <div class="ws-sealed-icon">🔒✨</div>
+            <div class="ws-sealed-info">
+              <strong id="ws-sealed-title">Jawaban Rahasia AI Siap Dimainkan!</strong>
+              <small>Jawaban disembunyikan agar pembuat soal tetap bisa ikut bermain tanpa spoiler.</small>
+            </div>
+            <button type="button" class="btn-small" id="btn-ws-clear-ai">✏️ Tulis Manual</button>
+          </div>
         </div>
 
         <div class="modal-footer">

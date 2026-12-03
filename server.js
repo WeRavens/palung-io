@@ -6,6 +6,7 @@ const os = require("os");
 const QRCode = require("qrcode");
 const { Server } = require("socket.io");
 const { CATEGORIES } = require("./data/categories");
+const { CATEGORIES_EN } = require("./data/categories-en");
 
 // Muat file .env lokal secara aman bila ada (untuk GROQ_API_KEY di lokal; di Render pakai Env Vars)
 try {
@@ -74,8 +75,15 @@ function flushRuntimeData() {
 process.on("SIGTERM", () => { flushRuntimeData(); process.exit(0); });
 process.on("SIGINT", () => { flushRuntimeData(); process.exit(0); });
 
-function getAllCategories() {
-  return [...CATEGORIES, ...(runtimeData.customCategories || [])];
+function getAllCategories(lang = null) {
+  const custom = runtimeData.customCategories || [];
+  if (lang === "en") {
+    return [...CATEGORIES_EN, ...custom.filter((c) => c.lang === "en")];
+  }
+  if (lang === "id") {
+    return [...CATEGORIES, ...custom.filter((c) => c.lang !== "en")];
+  }
+  return [...CATEGORIES, ...CATEGORIES_EN, ...custom];
 }
 
 function isWorkshopCategory(c) {
@@ -215,7 +223,7 @@ function matchCategoryAnswer(category, rawInput) {
     }
   }
 
-  // 2. Fuzzy Match (Toleransi salah ketik tipis untuk kata >= 5 huruf)
+  // 2. Fuzzy Match (Toleransi salah ketik tipis; huruf pertama harus sama agar kata berbeda tidak tertukar)
   let bestMatch = null;
   let bestDist = 99;
 
@@ -226,8 +234,10 @@ function matchCategoryAnswer(category, rawInput) {
       const strippedCand = stripOptionalPrefix(normCand);
 
       for (const target of [normCand, strippedCand]) {
-        if (target.length < 5 || strippedInput.length < 4) continue;
-        const maxAllowed = target.length >= 8 ? 2 : 1;
+        if (target.length < 6 || strippedInput.length < 5) continue;
+        if (strippedInput[0] !== target[0]) continue;
+        const maxAllowed =
+          target.length >= 11 && Math.abs(strippedInput.length - target.length) <= 1 ? 2 : 1;
         const dist = levenshtein(strippedInput, target);
         if (dist <= maxAllowed && dist < bestDist) {
           bestDist = dist;
@@ -427,7 +437,12 @@ function createRoom({
       themes: normalizedThemes.themes,
       pinnedCategoryIds: isDaily ? [] : sanitizePinnedCategoryIds(settings.pinnedCategoryIds),
       collisionRule: isDaily ? false : settings.collisionRule !== false,
-      gameMode: isDaily ? "daily" : ["competitive", "coop", "tide", "puffer"].includes(settings.gameMode) ? settings.gameMode : "competitive"
+      gameMode: isDaily ? "daily" : ["competitive", "coop", "tide", "puffer"].includes(settings.gameMode) ? settings.gameMode : "competitive",
+      lang: settings.lang === "en" ? "en" : "id",
+      pufferLives: Math.min(5, Math.max(1, Math.round(Number(settings.pufferLives)) || 2)),
+      pufferTurnTime: Math.min(30, Math.max(5, Math.round(Number(settings.pufferTurnTime)) || 12)),
+      pufferSpeedUp: settings.pufferSpeedUp !== false,
+      pufferRotateCat: settings.pufferRotateCat !== false
     },
     players: [],
     currentRound: 0,
@@ -436,8 +451,11 @@ function createRoom({
     roundDeadline: 0,
     roundSubmissions: {}, // playerId -> { rawInput, match, submittedAt }
     roundHistory: [],
+    puffer: null,
     timerInterval: null,
     revealTimeout: null,
+    pufferTurnTimer: null,
+    pufferPauseTimer: null,
     botTimeouts: []
   };
 
@@ -550,6 +568,14 @@ function clearRoomTimers(room) {
     clearTimeout(room.megalodonMidTimer);
     room.megalodonMidTimer = null;
   }
+  if (room.pufferTurnTimer) {
+    clearTimeout(room.pufferTurnTimer);
+    room.pufferTurnTimer = null;
+  }
+  if (room.pufferPauseTimer) {
+    clearTimeout(room.pufferPauseTimer);
+    room.pufferPauseTimer = null;
+  }
   if (room.botTimeouts && room.botTimeouts.length) {
     room.botTimeouts.forEach((t) => clearTimeout(t));
     room.botTimeouts = [];
@@ -581,6 +607,17 @@ function serializeRoom(room) {
           totalPossibleAnswers: currentCat.answers.length
         }
       : null,
+    puffer: room.puffer
+      ? {
+          categoryIndex: room.puffer.categoryIndex,
+          turnPlayerId: room.puffer.turnPlayerId,
+          turnDeadline: room.puffer.turnDeadline,
+          turnDurationMs: room.puffer.turnDurationMs,
+          turnCount: room.puffer.turnCount,
+          usedDisplay: room.puffer.usedDisplay.slice(-8),
+          lastEvent: room.puffer.lastEvent
+        }
+      : null,
     players: room.players.map((p) => ({
       id: p.id,
       name: p.name,
@@ -597,7 +634,12 @@ function serializeRoom(room) {
       historyTiers: p.historyTiers,
       bestAnswer: p.bestAnswer,
       collisionsCount: p.collisionsCount,
-      uniqueBonusCount: p.uniqueBonusCount
+      uniqueBonusCount: p.uniqueBonusCount,
+      lives: typeof p.lives === "number" ? p.lives : room.settings.pufferLives || 2,
+      maxLives: p.maxLives || room.settings.pufferLives || 2,
+      eliminated: Boolean(p.eliminated),
+      lastPufferAnswer: p.lastPufferAnswer || "",
+      pufferCorrectCount: p.pufferCorrectCount || 0
     }))
   };
 }
@@ -619,17 +661,18 @@ function shuffleArray(arr) {
   return copy;
 }
 
-async function expandQuestionBankWithAI(preferredTheme = "all") {
+async function expandQuestionBankWithAI(preferredTheme = "all", lang = "id") {
   if (!ai.isEnabled() || isExpandingAiBank) return;
   if ((runtimeData.customCategories || []).length >= 100) return;
   isExpandingAiBank = true;
   try {
-    const existingTitles = getAllCategories().map((c) => c.title);
-    const generated = await ai.generateRandomCategoryWithAI(existingTitles, preferredTheme);
+    const existingTitles = getAllCategories(lang).map((c) => c.title);
+    const generated = await ai.generateRandomCategoryWithAI(existingTitles, preferredTheme, lang);
     if (!generated || !Array.isArray(generated.answers) || generated.answers.length < 4) return;
     if (!runtimeData.customCategories) runtimeData.customCategories = [];
     const newCat = {
       id: `ai-auto-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
+      lang: lang === "en" ? "en" : "id",
       theme: generated.theme || "umum",
       title: generated.title,
       hint: generated.hint,
@@ -651,15 +694,23 @@ function selectCategoriesForRoom(room) {
   if (room.isDaily) {
     return getDailyCategories(getTodayKey());
   }
-  const all = getAllCategories();
+  const roomLang = room.settings && room.settings.lang === "en" ? "en" : "id";
+  const all = getAllCategories(roomLang);
   const catById = new Map(all.map((c) => [String(c.id), c]));
 
   // Pasang soal pilihan host (misalnya dari Workshop) terlebih dahulu mulai Ronde 1
   const pinnedCats = [];
   const pinnedIdSet = new Set();
+  const seenTitles = new Set();
+  const tryAddUniqueTitle = (cat) => {
+    const normTitle = normalizeText(cat.title || "");
+    if (normTitle && seenTitles.has(normTitle)) return false;
+    if (normTitle) seenTitles.add(normTitle);
+    return true;
+  };
   for (const pid of room.settings.pinnedCategoryIds || []) {
     const cat = catById.get(String(pid));
-    if (cat && !pinnedIdSet.has(cat.id)) {
+    if (cat && !pinnedIdSet.has(cat.id) && tryAddUniqueTitle(cat)) {
       pinnedIdSet.add(cat.id);
       pinnedCats.push(cat);
       if (pinnedCats.length >= room.settings.roundsTotal) break;
@@ -689,13 +740,21 @@ function selectCategoriesForRoom(room) {
   const workshopFreshAll = filtered
     .filter((c) => isWorkshopCategory(c) && !recentSet.has(c.id))
     .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-  const pickedWorkshop = workshopFreshAll.slice(0, Math.min(remainingNeeded, 2));
+  const pickedWorkshop = [];
+  for (const c of workshopFreshAll) {
+    if (pickedWorkshop.length >= Math.min(remainingNeeded, 2)) break;
+    if (tryAddUniqueTitle(c)) pickedWorkshop.push(c);
+  }
   const pickedWsIds = new Set(pickedWorkshop.map((c) => c.id));
 
   const aiFreshAll = shuffleArray(
     filtered.filter((c) => !pickedWsIds.has(c.id) && String(c.id).startsWith("ai-") && !recentSet.has(c.id))
   );
-  const pickedAi = aiFreshAll.slice(0, Math.min(Math.max(0, remainingNeeded - pickedWorkshop.length), 2));
+  const pickedAi = [];
+  for (const c of aiFreshAll) {
+    if (pickedAi.length >= Math.min(Math.max(0, remainingNeeded - pickedWorkshop.length), 2)) break;
+    if (tryAddUniqueTitle(c)) pickedAi.push(c);
+  }
   const pickedEarlyIds = new Set([...pickedWsIds, ...pickedAi.map((c) => c.id)]);
 
   const staticFresh = shuffleArray(
@@ -703,21 +762,24 @@ function selectCategoriesForRoom(room) {
       (c) => !pickedEarlyIds.has(c.id) && !isWorkshopCategory(c) && !String(c.id).startsWith("ai-") && !recentSet.has(c.id)
     )
   );
-  const extraWorkshop = workshopFreshAll.slice(pickedWorkshop.length);
-  const extraAi = aiFreshAll.slice(pickedAi.length);
+  const extraWorkshop = workshopFreshAll.filter((c) => !pickedWsIds.has(c.id));
+  const extraAi = aiFreshAll.filter((c) => !pickedEarlyIds.has(c.id));
   const stalePool = shuffleArray(filtered.filter((c) => !pickedEarlyIds.has(c.id) && recentSet.has(c.id)));
 
   const restFiltered = [...staticFresh, ...extraWorkshop, ...extraAi, ...stalePool];
-  const fillSelected = [...pickedWorkshop, ...pickedAi, ...restFiltered].slice(0, remainingNeeded);
+  const fillSelected = [...pickedWorkshop, ...pickedAi];
+  for (const c of restFiltered) {
+    if (fillSelected.length >= remainingNeeded) break;
+    if (tryAddUniqueTitle(c)) fillSelected.push(c);
+  }
 
   // Jika tema terpilih memiliki lebih sedikit soal dari jumlah ronde, lengkapi kekurangannya saja dari bank lain
   if (fillSelected.length < remainingNeeded) {
     const fillIdSet = new Set(fillSelected.map((c) => c.id));
-    const topUp = shuffleArray(remainingPool.filter((c) => !fillIdSet.has(c.id))).slice(
-      0,
-      remainingNeeded - fillSelected.length
-    );
-    fillSelected.push(...topUp);
+    for (const c of shuffleArray(remainingPool.filter((x) => !fillIdSet.has(x.id)))) {
+      if (fillSelected.length >= remainingNeeded) break;
+      if (tryAddUniqueTitle(c)) fillSelected.push(c);
+    }
   }
 
   const picked = [...pinnedCats, ...shuffleArray(fillSelected)];
@@ -737,8 +799,29 @@ function startGame(room) {
   room.state = "PLAYING";
   room.currentRound = 0;
   room.roundHistory = [];
-  room.selectedCategories = selectCategoriesForRoom(room);
-  room.settings.roundsTotal = room.selectedCategories.length;
+  room.puffer = null;
+
+  const isPuffer = room.settings.gameMode === "puffer";
+  if (isPuffer) {
+    if (room.players.length < 2) {
+      BOT_PROFILES.slice(0, 2).forEach((bp) => {
+        addPlayerToRoom(room, {
+          id: `${bp.id}-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+          name: bp.name,
+          avatar: bp.avatar,
+          isBot: true,
+          botProfile: bp
+        });
+      });
+    }
+    const savedRoundsTotal = room.settings.roundsTotal;
+    room.settings.roundsTotal = Math.min(30, Math.max(15, savedRoundsTotal || 15));
+    room.selectedCategories = selectCategoriesForRoom(room);
+    room.settings.roundsTotal = savedRoundsTotal;
+  } else {
+    room.selectedCategories = selectCategoriesForRoom(room);
+    room.settings.roundsTotal = room.selectedCategories.length;
+  }
 
   // Perbanyak soal di background menggunakan Cloudflare Worker AI tanpa menunda mulai game
   const aiSeedThemes =
@@ -746,8 +829,9 @@ function startGame(room) {
       ? room.settings.themes
       : ["all"];
   const pickedAiTheme = aiSeedThemes[Math.floor(Math.random() * aiSeedThemes.length)] || "all";
-  expandQuestionBankWithAI(pickedAiTheme);
+  expandQuestionBankWithAI(pickedAiTheme, room.settings.lang || "id");
 
+  const initialLives = Math.min(5, Math.max(1, Number(room.settings.pufferLives) || 2));
   room.players.forEach((p) => {
     p.totalDepth = 0;
     p.roundDepth = 0;
@@ -760,9 +844,262 @@ function startGame(room) {
     p.bestAnswer = null;
     p.collisionsCount = 0;
     p.uniqueBonusCount = 0;
+    p.lives = initialLives;
+    p.maxLives = initialLives;
+    p.eliminated = false;
+    p.eliminatedOrder = 0;
+    p.pufferCorrectCount = 0;
+    p.lastPufferAnswer = "";
+    p.isCheckingAi = false;
   });
 
+  if (isPuffer) {
+    room.puffer = {
+      categoryIndex: 0,
+      category: room.selectedCategories[0] || getAllCategories()[0],
+      usedAnswers: [],
+      usedDisplay: [],
+      turnPlayerId: null,
+      turnDeadline: 0,
+      turnDurationMs: (room.settings.pufferTurnTime || 12) * 1000,
+      turnCount: 0,
+      eliminatedSeq: 0,
+      lastEvent: null,
+      graceUsed: false
+    };
+    startPufferTurn(room, false);
+    return;
+  }
+
   startNextRound(room);
+}
+
+function serializePufferPayload(room) {
+  const pf = room.puffer;
+  const cat = pf && pf.category;
+  return {
+    category: cat
+      ? {
+          id: cat.id,
+          title: cat.title,
+          theme: cat.theme,
+          hint: cat.hint,
+          educationalNote: cat.educationalNote,
+          totalPossibleAnswers: cat.answers.length
+        }
+      : null,
+    categoryNumber: (pf ? pf.categoryIndex : 0) + 1,
+    turnPlayerId: pf ? pf.turnPlayerId : null,
+    turnDeadline: pf ? pf.turnDeadline : 0,
+    turnDurationMs: pf ? pf.turnDurationMs : 12000,
+    serverNow: Date.now(),
+    turnCount: pf ? pf.turnCount : 0,
+    usedDisplay: pf ? pf.usedDisplay.slice(-8) : [],
+    currentTyping: pf ? pf.currentTyping || null : null,
+    lastEvent: pf ? pf.lastEvent : null,
+    room: serializeRoom(room)
+  };
+}
+
+function startPufferTurn(room, advanceCategory = false) {
+  if (!room || room.state !== "PLAYING" || !room.puffer) return;
+  clearRoomTimers(room);
+
+  const alive = room.players.filter((p) => !p.eliminated && (p.lives || 0) > 0);
+  if (alive.length <= 1) {
+    finishPufferGame(room);
+    return;
+  }
+
+  const pf = room.puffer;
+  pf.currentTyping = null;
+  if (advanceCategory || !pf.category) {
+    pf.categoryIndex += 1;
+    const pool = room.selectedCategories.length ? room.selectedCategories : getAllCategories();
+    pf.category = pool[pf.categoryIndex % pool.length];
+    pf.usedAnswers = [];
+    pf.usedDisplay = [];
+    pf.turnCount = 0;
+    room.players.forEach((p) => {
+      p.lastPufferAnswer = "";
+    });
+  }
+
+  // Pilih pemain hidup berikutnya secara berurutan searah lingkaran
+  const allPlayers = room.players;
+  const curIdx = pf.turnPlayerId ? allPlayers.findIndex((p) => p.id === pf.turnPlayerId) : -1;
+  let nextPlayer = null;
+  for (let offset = 1; offset <= allPlayers.length; offset++) {
+    const candidate = allPlayers[(curIdx + offset) % allPlayers.length];
+    if (candidate && !candidate.eliminated && (candidate.lives || 0) > 0) {
+      nextPlayer = candidate;
+      break;
+    }
+  }
+  if (!nextPlayer) nextPlayer = alive[0];
+
+  const baseTurnSec = Math.min(30, Math.max(5, Number(room.settings.pufferTurnTime) || 12));
+  const speedReduction = room.settings.pufferSpeedUp !== false ? Math.floor(pf.turnCount / 3) : 0;
+  const turnSec = Math.max(5, baseTurnSec - speedReduction);
+
+  pf.turnPlayerId = nextPlayer.id;
+  pf.turnDurationMs = turnSec * 1000;
+  pf.turnDeadline = Date.now() + pf.turnDurationMs;
+  pf.graceUsed = false;
+  pf.currentTyping = null;
+  room.currentRound = pf.categoryIndex + 1;
+  room.players.forEach((p) => {
+    p.isCheckingAi = false;
+  });
+
+  broadcastRoomUpdate(room);
+  io.to(room.code).emit("puffer:state", serializePufferPayload(room));
+
+  const scheduleTurnTimeout = (delayMs) => {
+    room.pufferTurnTimer = setTimeout(() => {
+      if (room.state !== "PLAYING" || !room.puffer || room.puffer.turnPlayerId !== nextPlayer.id) return;
+      if (nextPlayer.isCheckingAi && !room.puffer.graceUsed) {
+        room.puffer.graceUsed = true;
+        room.puffer.turnDeadline = Date.now() + 3500;
+        io.to(room.code).emit("puffer:state", serializePufferPayload(room));
+        scheduleTurnTimeout(3500);
+        return;
+      }
+      handlePufferExplosion(room, nextPlayer.id, "timeout");
+    }, delayMs);
+  };
+  scheduleTurnTimeout(pf.turnDurationMs);
+
+  if (nextPlayer.isBot) {
+    const usedSet = new Set(room.puffer.usedAnswers);
+    const candidates = (room.puffer.category.answers || []).filter(
+      (a) => !usedSet.has(normalizeText(a.name))
+    );
+    const failChance = Math.min(0.32, 0.1 + room.puffer.turnCount * 0.025);
+    if (candidates.length > 0 && Math.random() >= failChance) {
+      const pick = candidates[Math.floor(Math.random() * candidates.length)];
+      const botDelay = Math.min(Math.max(1600, pf.turnDurationMs - 1600), 2000 + Math.random() * 2400);
+      const word = String(pick.name || "");
+      const steps = Math.min(5, Math.max(2, Math.ceil(word.length / 2)));
+      for (let s = 1; s < steps; s++) {
+        const partLen = Math.max(1, Math.round((word.length * s) / steps));
+        const partial = word.slice(0, partLen);
+        const stepDelay = Math.round((botDelay * s) / (steps + 0.3));
+        const st = setTimeout(() => {
+          if (room.state !== "PLAYING" || !room.puffer || room.puffer.turnPlayerId !== nextPlayer.id) return;
+          room.puffer.currentTyping = { playerId: nextPlayer.id, text: partial, ts: Date.now() };
+          io.to(room.code).emit("puffer:typing", room.puffer.currentTyping);
+        }, stepDelay);
+        room.botTimeouts.push(st);
+      }
+      const t = setTimeout(() => {
+        if (room.state !== "PLAYING" || !room.puffer || room.puffer.turnPlayerId !== nextPlayer.id) return;
+        acceptPufferAnswer(room, nextPlayer, {
+          canonicalName: pick.name,
+          baseScore: pick.score,
+          tier: getTierInfo(pick.score)
+        });
+      }, botDelay);
+      room.botTimeouts.push(t);
+    }
+  }
+}
+
+function acceptPufferAnswer(room, player, match) {
+  if (!room || room.state !== "PLAYING" || !room.puffer) return;
+  const pf = room.puffer;
+  pf.currentTyping = null;
+  const norm = normalizeText(match.canonicalName);
+  pf.usedAnswers.push(norm);
+  pf.usedDisplay.push({
+    playerId: player.id,
+    playerName: player.name,
+    word: match.canonicalName,
+    score: match.baseScore,
+    ts: Date.now()
+  });
+  pf.turnCount += 1;
+  pf.currentTyping = null;
+  player.pufferCorrectCount = (player.pufferCorrectCount || 0) + 1;
+  player.totalDepth = (player.totalDepth || 0) + (match.baseScore || 50) * 10;
+  player.lastPufferAnswer = match.canonicalName;
+  if (!player.bestAnswer || match.baseScore * 10 > player.bestAnswer.depthGained) {
+    player.bestAnswer = { answerName: match.canonicalName, depthGained: match.baseScore * 10 };
+  }
+  pf.lastEvent = {
+    type: "answer",
+    playerId: player.id,
+    playerName: player.name,
+    word: match.canonicalName,
+    score: match.baseScore,
+    ts: Date.now()
+  };
+
+  io.to(room.code).emit("puffer:answer", pf.lastEvent);
+  startPufferTurn(room, false);
+}
+
+function handlePufferExplosion(room, victimId, reason = "timeout") {
+  if (!room || room.state !== "PLAYING" || !room.puffer) return;
+  clearRoomTimers(room);
+  const pf = room.puffer;
+  pf.currentTyping = null;
+  const victim = room.players.find((p) => p.id === victimId);
+  if (victim) {
+    victim.lives = Math.max(0, (victim.lives || 1) - 1);
+    if (victim.lives <= 0) {
+      victim.eliminated = true;
+      victim.eliminatedOrder = ++pf.eliminatedSeq;
+    }
+    pf.lastEvent = {
+      type: victim.eliminated ? "eliminated" : "explode",
+      playerId: victim.id,
+      playerName: victim.name,
+      livesLeft: victim.lives,
+      reason,
+      ts: Date.now()
+    };
+  }
+
+  broadcastRoomUpdate(room);
+  io.to(room.code).emit("puffer:explode", serializePufferPayload(room));
+
+  const alive = room.players.filter((p) => !p.eliminated && (p.lives || 0) > 0);
+  room.pufferPauseTimer = setTimeout(() => {
+    if (room.state !== "PLAYING" || !room.puffer) return;
+    if (alive.length <= 1) {
+      finishPufferGame(room);
+    } else {
+      startPufferTurn(room, room.settings.pufferRotateCat !== false);
+    }
+  }, 2200);
+}
+
+function finishPufferGame(room) {
+  clearRoomTimers(room);
+  room.state = "GAMEOVER";
+  const standings = [...room.players].sort((a, b) => {
+    if (Boolean(a.eliminated) !== Boolean(b.eliminated)) return a.eliminated ? 1 : -1;
+    if ((b.lives || 0) !== (a.lives || 0)) return (b.lives || 0) - (a.lives || 0);
+    if ((b.eliminatedOrder || 0) !== (a.eliminatedOrder || 0)) {
+      return (b.eliminatedOrder || 0) - (a.eliminatedOrder || 0);
+    }
+    if ((b.pufferCorrectCount || 0) !== (a.pufferCorrectCount || 0)) {
+      return (b.pufferCorrectCount || 0) - (a.pufferCorrectCount || 0);
+    }
+    return (b.totalDepth || 0) - (a.totalDepth || 0);
+  });
+  const teamTotalDepth = room.players.reduce((acc, p) => acc + (p.totalDepth || 0), 0);
+
+  broadcastRoomUpdate(room);
+  io.to(room.code).emit("game:over", {
+    isDaily: false,
+    dateKey: getTodayKey(),
+    gameMode: "puffer",
+    standings,
+    teamTotalDepth,
+    roundHistory: []
+  });
 }
 
 function startNextRound(room) {
@@ -1235,7 +1572,7 @@ app.get("/api/ai/status", (req, res) => {
 });
 
 app.post("/api/ai/generate-category", async (req, res) => {
-  const { topic, theme } = req.body || {};
+  const { topic, theme, lang } = req.body || {};
   if (!topic || String(topic).trim().length < 2) {
     return res.status(400).json({ error: "Masukkan topik kategori terlebih dahulu." });
   }
@@ -1245,7 +1582,11 @@ app.post("/api/ai/generate-category", async (req, res) => {
     });
   }
   try {
-    const generated = await ai.generateCategoryWithAI(String(topic).trim(), theme || "umum");
+    const generated = await ai.generateCategoryWithAI(
+      String(topic).trim(),
+      theme || "umum",
+      lang === "en" ? "en" : "id"
+    );
     res.json({ success: true, ...generated });
   } catch (err) {
     res.status(502).json({ error: `Gagal generate kategori via Groq AI: ${err.message}` });
@@ -1321,6 +1662,7 @@ app.post("/api/categories/custom", (req, res) => {
 
   const newCat = {
     id,
+    lang: req.body && req.body.lang === "en" ? "en" : "id",
     title: clip(title, 80),
     theme: clip(theme || "umum", 30),
     hint: clip(hint || "Kategori kreasi komunitas Palung.io!", 200),
@@ -1364,7 +1706,7 @@ io.on("connection", (socket) => {
   const rawOn = socket.on.bind(socket);
   socket.on = (event, handler) =>
     rawOn(event, (...args) => {
-      if (event !== "disconnect") {
+      if (event !== "disconnect" && event !== "puffer:typing") {
         const now = Date.now();
         bucket.tokens = Math.min(25, bucket.tokens + ((now - bucket.last) / 1000) * 12);
         bucket.last = now;
@@ -1420,7 +1762,16 @@ io.on("connection", (socket) => {
           room.hostId = remainingHumans[0].id;
         }
         broadcastRoomUpdate(room);
-        checkIfAllPlayersReady(room);
+        if (room.state === "PLAYING" && room.settings.gameMode === "puffer" && room.puffer) {
+          const aliveAfter = room.players.filter((p) => !p.eliminated && (p.lives || 0) > 0);
+          if (aliveAfter.length <= 1) {
+            finishPufferGame(room);
+          } else if (room.puffer.turnPlayerId === socket.id) {
+            startPufferTurn(room, false);
+          }
+        } else {
+          checkIfAllPlayersReady(room);
+        }
       }
       broadcastPublicRooms();
     }
@@ -1616,6 +1967,19 @@ io.on("connection", (socket) => {
     if (["competitive", "coop", "tide", "puffer"].includes(newSettings.gameMode)) {
       room.settings.gameMode = newSettings.gameMode;
     }
+    if (newSettings.lang === "en" || newSettings.lang === "id") {
+      room.settings.lang = newSettings.lang;
+    }
+    const pLives = Math.round(Number(newSettings.pufferLives));
+    if (Number.isFinite(pLives)) room.settings.pufferLives = Math.min(5, Math.max(1, pLives));
+    const pTurn = Math.round(Number(newSettings.pufferTurnTime));
+    if (Number.isFinite(pTurn)) room.settings.pufferTurnTime = Math.min(30, Math.max(5, pTurn));
+    if (typeof newSettings.pufferSpeedUp === "boolean") {
+      room.settings.pufferSpeedUp = newSettings.pufferSpeedUp;
+    }
+    if (typeof newSettings.pufferRotateCat === "boolean") {
+      room.settings.pufferRotateCat = newSettings.pufferRotateCat;
+    }
 
     broadcastRoomUpdate(room);
   });
@@ -1678,14 +2042,31 @@ io.on("connection", (socket) => {
     });
   });
 
-  socket.on("game:start", () => {
+  socket.on("game:start", (callback) => {
     if (!currentRoomCode) return;
     const room = rooms.get(currentRoomCode);
     if (!room) return;
     if (room.hostId !== socket.id) return; // Hanya Host yang bisa memulai!
     if (room.state !== "LOBBY" && room.state !== "GAMEOVER") return;
+
+    if (room.state === "LOBBY") {
+      const unreadyGuests = room.players.filter(
+        (p) => !p.isBot && p.id !== room.hostId && !p.lobbyReady
+      );
+      if (unreadyGuests.length > 0) {
+        const names = unreadyGuests.map((p) => p.name).slice(0, 3).join(", ");
+        const msg = `Belum semua pemain siap! Menunggu: ${names}${
+          unreadyGuests.length > 3 ? ` (+${unreadyGuests.length - 3} lainnya)` : ""
+        }`;
+        socket.emit("lobby:start:blocked", { message: msg, unreadyCount: unreadyGuests.length });
+        if (typeof callback === "function") callback({ success: false, error: msg });
+        return;
+      }
+    }
+
     clearLobbyIdleTimer(room);
     startGame(room);
+    if (typeof callback === "function") callback({ success: true });
   });
 
   socket.on("game:backToLobby", () => {
@@ -1699,6 +2080,26 @@ io.on("connection", (socket) => {
     });
     scheduleLobbyAutoDisband(room);
     broadcastRoomUpdate(room);
+  });
+
+  let lastTypingEmitAt = 0;
+  socket.on("puffer:typing", ({ text } = {}) => {
+    const now = Date.now();
+    if (now - lastTypingEmitAt < 50) return;
+    lastTypingEmitAt = now;
+    if (!currentRoomCode) return;
+    const room = rooms.get(currentRoomCode);
+    if (!room || room.state !== "PLAYING" || room.settings.gameMode !== "puffer" || !room.puffer) {
+      return;
+    }
+    if (room.puffer.turnPlayerId !== socket.id) return;
+    const cleanText = clip(text || "", 48);
+    room.puffer.currentTyping = {
+      playerId: socket.id,
+      text: cleanText,
+      ts: now
+    };
+    io.to(room.code).emit("puffer:typing", room.puffer.currentTyping);
   });
 
   // 7. Submit Jawaban Selama Ronde Berlangsung (Hybrid: Database Lokal + Groq Multi-Model AI Judge)
@@ -1718,6 +2119,89 @@ io.on("connection", (socket) => {
       return replyErr("Jawaban sedang diperiksa Sonar AI...", { checking: true });
     }
 
+    if (room.settings.gameMode === "puffer" && room.puffer) {
+      if (player.eliminated || (player.lives || 0) <= 0) {
+        return replyErr("Kamu sudah tereliminasi dari arena!");
+      }
+      if (room.puffer.turnPlayerId !== socket.id) {
+        return replyErr("Bukan giliranmu! Tunggu kapalmu ditunjuk.");
+      }
+      const pfCat = room.puffer.category;
+      if (!pfCat) return replyErr("Kategori belum siap.");
+      const turnSnapshot = `${room.puffer.categoryIndex}:${room.puffer.turnCount}`;
+
+      let match = matchCategoryAnswer(pfCat, answer);
+      let aiError = false;
+
+      if (!match && ai.isEnabled() && (answer || "").trim().length >= 2) {
+        player.isCheckingAi = true;
+        const remMs = Math.max(0, (room.puffer.turnDeadline || 0) - Date.now());
+        try {
+          const aiVerdict = await ai.validateAnswerWithAI(
+            pfCat.title,
+            pfCat.hint,
+            (answer || "").trim(),
+            { timeoutMs: Math.max(2000, Math.min(4500, remMs + 2000)), lang: room.settings.lang || "id" }
+          );
+          if (
+            room.state !== "PLAYING" ||
+            !room.puffer ||
+            `${room.puffer.categoryIndex}:${room.puffer.turnCount}` !== turnSnapshot ||
+            room.puffer.turnPlayerId !== socket.id
+          ) {
+            return replyErr("Waktu giliran keburu habis!");
+          }
+          if (aiVerdict && aiVerdict.valid) {
+            if (!runtimeData.aiLearnedAnswers) runtimeData.aiLearnedAnswers = {};
+            if (!runtimeData.aiLearnedAnswers[pfCat.id]) runtimeData.aiLearnedAnswers[pfCat.id] = [];
+            const newEntry = {
+              name: aiVerdict.canonicalName,
+              aliases: [normalizeText(answer)],
+              score: aiVerdict.score,
+              fact: aiVerdict.fact
+            };
+            runtimeData.aiLearnedAnswers[pfCat.id].push(newEntry);
+            saveRuntimeData();
+            match = computeDynamicScore(pfCat.id, newEntry);
+          }
+        } catch (err) {
+          aiError = true;
+        } finally {
+          player.isCheckingAi = false;
+        }
+      }
+
+      if (
+        room.state !== "PLAYING" ||
+        !room.puffer ||
+        `${room.puffer.categoryIndex}:${room.puffer.turnCount}` !== turnSnapshot ||
+        room.puffer.turnPlayerId !== socket.id
+      ) {
+        return replyErr("Waktu giliran keburu habis!");
+      }
+      if (!match) {
+        return replyErr(
+          aiError
+            ? "Sonar AI sedang sibuk, coba kata lain!"
+            : `Sonar tidak mendeteksi "${(answer || "").trim()}". Coba jawaban lain!`
+        );
+      }
+      if (room.puffer.usedAnswers.includes(normalizeText(match.canonicalName))) {
+        return replyErr(`"${match.canonicalName}" sudah dipakai! Cari jawaban lain!`);
+      }
+
+      if (typeof callback === "function") {
+        callback({
+          valid: true,
+          canonicalName: match.canonicalName,
+          tierHint: match.tier.name,
+          pufferAccepted: true
+        });
+      }
+      acceptPufferAnswer(room, player, match);
+      return;
+    }
+
     const currentCat = room.selectedCategories[room.currentRound - 1];
     if (!currentCat) return replyErr("Kategori ronde tidak ditemukan.");
     const submittedRound = room.currentRound;
@@ -1735,7 +2219,7 @@ io.on("connection", (socket) => {
           currentCat.title,
           currentCat.hint,
           (answer || "").trim(),
-          { timeoutMs: aiTimeoutMs }
+          { timeoutMs: aiTimeoutMs, lang: room.settings.lang || "id" }
         );
         if (room.state !== "PLAYING" || room.currentRound !== submittedRound) {
           return replyErr("Waktu ronde keburu habis.");
@@ -1913,6 +2397,9 @@ io.on("connection", (socket) => {
     if (foundRoom.hostId === oldId) {
       foundRoom.hostId = socket.id;
     }
+    if (foundRoom.puffer && foundRoom.puffer.turnPlayerId === oldId) {
+      foundRoom.puffer.turnPlayerId = socket.id;
+    }
     if (foundRoom.roundSubmissions && foundRoom.roundSubmissions[oldId]) {
       foundRoom.roundSubmissions[socket.id] = foundRoom.roundSubmissions[oldId];
       delete foundRoom.roundSubmissions[oldId];
@@ -1921,6 +2408,17 @@ io.on("connection", (socket) => {
     currentRoomCode = foundRoom.code;
     socket.join(foundRoom.code);
     broadcastRoomUpdate(foundRoom);
+
+    if (foundRoom.state === "PLAYING" && foundRoom.settings.gameMode === "puffer" && foundRoom.puffer) {
+      if (typeof callback === "function") {
+        callback({
+          success: true,
+          room: serializeRoom(foundRoom),
+          pufferState: serializePufferPayload(foundRoom)
+        });
+      }
+      return;
+    }
 
     const currentCat = foundRoom.selectedCategories[foundRoom.currentRound - 1];
     const roundData =

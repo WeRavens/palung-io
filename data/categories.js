@@ -930,6 +930,95 @@ const CATEGORIES = [
       { name: "Malta", aliases: [], score: 91, fact: "Memiliki kuil megalitik Ġgantija yang dibangun sekitar tahun 3600 SM—lebih tua daripada Piramida Mesir maupun Stonehenge!" },
       { name: "Moldova", aliases: ["montenegro", "makedonia utara", "macedonia"], score: 95, fact: "Memiliki ruang penyimpanan bawah tanah Mileștii Mici yang berupa jaringan terowongan batu kapur sepanjang 200 kilometer (bisa dilalui mobil di bawah tanah!)." }
     ]
+  },
+  {
+    id: "unsur-kimia-tabel-periodik",
+    title: "Sebutkan nama unsur kimia di tabel periodik!",
+    theme: "science",
+    hint: "Dari yang sering dipakai sehari-hari hingga unsur langka di laboratorium.",
+    answers: [
+      { name: "Oksigen", aliases: ["oxygen", "o", "o2"], score: 12, fact: "Membentuk sekitar 21% atmosfer Bumi dan sangat penting bagi respirasi makhluk hidup." },
+      { name: "Hidrogen", aliases: ["hydrogen", "h", "h2"], score: 14, fact: "Unsur paling ringan dan paling melimpah di alam semesta, menyusun sekitar 75% massa materi normal." },
+      { name: "Karbon", aliases: ["carbon", "c", "arang"], score: 18, fact: "Dasar dari semua molekul organik di Bumi karena mampu membentuk empat ikatan kovalen." },
+      { name: "Besi", aliases: ["iron", "fe", "ferrum"], score: 20, fact: "Inti Bumi sebagian besar tersusun dari paduan besi dan nikel yang menghasilkan medan magnet." },
+      { name: "Emas", aliases: ["gold", "au", "aurum"], score: 22, fact: "Sangat tahan korosi hingga koin emas kuno di dasar laut tetap berkilau ribuan tahun." },
+      { name: "Nitrogen", aliases: ["n", "n2"], score: 28, fact: "Menyusun sekitar 78% udara yang kita hirup setiap hari." },
+      { name: "Helium", aliases: ["he"], score: 34, fact: "Pertama kali ditemukan di spektrum cahaya Matahari sebelum akhirnya ditemukan di Bumi." },
+      { name: "Natrium", aliases: ["sodium", "na"], score: 44, fact: "Logam lunak yang bereaksi eksplosif jika terkena air, tetapi menjadi garam dapur saat berikatan dengan klorin." },
+      { name: "Uranium", aliases: ["u"], score: 56, fact: "Unsur berat radioaktif yang menjadi bahan bakar utama reaktor nuklir." },
+      { name: "Titanium", aliases: ["ti"], score: 62, fact: "Memiliki rasio kekuatan terhadap berat yang sangat tinggi sehingga dipakai di pesawat ruang angkasa." },
+      { name: "Wolfram", aliases: ["tungsten", "w"], score: 78, fact: "Memiliki titik leleh tertinggi di antara semua logam murni, yaitu 3.422 derajat Celsius." },
+      { name: "Gallium", aliases: ["galium", "ga"], score: 84, fact: "Logam yang tampak padat di suhu ruang tetapi langsung mencair di telapak tangan manusia." },
+      { name: "Osmium", aliases: ["os"], score: 92, fact: "Unsur alami terpadat di Bumi dengan massa jenis lebih dari dua kali lipat timbal." },
+      { name: "Oganesson", aliases: ["og"], score: 97, fact: "Unsur ke-118 dan terberat di tabel periodik resmi, hanya bertahan sepersekian milidetik." }
+    ]
+  },
+  {
+    id: "alat-musik-tradisional-nusantara",
+    title: "Sebutkan alat musik tradisional Indonesia!",
+    theme: "culture",
+    hint: "Dari Sabang sampai Merauke, dipukul, dipetik, ditiup, atau digoyangkan.",
+    answers: [
+      { name: "Angklung", aliases: [], score: 14, fact: "Alat musik bambu asal Jawa Barat yang diakui UNESCO sebagai Warisan Budaya Takbenda." },
+      { name: "Gamelan", aliases: ["gong", "kenong", "saron", "bonang"], score: 16, fact: "Ansambel musik tradisional Jawa dan Bali yang dimainkan secara kolektif dengan laras pelog dan slendro." },
+      { name: "Suling", aliases: ["seruling", "suling bambu"], score: 22, fact: "Alat musik tiup berbahan bambu yang menghasilkan nada lembut khas musik daerah." },
+      { name: "Kendang", aliases: ["gendang"], score: 26, fact: "Pengatur tempo utama dalam pertunjukan gamelan, jaipong, hingga dangdut." },
+      { name: "Sasando", aliases: [], score: 52, fact: "Alat musik petik asal Pulau Rote, NTT, yang menggunakan daun lontar sebagai resonator." },
+      { name: "Tifa", aliases: [], score: 56, fact: "Alat musik pukul khas Papua dan Maluku yang terbuat dari batang kayu berongga dan kulit hewan." },
+      { name: "Kolintang", aliases: ["kulintang"], score: 62, fact: "Alat musik perkusi kayu asal Minahasa, Sulawesi Utara, yang dimainkan dengan pemukul khusus." },
+      { name: "Sape", aliases: ["sampe", "sapek"], score: 74, fact: "Gitar tradisional suku Dayak di Kalimantan yang sering dimainkan dalam upacara adat." },
+      { name: "Saluang", aliases: [], score: 80, fact: "Alat musik tiup khas Minangkabau yang pemainnya menggunakan teknik pernapasan sirkuler." },
+      { name: "Rebab", aliases: [], score: 78, fact: "Alat musik gesek berdawai dua atau tiga yang memberi warna melodi pada gamelan." },
+      { name: "Gordang Sambilan", aliases: [], score: 92, fact: "Sembilan buah gendang raksasa khas Mandailing, Sumatera Utara, yang dimainkan bersamaan." },
+      { name: "Kecapi Siter", aliases: ["kecapi", "kacapi"], score: 68, fact: "Alat musik petik khas Sunda yang sering mengiringi tembang Cianjuran." },
+      { name: "Karinding", aliases: [], score: 90, fact: "Alat musik tiup-sentil kecil dari bambu atau pelepah aren yang dimainkan di rongga mulut." }
+    ]
+  },
+  {
+    id: "makanan-fermentasi-dunia",
+    title: "Sebutkan makanan atau minuman hasil fermentasi!",
+    theme: "food",
+    hint: "Diolah menggunakan ragi, bakteri baik, atau jamur.",
+    answers: [
+      { name: "Tempe", aliases: ["tempeh"], score: 12, fact: "Superfood asli Indonesia dari kedelai yang difermentasi oleh kapang Rhizopus oligosporus." },
+      { name: "Yogurt", aliases: ["yoghurt"], score: 14, fact: "Susu yang difermentasi bakteri asam laktat sehingga bertekstur kental dan kaya probiotik." },
+      { name: "Keju", aliases: ["cheese"], score: 16, fact: "Terdapat lebih dari 1.800 jenis keju di dunia hasil fermentasi susu dengan mikroba berbeda." },
+      { name: "Tape", aliases: ["tapai", "peuyeum"], score: 24, fact: "Singkong atau ketan yang difermentasi ragi hingga menghasilkan rasa manis sedikit beralkohol." },
+      { name: "Kimchi", aliases: [], score: 26, fact: "Sawi dan lobak fermentasi khas Korea yang menjadi makanan pendamping hampir di setiap hidangan." },
+      { name: "Kecap", aliases: ["kecap manis", "soy sauce", "shoyu"], score: 28, fact: "Dibuat dari fermentasi kedelai hitam dan gandum selama berbulan-bulan." },
+      { name: "Roti Sourdough", aliases: ["sourdough", "roti"], score: 38, fact: "Menggunakan ragi liar alami (starter) yang memberi rasa asam khas dan tekstur kenyal." },
+      { name: "Kombucha", aliases: [], score: 54, fact: "Teh manis yang difermentasi oleh koloni simbiotik bakteri dan ragi (SCOBY)." },
+      { name: "Miso", aliases: ["pasta miso"], score: 60, fact: "Pasta kedelai fermentasi asal Jepang yang menjadi dasar sup miso." },
+      { name: "Natto", aliases: [], score: 74, fact: "Kedelai fermentasi khas Jepang yang terkenal dengan teksturnya yang sangat lengket dan aroma kuat." },
+      { name: "Oncom", aliases: [], score: 66, fact: "Makanan fermentasi khas Jawa Barat dari ampas tahu atau bungkil kacang tanah." },
+      { name: "Sauerkraut", aliases: [], score: 78, fact: "Kubis iris yang difermentasi dengan garam, sangat populer di Jerman dan Eropa Tengah." },
+      { name: "Kefir", aliases: [], score: 82, fact: "Minuman susu fermentasi asal Pegunungan Kaukasus yang menggunakan butiran kefir." },
+      { name: "Injera", aliases: [], score: 93, fact: "Roti pipih berpori khas Ethiopia dari tepung teff yang difermentasi beberapa hari." }
+    ]
+  },
+  {
+    id: "kota-di-indonesia",
+    title: "Sebutkan nama kota di Indonesia!",
+    theme: "geography",
+    hint: "Dari kota metropolitan hingga kota kecil bersejarah.",
+    answers: [
+      { name: "Jakarta", aliases: ["dki jakarta"], score: 10, fact: "Kota terbesar di Indonesia yang menjadi pusat ekonomi dan bisnis nasional." },
+      { name: "Surabaya", aliases: [], score: 14, fact: "Dikenal sebagai Kota Pahlawan karena pertempuran heroik 10 November 1945." },
+      { name: "Bandung", aliases: [], score: 16, fact: "Dijuluki Paris van Java dan menjadi tuan rumah Konferensi Asia-Afrika 1955." },
+      { name: "Yogyakarta", aliases: ["jogja", "jogjakarta"], score: 18, fact: "Satu-satunya provinsi di Indonesia yang dipimpin oleh Sultan sebagai gubernur." },
+      { name: "Medan", aliases: [], score: 22, fact: "Kota terbesar di Pulau Sumatera yang terkenal dengan kuliner soto dan bika ambon." },
+      { name: "Semarang", aliases: [], score: 28, fact: "Memiliki kawasan Kota Lama dan bangunan ikonik Lawang Sewu." },
+      { name: "Makassar", aliases: ["ujung pandang"], score: 34, fact: "Pintu gerbang utama Indonesia Timur dengan Pantai Losari yang terkenal." },
+      { name: "Denpasar", aliases: [], score: 36, fact: "Ibu kota Provinsi Bali yang menjadi pusat budaya dan pariwisata pulau dewata." },
+      { name: "Palembang", aliases: [], score: 40, fact: "Kota tertua di Indonesia yang dibelah oleh Sungai Musi dan Jembatan Ampera." },
+      { name: "Balikpapan", aliases: [], score: 54, fact: "Kota minyak di Kalimantan Timur yang sering meraih penghargaan kota paling layak huni." },
+      { name: "Manado", aliases: [], score: 58, fact: "Terletak di ujung utara Sulawesi dan dekat dengan Taman Laut Bunaken." },
+      { name: "Pontianak", aliases: [], score: 62, fact: "Dikenal sebagai Kota Khatulistiwa karena dilalui tepat oleh garis ekuator Bumi." },
+      { name: "Bukittinggi", aliases: [], score: 74, fact: "Kota sejuk di Sumatera Barat dengan ikon Jam Gadang yang unik." },
+      { name: "Sabang", aliases: [], score: 80, fact: "Kota paling barat di Indonesia yang memiliki tugu Nol Kilometer." },
+      { name: "Ternate", aliases: [], score: 86, fact: "Kota pulau di Maluku Utara yang dahulu menjadi pusat perdagangan rempah pala dan cengkih." },
+      { name: "Sawahlunto", aliases: [], score: 94, fact: "Kota tambang batu bara bersejarah di Sumatera Barat yang diakui sebagai Warisan Dunia UNESCO." }
+    ]
   }
 ];
 

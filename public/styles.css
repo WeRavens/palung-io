@@ -611,9 +611,15 @@ textarea:focus {
   transition: all 0.2s;
 }
 
-.btn-start-big:hover {
+.btn-start-big:hover:not(:disabled) {
   transform: translateY(-2px);
   filter: brightness(1.1);
+}
+
+.btn-start-big:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  filter: grayscale(0.35);
 }
 
 .btn-small {
@@ -4105,4 +4111,740 @@ body:has(#screen-home:not(.active)) .mobile-bottom-nav {
   width: 10px;
   height: 10px;
   border-radius: 3px;
+}
+
+.btn-theme-switcher {
+  white-space: nowrap;
+  font-size: 0.78rem;
+  padding: 0.42rem 0.68rem;
+}
+
+/* ==================== PIXEL ART (8-BIT / 16-BIT) THEME ==================== */
+body.theme-pixel {
+  --font-heading: 'Silkscreen', 'Press Start 2P', monospace;
+  --font-body: 'Pixelify Sans', 'Silkscreen', monospace;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.06) 0px,
+      rgba(0, 0, 0, 0.06) 2px,
+      transparent 2px,
+      transparent 4px
+    ),
+    linear-gradient(
+      180deg,
+      #0a284d 0%,
+      #0a284d 18%,
+      #071e3d 18%,
+      #071e3d 42%,
+      #05152e 42%,
+      #05152e 70%,
+      #030b1a 70%,
+      #030b1a 100%
+    );
+}
+
+body.theme-pixel #ocean-canvas,
+body.theme-pixel #persistent-ocean-canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+body.theme-pixel .glass-card,
+body.theme-pixel .modal-card,
+body.theme-pixel .ocean-reveal-sheet,
+body.theme-pixel .player-lobby-card,
+body.theme-pixel .ws-cat-card,
+body.theme-pixel .lb-item,
+body.theme-pixel .lobby-workshop-box,
+body.theme-pixel .lobby-chat-box,
+body.theme-pixel .lobby-tips-box,
+body.theme-pixel .party-box,
+body.theme-pixel .identity-bar,
+body.theme-pixel .ocean-locked,
+body.theme-pixel .ohud-box,
+body.theme-pixel .ohud-pips .pip,
+body.theme-pixel .timer-ring,
+body.theme-pixel .oxygen-bar-track,
+body.theme-pixel .toast,
+body.theme-pixel .reaction-bubble,
+body.theme-pixel .depth-zone-pill,
+body.theme-pixel .pwa-install-banner,
+body.theme-pixel .mobile-bottom-nav,
+body.theme-pixel .mnav-item,
+body.theme-pixel .btn-primary,
+body.theme-pixel .btn-secondary,
+body.theme-pixel .btn-start-big,
+body.theme-pixel .btn-small,
+body.theme-pixel .icon-btn,
+body.theme-pixel .mode-btn,
+body.theme-pixel .quick-tool-tile,
+body.theme-pixel .theme-chip-btn,
+body.theme-pixel .round-preset-btn,
+body.theme-pixel .lobby-ws-chip,
+body.theme-pixel .ws-tab-btn,
+body.theme-pixel .ws-btn-play,
+body.theme-pixel .ws-btn-del,
+body.theme-pixel .ws-count-badge,
+body.theme-pixel .btn-submit-dive,
+body.theme-pixel .btn-add-bot,
+body.theme-pixel .btn-remove-bot,
+body.theme-pixel .btn-reroll,
+body.theme-pixel .ohud-mini-btn,
+body.theme-pixel .btn-sonar-ping,
+body.theme-pixel .tab-btn,
+body.theme-pixel .tab-count-badge,
+body.theme-pixel .badge-daily,
+body.theme-pixel .badge-offline,
+body.theme-pixel .open-rooms-live-pill,
+body.theme-pixel .input-sonar-wrapper,
+body.theme-pixel .ocean-input-wrap,
+body.theme-pixel .ocean-timer-bar,
+body.theme-pixel .ocean-stage-container,
+body.theme-pixel .descend-floating-banner,
+body.theme-pixel .descend-ambient-fact,
+body.theme-pixel .side-player-row,
+body.theme-pixel .crew-drawer,
+body.theme-pixel input,
+body.theme-pixel select,
+body.theme-pixel textarea {
+  border-radius: 0 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.theme-pixel .topbar {
+  background: #061428;
+  border-bottom: 3px solid #38bdf8;
+  box-shadow: 0 4px 0 #020813;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.theme-pixel .brand-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 1.08rem;
+  letter-spacing: 1px;
+  text-shadow: 3px 3px 0 #020813;
+}
+
+body.theme-pixel .brand-icon {
+  filter: none;
+  text-shadow: 2px 2px 0 #020813;
+}
+
+body.theme-pixel .glass-card,
+body.theme-pixel .modal-card,
+body.theme-pixel .ocean-reveal-sheet {
+  background: #091a33;
+  border: 2px solid #38bdf8;
+  box-shadow:
+    4px 4px 0 #020813,
+    inset 2px 2px 0 rgba(125, 211, 252, 0.2),
+    inset -2px -2px 0 rgba(2, 8, 19, 0.55);
+}
+
+body.theme-pixel .party-box,
+body.theme-pixel .player-lobby-card,
+body.theme-pixel .ws-cat-card,
+body.theme-pixel .lb-item,
+body.theme-pixel .lobby-workshop-box,
+body.theme-pixel .lobby-chat-box,
+body.theme-pixel .lobby-tips-box,
+body.theme-pixel .side-player-row,
+body.theme-pixel .crew-drawer {
+  background: #07152b;
+  border: 2px solid rgba(56, 189, 248, 0.45);
+  box-shadow: 3px 3px 0 #020813;
+}
+
+body.theme-pixel .depth-zone-pill,
+body.theme-pixel .toast,
+body.theme-pixel .reaction-bubble,
+body.theme-pixel .pwa-install-banner,
+body.theme-pixel .open-rooms-live-pill {
+  background: #07152b;
+  border: 2px solid #38bdf8;
+  box-shadow: 3px 3px 0 #020813;
+}
+
+body.theme-pixel .btn-primary,
+body.theme-pixel .btn-secondary,
+body.theme-pixel .btn-start-big,
+body.theme-pixel .btn-small,
+body.theme-pixel .icon-btn,
+body.theme-pixel .mode-btn,
+body.theme-pixel .quick-tool-tile,
+body.theme-pixel .theme-chip-btn,
+body.theme-pixel .round-preset-btn,
+body.theme-pixel .lobby-ws-chip,
+body.theme-pixel .ws-tab-btn,
+body.theme-pixel .ws-btn-play,
+body.theme-pixel .ws-btn-del,
+body.theme-pixel .btn-submit-dive,
+body.theme-pixel .btn-add-bot,
+body.theme-pixel .btn-remove-bot,
+body.theme-pixel .btn-reroll,
+body.theme-pixel .ohud-mini-btn,
+body.theme-pixel .btn-sonar-ping,
+body.theme-pixel .tab-btn {
+  font-family: var(--font-heading);
+  border-width: 2px;
+  border-style: solid;
+  box-shadow:
+    0 4px 0 #020813,
+    inset 2px 2px 0 rgba(255, 255, 255, 0.16);
+  transition: transform 0.08s steps(2), box-shadow 0.08s steps(2), background 0.12s linear;
+}
+
+body.theme-pixel .btn-primary,
+body.theme-pixel .btn-submit-dive,
+body.theme-pixel .ws-btn-play {
+  background: #0284c7;
+  border-color: #7dd3fc;
+  color: #ffffff;
+}
+
+body.theme-pixel .btn-primary:hover:not(:disabled),
+body.theme-pixel .btn-submit-dive:hover:not(:disabled),
+body.theme-pixel .ws-btn-play:hover:not(:disabled) {
+  background: #0ea5e9;
+}
+
+body.theme-pixel .btn-start-big,
+body.theme-pixel .theme-chip-btn.active,
+body.theme-pixel .round-preset-btn.active,
+body.theme-pixel .lobby-ws-chip.active,
+body.theme-pixel .ws-btn-play.ws-btn-pinned {
+  background: #059669;
+  border-color: #6ee7b7;
+  color: #ffffff;
+}
+
+body.theme-pixel .btn-secondary,
+body.theme-pixel .btn-small,
+body.theme-pixel .icon-btn,
+body.theme-pixel .mode-btn,
+body.theme-pixel .quick-tool-tile,
+body.theme-pixel .theme-chip-btn,
+body.theme-pixel .round-preset-btn,
+body.theme-pixel .lobby-ws-chip,
+body.theme-pixel .ws-tab-btn,
+body.theme-pixel .btn-add-bot,
+body.theme-pixel .ohud-mini-btn,
+body.theme-pixel .btn-sonar-ping,
+body.theme-pixel .tab-btn {
+  background: #0b203f;
+  border-color: #38bdf8;
+  color: #e2e8f0;
+}
+
+body.theme-pixel .ws-tab-btn.active,
+body.theme-pixel .tab-btn.active {
+  background: #0369a1;
+  border-color: #7dd3fc;
+  color: #ffffff;
+}
+
+body.theme-pixel .ws-btn-del,
+body.theme-pixel .btn-remove-bot {
+  background: #9f1239;
+  border-color: #fda4af;
+  color: #fff1f2;
+}
+
+body.theme-pixel .btn-primary:active:not(:disabled),
+body.theme-pixel .btn-secondary:active:not(:disabled),
+body.theme-pixel .btn-start-big:active:not(:disabled),
+body.theme-pixel .btn-small:active:not(:disabled),
+body.theme-pixel .icon-btn:active:not(:disabled),
+body.theme-pixel .mode-btn:active:not(:disabled),
+body.theme-pixel .quick-tool-tile:active:not(:disabled),
+body.theme-pixel .theme-chip-btn:active:not(:disabled),
+body.theme-pixel .round-preset-btn:active:not(:disabled),
+body.theme-pixel .lobby-ws-chip:active:not(:disabled),
+body.theme-pixel .ws-tab-btn:active:not(:disabled),
+body.theme-pixel .ws-btn-play:active:not(:disabled),
+body.theme-pixel .ws-btn-del:active:not(:disabled),
+body.theme-pixel .btn-submit-dive:active:not(:disabled),
+body.theme-pixel .btn-add-bot:active:not(:disabled),
+body.theme-pixel .btn-reroll:active:not(:disabled),
+body.theme-pixel .ohud-mini-btn:active:not(:disabled),
+body.theme-pixel .btn-sonar-ping:active:not(:disabled),
+body.theme-pixel .tab-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #020813;
+}
+
+body.theme-pixel input[type="text"],
+body.theme-pixel input[type="number"],
+body.theme-pixel select,
+body.theme-pixel textarea,
+body.theme-pixel .input-sonar-wrapper,
+body.theme-pixel .ocean-input-wrap {
+  font-family: var(--font-body);
+  background: #040d1a;
+  border: 2px solid #38bdf8;
+  box-shadow: inset 2px 2px 0 #020813;
+  color: #f8fafc;
+}
+
+body.theme-pixel input[type="text"]:focus,
+body.theme-pixel input[type="number"]:focus,
+body.theme-pixel select:focus,
+body.theme-pixel textarea:focus,
+body.theme-pixel .input-sonar-wrapper:focus-within {
+  outline: none;
+  border-color: #facc15;
+  box-shadow: inset 2px 2px 0 #020813, 0 0 0 2px rgba(250, 204, 21, 0.35);
+}
+
+body.theme-pixel .room-code-big {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 1.35rem;
+  letter-spacing: 3px;
+  text-shadow: 3px 3px 0 #020813;
+}
+
+body.theme-pixel .ohud-box,
+body.theme-pixel .timer-ring,
+body.theme-pixel .ocean-locked,
+body.theme-pixel .descend-floating-banner,
+body.theme-pixel .descend-ambient-fact {
+  background: #06152c;
+  border: 2px solid #38bdf8;
+  box-shadow: 3px 3px 0 #020813;
+}
+
+body.theme-pixel .ohud-value,
+body.theme-pixel .timer-ring {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.92rem;
+}
+
+body.theme-pixel .ohud-pips .pip {
+  border-width: 2px;
+  box-shadow: 2px 2px 0 #020813;
+}
+
+body.theme-pixel .mobile-bottom-nav {
+  background: #061428;
+  border-top: 3px solid #38bdf8;
+  box-shadow: 0 -4px 0 #020813;
+}
+
+body.theme-pixel .hero-badge,
+body.theme-pixel .badge-daily,
+body.theme-pixel .badge-offline {
+  border: 2px solid currentColor;
+  box-shadow: 2px 2px 0 #020813;
+}
+
+body.theme-pixel .ocean-stage-container {
+  border: 3px solid #38bdf8;
+  box-shadow: 4px 4px 0 #020813;
+}
+
+@media (max-width: 600px) {
+  body.theme-pixel .brand-title {
+    font-size: 0.9rem;
+  }
+  body.theme-pixel .room-code-big {
+    font-size: 1.1rem;
+  }
+  body.theme-pixel .ohud-value,
+  body.theme-pixel .timer-ring {
+    font-size: 0.78rem;
+  }
+}
+
+/* ==================== #7: MINIMALIS / FLAT CLEAN THEME ==================== */
+body.theme-flat {
+  background: #0b1d35;
+}
+
+body.theme-flat .topbar {
+  background: #0b1d35;
+  border-bottom: 1.5px solid #1f3f69;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none;
+}
+
+body.theme-flat .brand-icon {
+  filter: none;
+}
+
+body.theme-flat .glass-card,
+body.theme-flat .modal-card,
+body.theme-flat .ocean-reveal-sheet {
+  background: #112847;
+  border: 1.5px solid #264873;
+  border-radius: 12px;
+  box-shadow: none;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.theme-flat .party-box,
+body.theme-flat .player-lobby-card,
+body.theme-flat .ws-cat-card,
+body.theme-flat .lb-item,
+body.theme-flat .lobby-workshop-box,
+body.theme-flat .lobby-chat-box,
+body.theme-flat .lobby-tips-box,
+body.theme-flat .side-player-row,
+body.theme-flat .crew-drawer {
+  background: #0d213c;
+  border: 1.5px solid #1f3f69;
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+body.theme-flat .depth-zone-pill,
+body.theme-flat .toast,
+body.theme-flat .reaction-bubble,
+body.theme-flat .pwa-install-banner,
+body.theme-flat .open-rooms-live-pill {
+  background: #112847;
+  border: 1.5px solid #2b507e;
+  box-shadow: none;
+  backdrop-filter: none !important;
+}
+
+body.theme-flat .btn-primary,
+body.theme-flat .btn-submit-dive,
+body.theme-flat .ws-btn-play {
+  background: #0ea5e9;
+  border: 1.5px solid #38bdf8;
+  color: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 3px 0 #0369a1;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+}
+
+body.theme-flat .btn-primary:hover:not(:disabled),
+body.theme-flat .btn-submit-dive:hover:not(:disabled),
+body.theme-flat .ws-btn-play:hover:not(:disabled) {
+  background: #38bdf8;
+}
+
+body.theme-flat .btn-start-big,
+body.theme-flat .theme-chip-btn.active,
+body.theme-flat .round-preset-btn.active,
+body.theme-flat .lobby-ws-chip.active,
+body.theme-flat .ws-btn-play.ws-btn-pinned {
+  background: #10b981;
+  border: 1.5px solid #34d399;
+  color: #ffffff;
+  box-shadow: 0 3px 0 #047857;
+}
+
+body.theme-flat .btn-secondary,
+body.theme-flat .btn-small,
+body.theme-flat .icon-btn,
+body.theme-flat .mode-btn,
+body.theme-flat .quick-tool-tile,
+body.theme-flat .theme-chip-btn,
+body.theme-flat .round-preset-btn,
+body.theme-flat .lobby-ws-chip,
+body.theme-flat .ws-tab-btn,
+body.theme-flat .btn-add-bot,
+body.theme-flat .ohud-mini-btn,
+body.theme-flat .btn-sonar-ping,
+body.theme-flat .tab-btn {
+  background: #163357;
+  border: 1.5px solid #2c5282;
+  color: #e2e8f0;
+  border-radius: 10px;
+  box-shadow: 0 2px 0 #091729;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+}
+
+body.theme-flat .btn-secondary:hover:not(:disabled),
+body.theme-flat .mode-btn:hover:not(:disabled),
+body.theme-flat .quick-tool-tile:hover:not(:disabled),
+body.theme-flat .theme-chip-btn:hover:not(:disabled),
+body.theme-flat .round-preset-btn:hover:not(:disabled),
+body.theme-flat .lobby-ws-chip:hover:not(:disabled),
+body.theme-flat .icon-btn:hover:not(:disabled) {
+  background: #1c3f6b;
+  border-color: #38bdf8;
+}
+
+body.theme-flat .ws-tab-btn.active,
+body.theme-flat .tab-btn.active {
+  background: #0284c7;
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+body.theme-flat .btn-primary:active:not(:disabled),
+body.theme-flat .btn-secondary:active:not(:disabled),
+body.theme-flat .btn-start-big:active:not(:disabled),
+body.theme-flat .btn-small:active:not(:disabled),
+body.theme-flat .icon-btn:active:not(:disabled),
+body.theme-flat .mode-btn:active:not(:disabled),
+body.theme-flat .quick-tool-tile:active:not(:disabled),
+body.theme-flat .theme-chip-btn:active:not(:disabled),
+body.theme-flat .round-preset-btn:active:not(:disabled),
+body.theme-flat .lobby-ws-chip:active:not(:disabled),
+body.theme-flat .ws-tab-btn:active:not(:disabled),
+body.theme-flat .ws-btn-play:active:not(:disabled),
+body.theme-flat .btn-submit-dive:active:not(:disabled),
+body.theme-flat .btn-add-bot:active:not(:disabled),
+body.theme-flat .ohud-mini-btn:active:not(:disabled),
+body.theme-flat .btn-sonar-ping:active:not(:disabled),
+body.theme-flat .tab-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+body.theme-flat input[type="text"],
+body.theme-flat input[type="number"],
+body.theme-flat select,
+body.theme-flat textarea,
+body.theme-flat .input-sonar-wrapper,
+body.theme-flat .ocean-input-wrap {
+  background: #08172b;
+  border: 1.5px solid #2c5282;
+  border-radius: 10px;
+  box-shadow: none;
+  color: #f8fafc;
+}
+
+body.theme-flat input[type="text"]:focus,
+body.theme-flat input[type="number"]:focus,
+body.theme-flat select:focus,
+body.theme-flat textarea:focus,
+body.theme-flat .input-sonar-wrapper:focus-within {
+  outline: none;
+  border-color: #38bdf8;
+  box-shadow: none;
+}
+
+body.theme-flat .ohud-box,
+body.theme-flat .timer-ring,
+body.theme-flat .ocean-locked,
+body.theme-flat .descend-floating-banner,
+body.theme-flat .descend-ambient-fact {
+  background: #0e2442;
+  border: 1.5px solid #2b507e;
+  box-shadow: none;
+  backdrop-filter: none !important;
+}
+
+body.theme-flat .ohud-pips .pip {
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+body.theme-flat .ocean-stage-container {
+  border: 1.5px solid #264873;
+  box-shadow: none;
+}
+
+body.theme-flat .mobile-bottom-nav {
+  background: #0b1d35;
+  border-top: 1.5px solid #1f3f69;
+  backdrop-filter: none !important;
+  box-shadow: none;
+}
+
+/* ==================== ESTAFET PALUNG (PUFFER PARTY) UI ==================== */
+.puffer-settings-box {
+  background: rgba(15, 35, 68, 0.72);
+  border: 1.5px solid rgba(250, 204, 21, 0.42);
+  border-radius: 12px;
+  padding: 0.75rem 0.85rem;
+  margin-bottom: 0.9rem;
+}
+.puffer-checks-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.35rem;
+}
+.puffer-used-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.32rem;
+  margin-bottom: 0.38rem;
+}
+.puffer-used-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #94a3b8;
+}
+.puffer-used-pill {
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  background: rgba(15, 35, 68, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #cbd5e1;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-decoration: line-through;
+  opacity: 0.85;
+}
+.ocean-input-wrap.puffer-turn-active {
+  border-color: #facc15 !important;
+  box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.45) !important;
+}
+
+body.theme-pixel .puffer-settings-box {
+  background: #07152b;
+  border: 2px solid #facc15;
+  border-radius: 0 !important;
+  box-shadow: 3px 3px 0 #020813;
+}
+body.theme-pixel .puffer-used-pill {
+  background: #06152c;
+  border: 2px solid #38bdf8;
+  border-radius: 0 !important;
+}
+body.theme-flat .puffer-settings-box {
+  background: #0d213c;
+  border: 1.5px solid #ca8a04;
+  box-shadow: none;
+}
+
+/* Workshop AI Spoiler-Free Sealed Banner */
+.ws-ai-sealed-box {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  background: rgba(17, 38, 72, 0.85);
+  border: 1.5px solid rgba(192, 132, 252, 0.65);
+}
+.ws-sealed-icon {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+.ws-sealed-info {
+  flex: 1;
+  min-width: 0;
+}
+.ws-sealed-info strong {
+  display: block;
+  color: #e9d5ff;
+  font-size: 0.9rem;
+  margin-bottom: 0.15rem;
+}
+.ws-sealed-info small {
+  display: block;
+  color: #cbd5e1;
+  font-size: 0.76rem;
+}
+body.theme-pixel .ws-ai-sealed-box {
+  background: #07152b;
+  border: 2px solid #c084fc;
+  border-radius: 0 !important;
+  box-shadow: 3px 3px 0 #020813;
+}
+body.theme-flat .ws-ai-sealed-box {
+  background: #0d213c;
+  border: 1.5px solid #a855f7;
+  box-shadow: none;
+}
+
+
+/* ============================================================================
+ * THEME LITE (PALING RINGAN, BERSIH & SUPER CEPAT)
+ * ============================================================================ */
+body.theme-lite {
+  background: #081421 !important;
+  color: #e6f1ff;
+}
+
+body.theme-lite .ocean-bg,
+body.theme-lite .caustics,
+body.theme-lite .bubbles,
+body.theme-lite .sonar-pulse,
+body.theme-lite .pixel-sky-stars {
+  display: none !important;
+}
+
+body.theme-lite *,
+body.theme-lite *::before,
+body.theme-lite *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  animation: none !important;
+  text-shadow: none !important;
+  transition-duration: 0.08s !important;
+}
+
+body.theme-lite .glass-card,
+body.theme-lite .lobby-card,
+body.theme-lite .game-panel,
+body.theme-lite .modal-content,
+body.theme-lite .puffer-stage,
+body.theme-lite .puffer-arena-card,
+body.theme-lite .topbar {
+  background: #0f2236 !important;
+  border: 1px solid #1e3a5f !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28) !important;
+  border-radius: 12px;
+}
+
+body.theme-lite .topbar {
+  border-radius: 0 !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-top: none !important;
+}
+
+body.theme-lite .btn-primary,
+body.theme-lite .btn-start,
+body.theme-lite .btn-submit {
+  background: #0284c7 !important;
+  border: 1px solid #38bdf8 !important;
+  box-shadow: none !important;
+  color: #ffffff !important;
+}
+
+body.theme-lite .btn-primary:hover,
+body.theme-lite .btn-start:hover,
+body.theme-lite .btn-submit:hover {
+  background: #0369a1 !important;
+}
+
+body.theme-lite .btn-secondary,
+body.theme-lite .icon-btn,
+body.theme-lite .theme-chip-btn {
+  background: #132a42 !important;
+  border: 1px solid #264a70 !important;
+  box-shadow: none !important;
+  color: #e6f1ff !important;
+}
+
+body.theme-lite .theme-chip-btn.active,
+body.theme-lite .mode-btn.active {
+  background: #0284c7 !important;
+  border-color: #38bdf8 !important;
+}
+
+body.theme-lite input,
+body.theme-lite select,
+body.theme-lite textarea {
+  background: #0a1929 !important;
+  border: 1px solid #264a70 !important;
+  box-shadow: none !important;
+  color: #e6f1ff !important;
+}
+
+body.theme-lite .puffer-player-node {
+  background: #132a42 !important;
+  border: 1px solid #264a70 !important;
+  box-shadow: none !important;
+}
+
+body.theme-lite .puffer-player-node.is-active-turn {
+  border-color: #fbbf24 !important;
+  background: #1b3654 !important;
 }

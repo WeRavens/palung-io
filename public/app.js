@@ -146,6 +146,143 @@ function showToast(msg) {
 }
 
 // ============================================================================
+// PENGATUR BAHASA / INTERNATIONALIZATION (ID <-> EN)
+// ============================================================================
+const urlLangParam = new URLSearchParams(window.location.search).get("lang");
+let activeLang = urlLangParam === "en" ? "en" : localStorage.getItem("palung_lang") || "id";
+if (activeLang !== "en" && activeLang !== "id") activeLang = "id";
+
+const I18N_UI = {
+  id: {
+    btnLang: "🇮🇩 ID",
+    toast: "🇮🇩 Bahasa: Indonesia",
+    quickMatchTitle: "Arena Cepat",
+    quickMatchDesc: "Langsung main bareng kru online atau 3 AI Bot.",
+    createRoomTitle: "Buat Room Party",
+    createRoomDesc: "Atur mode (Kompetitif, Megalodon, Co-op) & undang teman.",
+    dailyTitle: "Tantangan Harian",
+    dailyDesc: "7 soal serentak hari ini untuk adu skor global.",
+    offlineTitle: "Latihan Offline",
+    offlineDesc: "Lawan 3 bot kapan saja di perangkat ini.",
+    joinBtn: "Gabung",
+    leaveBtn: "⬅ Keluar",
+    workshopBtn: "➕ Buat Kuis",
+    lobbyTitle: "Kapal Selam Siap Meluncur!",
+    lobbySub: "Bagikan kode 4 huruf atau scan QR Code agar temanmu langsung masuk ke room ini dari HP mereka.",
+    settingsTitle: "⚙️ Pengaturan Ekspedisi",
+    wsOpenTitle: "Buat Kategori Soal",
+    wsOpenSub: "Pakai AI atau tulis soalmu sendiri"
+  },
+  en: {
+    btnLang: "🇬🇧 EN",
+    toast: "🇬🇧 Language: English (International)",
+    quickMatchTitle: "Quick Match",
+    quickMatchDesc: "Jump right in with online players or 3 AI Bots.",
+    createRoomTitle: "Create Party Room",
+    createRoomDesc: "Pick mode (Competitive, Puffer Relay, Co-op) & invite friends.",
+    dailyTitle: "Daily Dive",
+    dailyDesc: "7 synchronized questions today for the global leaderboard.",
+    offlineTitle: "Offline Solo",
+    offlineDesc: "Play anytime on this device against 3 AI Bots.",
+    joinBtn: "Join",
+    leaveBtn: "⬅ Leave",
+    workshopBtn: "➕ Create Quiz",
+    lobbyTitle: "Submarine Ready to Dive!",
+    lobbySub: "Share the 4-letter code or QR Code so friends can join this room right away.",
+    settingsTitle: "⚙️ Expedition Settings",
+    wsOpenTitle: "Create Quiz Category",
+    wsOpenSub: "Generate with AI or write your own"
+  }
+};
+
+function applyLanguage(lang, notify = false) {
+  activeLang = lang === "en" ? "en" : "id";
+  localStorage.setItem("palung_lang", activeLang);
+  document.documentElement.lang = activeLang;
+  const dict = I18N_UI[activeLang];
+
+  const btnLang = document.getElementById("btn-lang-switcher");
+  if (btnLang) btnLang.textContent = dict.btnLang;
+
+  const setText = (sel, txt) => {
+    const el = document.querySelector(sel);
+    if (el) el.textContent = txt;
+  };
+  setText("#btn-quick-match strong", dict.quickMatchTitle);
+  setText("#btn-quick-match p", dict.quickMatchDesc);
+  setText("#btn-create-room strong", dict.createRoomTitle);
+  setText("#btn-create-room p", dict.createRoomDesc);
+  setText("#btn-daily-challenge strong", dict.dailyTitle);
+  setText("#btn-daily-challenge p", dict.dailyDesc);
+  setText("#btn-offline-solo strong", dict.offlineTitle);
+  setText("#btn-offline-solo p", dict.offlineDesc);
+  setText("#btn-join-room", dict.joinBtn);
+  setText("#btn-leave-lobby", dict.leaveBtn);
+  setText("#btn-open-workshop", dict.workshopBtn);
+  setText("#lobby-title", dict.lobbyTitle);
+  setText("#lobby-subtitle", dict.lobbySub);
+  setText(".lobby-settings-card h3", dict.settingsTitle);
+  setText("#btn-home-util-workshop strong", dict.wsOpenTitle);
+  setText("#btn-home-util-workshop small", dict.wsOpenSub);
+
+  if (notify) {
+    if (typeof playSonarPing === "function") playSonarPing(740, 0.14);
+    showToast(dict.toast);
+  }
+}
+
+applyLanguage(activeLang, false);
+const btnLangSwitcher = document.getElementById("btn-lang-switcher");
+if (btnLangSwitcher) {
+  btnLangSwitcher.addEventListener("click", () => {
+    applyLanguage(activeLang === "id" ? "en" : "id", true);
+  });
+}
+
+// ============================================================================
+// PENGATUR GAYA TAMPILAN (THEME SWITCHER: FLAT CLEAN / PIXEL ART / MODERN)
+// ============================================================================
+const VISUAL_THEMES = ["modern", "flat", "pixel", "lite"];
+const VISUAL_THEME_META = {
+  modern: { btn: "🌊 Asli", toast: "🌊 Tema: Asli (Bawaan Palung.io)" },
+  flat: { btn: "✨ Flat", toast: "✨ Tema: Minimalis Flat Clean" },
+  pixel: { btn: "👾 Pixel", toast: "👾 Tema: Pixel Art 8-Bit" },
+  lite: { btn: "⚡ Ringan", toast: "⚡ Tema: Mode Ringan (Super Cepat & Bersih)" }
+};
+let activeVisualTheme = localStorage.getItem("palung_visual_theme") || "modern";
+if (!VISUAL_THEMES.includes(activeVisualTheme)) activeVisualTheme = "modern";
+
+function isPixelTheme() {
+  return activeVisualTheme === "pixel";
+}
+function isFlatTheme() {
+  return activeVisualTheme === "flat";
+}
+
+function applyVisualTheme(themeName, notify = false) {
+  activeVisualTheme = VISUAL_THEMES.includes(themeName) ? themeName : "modern";
+  localStorage.setItem("palung_visual_theme", activeVisualTheme);
+  document.body.classList.toggle("theme-pixel", activeVisualTheme === "pixel");
+  document.body.classList.toggle("theme-flat", activeVisualTheme === "flat");
+  document.body.classList.toggle("theme-lite", activeVisualTheme === "lite");
+  const btn = document.getElementById("btn-theme-switcher");
+  if (btn) btn.textContent = VISUAL_THEME_META[activeVisualTheme].btn;
+  if (notify) {
+    if (typeof playSonarPing === "function") playSonarPing(740, 0.16);
+    showToast(VISUAL_THEME_META[activeVisualTheme].toast);
+  }
+}
+
+applyVisualTheme(activeVisualTheme, false);
+const btnThemeSwitcher = document.getElementById("btn-theme-switcher");
+if (btnThemeSwitcher) {
+  btnThemeSwitcher.addEventListener("click", () => {
+    const nextIdx = (VISUAL_THEMES.indexOf(activeVisualTheme) + 1) % VISUAL_THEMES.length;
+    applyVisualTheme(VISUAL_THEMES[nextIdx], true);
+  });
+}
+
+// ============================================================================
 // WEB AUDIO API SYNTHESIZER & PROCEDURAL DEEP-OCEAN BACKSOUND (BGM + SFX)
 // ============================================================================
 let audioCtx = null;
@@ -200,95 +337,131 @@ function setupBgmBus() {
   delayFilter.connect(bgmMasterGain);
 }
 
-// Suara Gelembung Air Halus (Underwater Bubble Pop)
+// Suara Gelembung Air (8-Bit Chiptune di Tema Pixel / Halus di Flat & Modern)
 function playBubblePop(volume = 0.045) {
   if (!soundEnabled || document.hidden) return;
   const ctx = getAudioCtx();
   if (!ctx) return;
   setupBgmBus();
 
+  const t0 = ctx.currentTime;
+  if (isPixelTheme()) {
+    const baseFreq = 260 + Math.random() * 140;
+    const osc = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+    osc.type = "square";
+    osc.frequency.setValueAtTime(baseFreq, t0);
+    osc.frequency.setValueAtTime(baseFreq * 1.4, t0 + 0.025);
+    osc.frequency.setValueAtTime(baseFreq * 2.0, t0 + 0.05);
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(2200, t0);
+    gain.gain.setValueAtTime(volume * 0.85, t0);
+    gain.gain.setValueAtTime(volume, t0 + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.085);
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(bgmDelayNode);
+    gain.connect(bgmMasterGain);
+    osc.start(t0);
+    osc.stop(t0 + 0.095);
+    return;
+  }
+
   const startFreq = 240 + Math.random() * 180;
   const endFreq = startFreq * (2.1 + Math.random() * 0.6);
   const dur = 0.065 + Math.random() * 0.045;
-
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   osc.type = "sine";
-  osc.frequency.setValueAtTime(startFreq, ctx.currentTime);
-  osc.frequency.exponentialRampToValueAtTime(endFreq, ctx.currentTime + dur);
-
-  gain.gain.setValueAtTime(0.001, ctx.currentTime);
-  gain.gain.linearRampToValueAtTime(volume, ctx.currentTime + 0.012);
-  gain.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + dur);
-
+  osc.frequency.setValueAtTime(startFreq, t0);
+  osc.frequency.exponentialRampToValueAtTime(endFreq, t0 + dur);
+  gain.gain.setValueAtTime(0.001, t0);
+  gain.gain.linearRampToValueAtTime(volume, t0 + 0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
   osc.connect(gain);
   gain.connect(bgmDelayNode);
   gain.connect(bgmMasterGain);
-  osc.start();
-  osc.stop(ctx.currentTime + dur + 0.01);
+  osc.start(t0);
+  osc.stop(t0 + dur + 0.01);
 }
 
-// Nada Pad Samudra Dalam yang Mengalun Lembut
+// Nada Pad Samudra (Retro Chiptune di Pixel / Ambient Lembut di Flat & Modern)
 function playOceanChordPad(freqs, duration = 3.6) {
   if (!soundEnabled || document.hidden) return;
   const ctx = getAudioCtx();
   if (!ctx) return;
   setupBgmBus();
 
+  const t0 = ctx.currentTime;
+  const isPixel = isPixelTheme();
   const filter = ctx.createBiquadFilter();
   filter.type = "lowpass";
-  filter.frequency.setValueAtTime(320, ctx.currentTime);
-  filter.frequency.linearRampToValueAtTime(720, ctx.currentTime + duration * 0.5);
-  filter.frequency.linearRampToValueAtTime(340, ctx.currentTime + duration);
+  if (isPixel) {
+    filter.frequency.setValueAtTime(900, t0);
+    filter.frequency.linearRampToValueAtTime(550, t0 + duration);
+  } else {
+    filter.frequency.setValueAtTime(320, t0);
+    filter.frequency.linearRampToValueAtTime(720, t0 + duration * 0.5);
+    filter.frequency.linearRampToValueAtTime(340, t0 + duration);
+  }
   filter.connect(bgmMasterGain);
 
   freqs.forEach((f, idx) => {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    osc.type = idx % 2 === 0 ? "sine" : "triangle";
-    // Sedikit detune agar terdengar hangat & organik seperti arus laut
-    osc.frequency.setValueAtTime(f * (1 + (idx - 1.5) * 0.0018), ctx.currentTime);
-
-    gain.gain.setValueAtTime(0.0005, ctx.currentTime);
-    gain.gain.linearRampToValueAtTime(0.032, ctx.currentTime + duration * 0.35);
-    gain.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + duration);
-
+    if (isPixel) {
+      osc.type = idx % 2 === 0 ? "triangle" : "square";
+      osc.frequency.setValueAtTime(f, t0);
+      const peak = osc.type === "square" ? 0.013 : 0.028;
+      gain.gain.setValueAtTime(0.0005, t0);
+      gain.gain.linearRampToValueAtTime(peak, t0 + 0.25);
+      gain.gain.exponentialRampToValueAtTime(0.0008, t0 + duration);
+    } else {
+      osc.type = idx % 2 === 0 ? "sine" : "triangle";
+      osc.frequency.setValueAtTime(f * (1 + (idx - 1.5) * 0.0018), t0);
+      gain.gain.setValueAtTime(0.0005, t0);
+      gain.gain.linearRampToValueAtTime(0.032, t0 + duration * 0.35);
+      gain.gain.exponentialRampToValueAtTime(0.0008, t0 + duration);
+    }
     osc.connect(gain);
     gain.connect(filter);
-    osc.start();
-    osc.stop(ctx.currentTime + duration + 0.05);
+    osc.start(t0);
+    osc.stop(t0 + duration + 0.05);
   });
 }
 
-// Petikan Marimba / Kalimba Bioluminesensi
+// Melodi Petikan (8-Bit Chiptune di Pixel / Marimba Kalem di Flat & Modern)
 function playMarimbaPluck(freq, volume = 0.065, duration = 0.45) {
   if (!soundEnabled || document.hidden) return;
   const ctx = getAudioCtx();
   if (!ctx) return;
   setupBgmBus();
 
+  const t0 = ctx.currentTime;
+  const isPixel = isPixelTheme();
   const osc = ctx.createOscillator();
   const subOsc = ctx.createOscillator();
   const gain = ctx.createGain();
   const filter = ctx.createBiquadFilter();
 
-  osc.type = "triangle";
-  osc.frequency.setValueAtTime(freq, ctx.currentTime);
+  osc.type = isPixel ? "square" : "triangle";
+  osc.frequency.setValueAtTime(freq, t0);
 
-  subOsc.type = "sine";
-  subOsc.frequency.setValueAtTime(freq * 2, ctx.currentTime);
+  subOsc.type = isPixel ? "triangle" : "sine";
+  subOsc.frequency.setValueAtTime(freq * 2, t0);
 
   const subGain = ctx.createGain();
-  subGain.gain.setValueAtTime(0.22, ctx.currentTime);
-  subGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
+  subGain.gain.setValueAtTime(isPixel ? 0.24 : 0.22, t0);
+  subGain.gain.exponentialRampToValueAtTime(0.001, t0 + (isPixel ? 0.08 : 0.09));
 
   filter.type = "lowpass";
-  filter.frequency.setValueAtTime(2200, ctx.currentTime);
-  filter.frequency.exponentialRampToValueAtTime(480, ctx.currentTime + duration);
+  filter.frequency.setValueAtTime(isPixel ? 2400 : 2200, t0);
+  filter.frequency.exponentialRampToValueAtTime(isPixel ? 700 : 480, t0 + duration);
 
-  gain.gain.setValueAtTime(0.001, ctx.currentTime);
-  gain.gain.linearRampToValueAtTime(volume, ctx.currentTime + 0.015);
-  gain.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + duration);
+  gain.gain.setValueAtTime(0.001, t0);
+  gain.gain.linearRampToValueAtTime(isPixel ? volume * 0.72 : volume, t0 + (isPixel ? 0.006 : 0.015));
+  gain.gain.exponentialRampToValueAtTime(0.0008, t0 + (isPixel ? duration * 0.85 : duration));
 
   osc.connect(filter);
   subOsc.connect(subGain);
@@ -298,33 +471,43 @@ function playMarimbaPluck(freq, volume = 0.065, duration = 0.45) {
   gain.connect(bgmMasterGain);
   gain.connect(bgmDelayNode);
 
-  osc.start();
-  subOsc.start();
-  osc.stop(ctx.currentTime + duration + 0.02);
-  subOsc.stop(ctx.currentTime + duration + 0.02);
+  osc.start(t0);
+  subOsc.start(t0);
+  osc.stop(t0 + duration + 0.02);
+  subOsc.stop(t0 + duration + 0.02);
 }
 
-// Denyut Sub-Bass Kapal Selam saat Menyelam
+// Bass Kapal Selam (Triangle NES di Pixel / Sub-Bass Halus di Flat & Modern)
 function playSubBassPulse(freq, volume = 0.085) {
   if (!soundEnabled || document.hidden) return;
   const ctx = getAudioCtx();
   if (!ctx) return;
   setupBgmBus();
 
+  const t0 = ctx.currentTime;
+  const isPixel = isPixelTheme();
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
-  osc.type = "sine";
-  osc.frequency.setValueAtTime(freq, ctx.currentTime);
-  osc.frequency.exponentialRampToValueAtTime(freq * 0.82, ctx.currentTime + 0.28);
-
-  gain.gain.setValueAtTime(0.001, ctx.currentTime);
-  gain.gain.linearRampToValueAtTime(volume, ctx.currentTime + 0.025);
-  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.32);
+  if (isPixel) {
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(freq, t0);
+    osc.frequency.setValueAtTime(freq * 0.85, t0 + 0.14);
+    gain.gain.setValueAtTime(0.001, t0);
+    gain.gain.linearRampToValueAtTime(volume * 1.1, t0 + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.28);
+  } else {
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, t0);
+    osc.frequency.exponentialRampToValueAtTime(freq * 0.82, t0 + 0.28);
+    gain.gain.setValueAtTime(0.001, t0);
+    gain.gain.linearRampToValueAtTime(volume, t0 + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.32);
+  }
 
   osc.connect(gain);
   gain.connect(bgmMasterGain);
-  osc.start();
-  osc.stop(ctx.currentTime + 0.34);
+  osc.start(t0);
+  osc.stop(t0 + 0.34);
 }
 
 // Loop Sequencer Backsound Samudra Adaptif
@@ -419,25 +602,37 @@ function playSonarPing(freq = 880, duration = 0.22) {
   const ctx = getAudioCtx();
   if (!ctx) return;
   setupBgmBus();
+  const t0 = ctx.currentTime;
+  const isPixel = isPixelTheme();
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
-  osc.type = "sine";
-  osc.frequency.setValueAtTime(freq, ctx.currentTime);
-  gain.gain.setValueAtTime(0.14, ctx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+  osc.type = isPixel ? "square" : "sine";
+  osc.frequency.setValueAtTime(freq, t0);
+  if (isPixel) {
+    osc.frequency.setValueAtTime(freq * 1.5, t0 + Math.min(0.045, duration * 0.35));
+    osc.frequency.setValueAtTime(freq, t0 + Math.min(0.09, duration * 0.65));
+  }
+  gain.gain.setValueAtTime(isPixel ? 0.09 : 0.14, t0);
+  gain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
   osc.connect(gain);
   gain.connect(ctx.destination);
   if (bgmDelayNode) gain.connect(bgmDelayNode);
-  osc.start();
-  osc.stop(ctx.currentTime + duration);
+  osc.start(t0);
+  osc.stop(t0 + duration + 0.01);
 }
 
 function playDiveLock() {
   if (!soundEnabled) return;
   triggerHaptic([35, 50, 65]);
-  playBubblePop(0.07);
-  playSonarPing(587.33, 0.14);
-  setTimeout(() => playSonarPing(880, 0.26), 90);
+  playBubblePop(isPixelTheme() ? 0.06 : 0.07);
+  if (isPixelTheme()) {
+    [523.25, 659.25, 783.99].forEach((f, idx) => {
+      setTimeout(() => playSonarPing(f, 0.14), idx * 55);
+    });
+  } else {
+    playSonarPing(587.33, 0.14);
+    setTimeout(() => playSonarPing(880, 0.26), 90);
+  }
 }
 
 function playErrorBuzz() {
@@ -445,17 +640,27 @@ function playErrorBuzz() {
   triggerHaptic([120, 60, 120]);
   const ctx = getAudioCtx();
   if (!ctx) return;
+  const t0 = ctx.currentTime;
+  const isPixel = isPixelTheme();
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
-  osc.type = "triangle";
-  osc.frequency.setValueAtTime(190, ctx.currentTime);
-  osc.frequency.linearRampToValueAtTime(130, ctx.currentTime + 0.22);
-  gain.gain.setValueAtTime(0.18, ctx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.24);
+  if (isPixel) {
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(220, t0);
+    osc.frequency.setValueAtTime(165, t0 + 0.075);
+    osc.frequency.setValueAtTime(115, t0 + 0.15);
+    gain.gain.setValueAtTime(0.11, t0);
+  } else {
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(190, t0);
+    osc.frequency.linearRampToValueAtTime(130, t0 + 0.22);
+    gain.gain.setValueAtTime(0.18, t0);
+  }
+  gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.24);
   osc.connect(gain);
   gain.connect(ctx.destination);
-  osc.start();
-  osc.stop(ctx.currentTime + 0.24);
+  osc.start(t0);
+  osc.stop(t0 + 0.25);
 }
 
 function playRevealFanfare(tierId, isCollision) {
@@ -466,19 +671,27 @@ function playRevealFanfare(tierId, isCollision) {
     setTimeout(() => playErrorBuzz(), 140);
     return;
   }
+  const isPixel = isPixelTheme();
   if (tierId === "LEGENDA") {
     triggerHaptic([50, 40, 50, 40, 140]);
-    [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
-      setTimeout(() => playSonarPing(f, 0.28), idx * 95);
+    const notes = isPixel ? [523.25, 659.25, 783.99, 987.77, 1046.5] : [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((f, idx) => {
+      setTimeout(() => playSonarPing(f, isPixel ? 0.22 : 0.28), idx * (isPixel ? 75 : 95));
     });
   } else if (tierId === "ABISAL") {
     triggerHaptic([45, 50, 90]);
     [440, 554.37, 659.25].forEach((f, idx) => {
-      setTimeout(() => playSonarPing(f, 0.24), idx * 100);
+      setTimeout(() => playSonarPing(f, isPixel ? 0.2 : 0.24), idx * (isPixel ? 85 : 100));
     });
   } else {
     triggerHaptic(40);
-    playSonarPing(523.25, 0.2);
+    if (isPixel) {
+      [523.25, 659.25].forEach((f, idx) => {
+        setTimeout(() => playSonarPing(f, 0.16), idx * 75);
+      });
+    } else {
+      playSonarPing(523.25, 0.2);
+    }
   }
 }
 
@@ -1164,6 +1377,19 @@ function drawAbyssalSilhouetteLayer(t, baseYRatio, amp, freq, fillStyle) {
   const w = canvas.width;
   const h = canvas.height;
   const baseY = h * baseYRatio;
+  if (isPixelTheme()) {
+    const cell = 8;
+    ctx.fillStyle = fillStyle;
+    for (let x = 0; x < w; x += cell) {
+      const rawY =
+        baseY +
+        Math.sin(x * freq + t) * amp +
+        Math.cos(x * freq * 0.55 - t * 0.7) * (amp * 0.55);
+      const py = Math.floor(rawY / cell) * cell;
+      ctx.fillRect(x, py, cell, h - py);
+    }
+    return;
+  }
   ctx.beginPath();
   ctx.moveTo(0, h);
   ctx.lineTo(0, baseY);
@@ -1188,12 +1414,105 @@ function animateOcean() {
     return;
   }
   oceanTick += 0.012;
+  const isPixel = isPixelTheme();
+  const isFlat = isFlatTheme();
+  ctx.imageSmoothingEnabled = !isPixel;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  // Ambient Sonar HUD Sweep (lingkaran radar halus di tengah layar)
-  const cx = canvas.width / 2;
-  const cy = canvas.height * 0.46;
+  if (isFlat) {
+    // Minimalis Flat Clean: gelembung sederhana tanpa halo & siluet ringan
+    drawAbyssalSilhouetteLayer(oceanTick * 0.4, 0.84, 14, 0.0045, "rgba(7, 24, 48, 0.45)");
+    bubbles.forEach((b) => {
+      b.y -= b.speed * 0.85;
+      b.x += Math.sin(b.y * 0.02 + b.phase) * 0.25;
+      if (b.y < -10) {
+        b.y = canvas.height + 10;
+        b.x = Math.random() * canvas.width;
+      }
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, Math.max(1.5, b.r * 0.9), 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(125, 211, 252, ${Math.min(0.28, b.alpha * 0.75)})`;
+      ctx.fill();
+    });
+    for (let i = sonarRipples.length - 1; i >= 0; i--) {
+      const rp = sonarRipples[i];
+      rp.r += 9;
+      rp.alpha *= 0.96;
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+      ctx.strokeStyle = rp.color.replace(/[\d.]+\)$/g, `${rp.alpha})`);
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      if (rp.r >= rp.maxR || rp.alpha < 0.02) sonarRipples.splice(i, 1);
+    }
+    requestAnimationFrame(animateOcean);
+    return;
+  }
+
+  const cx = Math.round(canvas.width / 2);
+  const cy = Math.round(canvas.height * 0.46);
   const maxRadar = Math.min(canvas.width, canvas.height) * 0.42;
+
+  if (isPixel) {
+    ctx.save();
+    ctx.fillStyle = "rgba(56, 189, 248, 0.08)";
+    for (let ring = 1; ring <= 3; ring++) {
+      const rad = (maxRadar * ring) / 3;
+      const steps = 40 + ring * 16;
+      for (let s = 0; s < steps; s++) {
+        const ang = (s / steps) * Math.PI * 2;
+        const px = Math.round((cx + Math.cos(ang) * rad) / 3) * 3;
+        const py = Math.round((cy + Math.sin(ang) * rad) / 3) * 3;
+        ctx.fillRect(px, py, 3, 3);
+      }
+    }
+    ctx.restore();
+
+    drawAbyssalSilhouetteLayer(oceanTick * 0.6, 0.78, 22, 0.0045, "rgba(7, 24, 48, 0.52)");
+    drawAbyssalSilhouetteLayer(oceanTick * 0.9 + 1.4, 0.86, 18, 0.006, "rgba(3, 13, 29, 0.78)");
+
+    bubbles.forEach((b) => {
+      b.y -= b.speed;
+      b.x += Math.sin(b.y * 0.02 + b.phase) * 0.35;
+      if (b.y < -10) {
+        b.y = canvas.height + 10;
+        b.x = Math.random() * canvas.width;
+      }
+      const pulse = b.isBio ? 0.65 + 0.35 * Math.sin(oceanTick * 3 + b.phase) : 1;
+      const size = Math.max(3, Math.round((b.r * 2) / 2) * 2);
+      const px = Math.round(b.x / 2) * 2;
+      const py = Math.round(b.y / 2) * 2;
+      if (b.isBio) {
+        ctx.fillStyle = `rgba(${b.colorRgb}, ${b.alpha * 0.25 * pulse})`;
+        ctx.fillRect(px - 2, py - 2, size + 4, size + 4);
+      }
+      ctx.fillStyle = `rgba(${b.colorRgb}, ${b.alpha * pulse})`;
+      ctx.fillRect(px, py, size, size);
+      if (size >= 6) {
+        ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.65, b.alpha * 1.4)})`;
+        ctx.fillRect(px, py, 2, 2);
+      }
+    });
+
+    for (let i = sonarRipples.length - 1; i >= 0; i--) {
+      const rp = sonarRipples[i];
+      rp.r += 9;
+      rp.alpha *= 0.96;
+      ctx.fillStyle = rp.color.replace(/[\d.]+\)$/g, `${rp.alpha})`);
+      const steps = 48;
+      for (let s = 0; s < steps; s++) {
+        const ang = (s / steps) * Math.PI * 2;
+        const rx = Math.round((rp.x + Math.cos(ang) * rp.r) / 3) * 3;
+        const ry = Math.round((rp.y + Math.sin(ang) * rp.r) / 3) * 3;
+        ctx.fillRect(rx, ry, 3, 3);
+      }
+      if (rp.r >= rp.maxR || rp.alpha < 0.02) sonarRipples.splice(i, 1);
+    }
+    requestAnimationFrame(animateOcean);
+    return;
+  }
+
+  // Modern Bioluminescent
   ctx.save();
   ctx.strokeStyle = "rgba(56, 189, 248, 0.045)";
   ctx.lineWidth = 1;
@@ -1204,7 +1523,6 @@ function animateOcean() {
   }
   ctx.restore();
 
-  // Layered Abyssal Silhouettes (siluet palung laut dalam berlapis)
   drawAbyssalSilhouetteLayer(oceanTick * 0.6, 0.78, 22, 0.0045, "rgba(7, 24, 48, 0.42)");
   drawAbyssalSilhouetteLayer(oceanTick * 0.9 + 1.4, 0.86, 18, 0.006, "rgba(3, 13, 29, 0.68)");
 
@@ -1237,9 +1555,7 @@ function animateOcean() {
     ctx.strokeStyle = rp.color.replace(/[\d.]+\)$/g, `${rp.alpha})`);
     ctx.lineWidth = 2.5;
     ctx.stroke();
-    if (rp.r >= rp.maxR || rp.alpha < 0.02) {
-      sonarRipples.splice(i, 1);
-    }
+    if (rp.r >= rp.maxR || rp.alpha < 0.02) sonarRipples.splice(i, 1);
   }
 
   requestAnimationFrame(animateOcean);
@@ -1343,7 +1659,9 @@ if (socket) {
         currentRoom = res.room;
         isLocalOfflineGame = false;
         showToast("🔄 Tersambung kembali ke permainan!");
-        if (res.room.state === "PLAYING" && res.roundData) {
+        if (res.room.state === "PLAYING" && res.pufferState) {
+          handlePufferStateUI(res.pufferState);
+        } else if (res.room.state === "PLAYING" && res.roundData) {
           handleRoundStartUI(res.roundData);
           if (res.roundData.alreadySubmitted) {
             lockAnswerUI("Terkirim", "Menunggu", 0);
@@ -1359,6 +1677,10 @@ if (socket) {
   });
   socket.on("room:leave:blocked", ({ message }) => {
     showToast(message || "Tidak bisa keluar saat permainan multiplayer sedang berlangsung!");
+  });
+  socket.on("lobby:start:blocked", ({ message }) => {
+    playErrorBuzz();
+    showToast(`⚠️ ${message || "Belum semua pemain siap!"}`);
   });
   socket.on("disconnect", () => {
     document.getElementById("conn-text").textContent = "Mode Mandiri";
@@ -1525,7 +1847,7 @@ document.getElementById("btn-quick-match").addEventListener("click", () => {
   }
 
   isLocalOfflineGame = false;
-  socket.emit("room:quickmatch", { name, avatar, theme: "all", clientId: getClientId() }, (res) => {
+  socket.emit("room:quickmatch", { name, avatar, theme: "all", settings: { lang: activeLang }, clientId: getClientId() }, (res) => {
     if (res && res.success) {
       currentRoom = res.room;
       renderLobby(currentRoom);
@@ -1571,7 +1893,7 @@ document.getElementById("btn-create-room").addEventListener("click", () => {
   }
 
   isLocalOfflineGame = false;
-  socket.emit("room:create", { name, avatar, isPublic: true, clientId: getClientId() }, (res) => {
+  socket.emit("room:create", { name, avatar, isPublic: true, settings: { lang: activeLang }, clientId: getClientId() }, (res) => {
     if (res && res.success) {
       currentRoom = res.room;
       renderLobby(currentRoom);
@@ -1857,9 +2179,23 @@ function emitRoomSettingsUpdate(overridePinnedIds = null) {
   const roundsEl = document.getElementById("setting-rounds");
   const roundsVal = roundsEl ? Math.min(30, Math.max(1, Math.round(Number(roundsEl.value)) || 7)) : 7;
   if (roundsEl) roundsEl.value = String(roundsVal);
+
+  const pLivesEl = document.getElementById("setting-puffer-lives");
+  const pLivesVal = pLivesEl ? Math.min(5, Math.max(1, Math.round(Number(pLivesEl.value)) || 2)) : 2;
+  if (pLivesEl) pLivesEl.value = String(pLivesVal);
+
+  const pTurnEl = document.getElementById("setting-puffer-turntime");
+  const pTurnVal = pTurnEl ? Math.min(30, Math.max(5, Math.round(Number(pTurnEl.value)) || 12)) : 12;
+  if (pTurnEl) pTurnEl.value = String(pTurnVal);
+
+  const pSpeedEl = document.getElementById("setting-puffer-speedup");
+  const pRotateEl = document.getElementById("setting-puffer-rotate-cat");
+
+  const langEl = document.getElementById("setting-lang");
   const selectedThemes = getSelectedThemesList();
   const pinnedCategoryIds = Array.isArray(overridePinnedIds) ? overridePinnedIds : getLobbyPinnedIds();
   socket.emit("room:settings", {
+    lang: langEl ? langEl.value : activeLang,
     gameMode: document.getElementById("setting-gamemode").value,
     themes: selectedThemes,
     theme: selectedThemes.join(","),
@@ -1867,7 +2203,11 @@ function emitRoomSettingsUpdate(overridePinnedIds = null) {
     roundsTotal: roundsVal,
     roundDuration: Number(document.getElementById("setting-duration").value),
     maxPlayers: maxVal ? Number(maxVal.value) || 8 : 8,
-    collisionRule: document.getElementById("setting-collision").checked
+    collisionRule: document.getElementById("setting-collision").checked,
+    pufferLives: pLivesVal,
+    pufferTurnTime: pTurnVal,
+    pufferSpeedUp: pSpeedEl ? pSpeedEl.checked : true,
+    pufferRotateCat: pRotateEl ? pRotateEl.checked : true
   });
 }
 
@@ -1885,10 +2225,26 @@ function renderLobby(room) {
   const mePlayer = room.players.find((p) => p.id === myId);
   const playersContainer = document.getElementById("lobby-players-list");
 
-  // Hanya Host yang bisa tekan Mulai; Guest hanya bisa tekan Siap/Ready!
+  // Hanya Host yang bisa tekan Mulai; Guest harus tekan Siap/Ready sebelum Host bisa mulai!
+  const unreadyGuests = (room.players || []).filter(
+    (p) => !p.isBot && p.id !== room.hostId && !p.lobbyReady
+  );
   const btnStart = document.getElementById("btn-start-game");
   const btnReady = document.getElementById("btn-lobby-ready");
-  if (btnStart) btnStart.classList.toggle("hidden", !isHost);
+  if (btnStart) {
+    btnStart.classList.toggle("hidden", !isHost);
+    if (isHost) {
+      btnStart.disabled = unreadyGuests.length > 0;
+      btnStart.textContent =
+        unreadyGuests.length > 0
+          ? `⏳ MENUNGGU SIAP (${unreadyGuests.length})`
+          : "🌊 MULAI MENYELAM!";
+      btnStart.title =
+        unreadyGuests.length > 0
+          ? `Menunggu pemain siap: ${unreadyGuests.map((p) => p.name).join(", ")}`
+          : "Mulai permainan sekarang";
+    }
+  }
   if (btnReady) {
     btnReady.classList.toggle("hidden", isHost);
     const isReady = mePlayer && mePlayer.lobbyReady;
@@ -1927,13 +2283,41 @@ function renderLobby(room) {
     )
     .join("");
 
+  const selLang = document.getElementById("setting-lang");
   const selMode = document.getElementById("setting-gamemode");
+  if (selLang) {
+    selLang.value = room.settings.lang === "en" ? "en" : "id";
+    selLang.disabled = !isHost;
+  }
   const selRounds = document.getElementById("setting-rounds");
   const selDuration = document.getElementById("setting-duration");
   const inpMaxPlayers = document.getElementById("setting-maxplayers");
   const chkCollision = document.getElementById("setting-collision");
 
-  selMode.value = room.settings.gameMode || "competitive";
+  const modeVal = room.settings.gameMode || "competitive";
+  selMode.value = modeVal;
+  const isPufferMode = modeVal === "puffer";
+  const pufferBox = document.getElementById("puffer-settings-box");
+  if (pufferBox) pufferBox.classList.toggle("hidden", !isPufferMode);
+  document.querySelectorAll(".standard-only-setting").forEach((el) => {
+    el.classList.toggle("hidden", isPufferMode);
+  });
+
+  const inpPufferLives = document.getElementById("setting-puffer-lives");
+  const inpPufferTurn = document.getElementById("setting-puffer-turntime");
+  const chkPufferSpeed = document.getElementById("setting-puffer-speedup");
+  const chkPufferRotate = document.getElementById("setting-puffer-rotate-cat");
+  const pLivesVal = Math.min(5, Math.max(1, Math.round(Number(room.settings.pufferLives)) || 2));
+  const pTurnVal = Math.min(30, Math.max(5, Math.round(Number(room.settings.pufferTurnTime)) || 12));
+  if (inpPufferLives) inpPufferLives.value = String(pLivesVal);
+  if (inpPufferTurn) inpPufferTurn.value = String(pTurnVal);
+  if (chkPufferSpeed) chkPufferSpeed.checked = room.settings.pufferSpeedUp !== false;
+  if (chkPufferRotate) chkPufferRotate.checked = room.settings.pufferRotateCat !== false;
+  document.querySelectorAll("#puffer-lives-presets .round-preset-btn").forEach((btn) => {
+    btn.classList.toggle("active", Number(btn.dataset.lives) === pLivesVal);
+    btn.disabled = !isHost;
+  });
+
   renderThemeChips(room.settings || {}, isHost);
   renderLobbyWorkshopPicker(room, isHost);
   if (workshopCategoriesCache.length === 0) refreshWorkshopCategories();
@@ -1947,7 +2331,17 @@ function renderLobby(room) {
   if (inpMaxPlayers) inpMaxPlayers.value = String(maxP);
   chkCollision.checked = room.settings.collisionRule !== false;
 
-  [selMode, selRounds, selDuration, inpMaxPlayers, chkCollision].forEach((el) => {
+  [
+    selMode,
+    selRounds,
+    selDuration,
+    inpMaxPlayers,
+    chkCollision,
+    inpPufferLives,
+    inpPufferTurn,
+    chkPufferSpeed,
+    chkPufferRotate
+  ].forEach((el) => {
     if (el) el.disabled = !isHost;
   });
 }
@@ -1972,13 +2366,33 @@ document.getElementById("btn-qr-room").addEventListener("click", () => {
   openMobileHubModal(currentRoom.code);
 });
 
-["setting-gamemode", "setting-rounds", "setting-duration", "setting-maxplayers", "setting-collision"].forEach(
-  (id) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.addEventListener("change", () => emitRoomSettingsUpdate());
-  }
-);
+[
+  "setting-lang",
+  "setting-gamemode",
+  "setting-rounds",
+  "setting-duration",
+  "setting-maxplayers",
+  "setting-collision",
+  "setting-puffer-lives",
+  "setting-puffer-turntime",
+  "setting-puffer-speedup",
+  "setting-puffer-rotate-cat"
+].forEach((id) => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener("change", () => emitRoomSettingsUpdate());
+});
+
+const pufferLivesPresets = document.getElementById("puffer-lives-presets");
+if (pufferLivesPresets) {
+  pufferLivesPresets.addEventListener("click", (e) => {
+    const btn = e.target.closest(".round-preset-btn");
+    if (!btn || btn.disabled) return;
+    const livesInp = document.getElementById("setting-puffer-lives");
+    if (livesInp) livesInp.value = btn.dataset.lives;
+    emitRoomSettingsUpdate();
+  });
+}
 
 const roundsPresetGroup = document.getElementById("rounds-preset-group");
 if (roundsPresetGroup) {
@@ -2044,8 +2458,20 @@ if (themeChipGroup) {
 }
 
 document.getElementById("btn-start-game").addEventListener("click", () => {
-  playDiveLock();
-  if (socket) socket.emit("game:start");
+  const btnStart = document.getElementById("btn-start-game");
+  if (btnStart && btnStart.disabled) return;
+  if (!socket) {
+    playDiveLock();
+    return;
+  }
+  socket.emit("game:start", (res) => {
+    if (res && !res.success) {
+      playErrorBuzz();
+      showToast(`⚠️ ${res.error || "Belum semua pemain siap!"}`);
+      return;
+    }
+    playDiveLock();
+  });
 });
 
 const btnLobbyReady = document.getElementById("btn-lobby-ready");
@@ -2126,6 +2552,56 @@ function updateAmbientDepthZone(depthMeters) {
 
 function updateCrewDrawerAndHud(room) {
   const myId = isLocalOfflineGame ? "me" : socket ? socket.id : "me";
+  const isPuffer = Boolean(room.settings && room.settings.gameMode === "puffer");
+
+  if (isPuffer) {
+    const aliveList = [...room.players].sort((a, b) => {
+      if (Boolean(a.eliminated) !== Boolean(b.eliminated)) return a.eliminated ? 1 : -1;
+      return (b.lives || 0) - (a.lives || 0);
+    });
+    const turnId = room.puffer ? room.puffer.turnPlayerId : null;
+    const sideList = document.getElementById("game-sidebar-players");
+    if (sideList) {
+      sideList.innerHTML = aliveList
+        .map(
+          (p, i) => `
+          <div class="side-player-row ${p.id === turnId && !p.eliminated ? "is-ready" : ""}">
+            <div class="sp-left">
+              <strong style="color:#94a3b8;width:18px;">#${i + 1}</strong>
+              <span>${p.eliminated ? "💀" : p.avatar}</span>
+              <span style="${p.eliminated ? "text-decoration:line-through;opacity:0.6;" : ""}">${escapeHtml(p.name)}</span>
+            </div>
+            <span class="sp-depth">${p.eliminated ? "GUGUR" : "❤️".repeat(Math.max(0, p.lives || 0))}</span>
+          </div>
+        `
+        )
+        .join("");
+    }
+    const crewCountEl = document.getElementById("hud-crew-count");
+    if (crewCountEl) crewCountEl.textContent = room.players.length;
+    const aliveCount = room.players.filter((p) => !p.eliminated && (p.lives || 0) > 0).length;
+    const hudDepth = document.getElementById("hud-my-depth");
+    if (hudDepth) hudDepth.textContent = `${aliveCount}/${room.players.length}`;
+    const me = room.players.find((p) => p.id === myId) || room.players[0];
+    const hudOxy = document.getElementById("hud-my-oxygen");
+    if (hudOxy && me) {
+      const lv = Math.max(0, Number(me.lives) || 0);
+      const ml = Math.max(lv, Number(me.maxLives) || 2);
+      hudOxy.textContent = lv <= 0 ? "💀" : "❤️".repeat(lv) + "🖤".repeat(Math.max(0, ml - lv));
+    }
+    const pipsWrap = document.getElementById("hud-progress-pips");
+    if (pipsWrap) {
+      pipsWrap.classList.remove("compact");
+      pipsWrap.innerHTML = room.players
+        .map(
+          (p) =>
+            `<span class="pip ${p.eliminated ? "done-missed" : p.id === turnId ? "active" : "done-plankton"}"></span>`
+        )
+        .join("");
+    }
+    return;
+  }
+
   const sorted = [...room.players].sort((a, b) => b.totalDepth - a.totalDepth);
 
   const sideList = document.getElementById("game-sidebar-players");
@@ -2211,7 +2687,10 @@ if (btnCloseCrew && crewDrawerPopover) {
 }
 
 function renderGameScreen(room) {
-  document.getElementById("game-round-indicator").textContent = `RONDE ${room.currentRound} DARI ${room.roundsTotal}`;
+  const isPuffer = Boolean(room.settings && room.settings.gameMode === "puffer");
+  document.getElementById("game-round-indicator").textContent = isPuffer
+    ? `ESTAFET PALUNG • SOAL #${Math.max(1, room.currentRound || 1)}`
+    : `RONDE ${room.currentRound} DARI ${room.roundsTotal}`;
   const roomTitleEl = document.getElementById("trench-room-title");
   if (roomTitleEl) {
     roomTitleEl.textContent = room.isDaily
@@ -2275,6 +2754,18 @@ function handleRoundStartUI(payload) {
   document.getElementById("phase-playing").classList.remove("hidden");
   document.getElementById("phase-descend").classList.add("hidden");
   document.getElementById("phase-reveal").classList.add("hidden");
+
+  const usedStrip = document.getElementById("puffer-used-strip");
+  if (usedStrip) usedStrip.classList.add("hidden");
+  const sonarWrap = document.getElementById("input-sonar-wrapper");
+  if (sonarWrap) sonarWrap.classList.remove("puffer-turn-active");
+  const btnSubmitAns = document.getElementById("btn-submit-answer");
+  if (btnSubmitAns) btnSubmitAns.textContent = "SELAM!";
+  const depthLbl = document.querySelector(".ohud-depth .ohud-label");
+  if (depthLbl) depthLbl.textContent = "KEDALAMAN";
+  const oxyLbl = document.querySelector(".ohud-score .ohud-label");
+  if (oxyLbl) oxyLbl.textContent = "OKSIGEN";
+  if (typeof oceanWorld !== "undefined") oceanWorld.pufferState = null;
 
   const inputAnswer = document.getElementById("input-answer");
   const formAnswer = document.getElementById("form-answer");
@@ -2353,6 +2844,43 @@ if (socket) {
     oceanWorld.rarestBanner = null;
     handleRoundStartUI(payload);
   });
+  socket.on("puffer:state", (payload) => {
+    oceanWorld.pufferTyping = {};
+    handlePufferStateUI(payload);
+  });
+  socket.on("puffer:typing", (ev) => {
+    if (!ev || !ev.playerId) return;
+    if (!oceanWorld.pufferTyping) oceanWorld.pufferTyping = {};
+    oceanWorld.pufferTyping[ev.playerId] = {
+      text: String(ev.text || ""),
+      ts: performance.now()
+    };
+  });
+  socket.on("puffer:answer", (ev) => {
+    if (!ev) return;
+    if (oceanWorld.pufferTyping) delete oceanWorld.pufferTyping[ev.playerId];
+    if (!oceanWorld.pufferBubbles) oceanWorld.pufferBubbles = {};
+    oceanWorld.pufferBubbles[ev.playerId] = { word: ev.word, ts: performance.now() };
+    playDiveLock();
+  });
+  socket.on("puffer:explode", (payload) => {
+    oceanWorld.pufferTyping = {};
+    oceanWorld.pufferExplodeAt = performance.now();
+    oceanWorld.pufferExplodeTarget = payload && payload.lastEvent ? payload.lastEvent.playerId : null;
+    oceanWorld.shakeUntil = performance.now() + 550;
+    triggerHaptic([140, 60, 140]);
+    playErrorBuzz();
+    setTimeout(() => playErrorBuzz(), 120);
+    if (payload && payload.lastEvent) {
+      const ev = payload.lastEvent;
+      showToast(
+        ev.type === "eliminated"
+          ? `💀 ${ev.playerName} tenggelam & tereliminasi dari Palung!`
+          : `💥 Buntal meledak di kapal ${ev.playerName}! Sisa ${ev.livesLeft} nyawa.`
+      );
+    }
+    handlePufferStateUI(payload);
+  });
   socket.on("megalodon:panic", ({ bittenIds }) => {
     if (typeof oceanWorld !== "undefined") {
       oceanWorld.megalodonPanicStart = performance.now();
@@ -2369,6 +2897,168 @@ if (socket) {
   });
 }
 
+function handlePufferStateUI(payload) {
+  if (!payload || !payload.room) return;
+  if (roundTimerInterval) {
+    clearInterval(roundTimerInterval);
+    roundTimerInterval = null;
+  }
+  if (onlineRevealWatchdog) {
+    clearTimeout(onlineRevealWatchdog);
+    onlineRevealWatchdog = null;
+  }
+
+  currentRoom = payload.room;
+  isLocalOfflineGame = false;
+  showScreen("game");
+  setBgmMood("diving");
+
+  const clockOffset = Date.now() - (payload.serverNow || Date.now());
+  oceanWorld.pufferState = {
+    ...payload,
+    _clockOffset: clockOffset
+  };
+  oceanWorld.showRevealTags = false;
+  oceanWorld.rarestBanner = null;
+  oceanWorld.diveActive = false;
+  if (payload.category) {
+    oceanWorld.currentPrompt = {
+      title: payload.category.title || "",
+      theme: `SOAL #${payload.categoryNumber || 1} • ${(payload.category.theme || "").toUpperCase()}`
+    };
+  }
+  if (typeof ensurePersistentOceanRunning === "function") {
+    ensurePersistentOceanRunning();
+  }
+
+  document.getElementById("phase-playing").classList.remove("hidden");
+  document.getElementById("phase-descend").classList.add("hidden");
+  document.getElementById("phase-reveal").classList.add("hidden");
+  document.getElementById("form-answer").classList.remove("hidden");
+  document.getElementById("locked-answer-panel").classList.add("hidden");
+
+  const players = payload.room.players || [];
+  const myId = socket ? socket.id : "me";
+  const me = players.find((p) => p.id === myId) || players[0];
+  const aliveCount = players.filter((p) => !p.eliminated && (p.lives || 0) > 0).length;
+  const activePlayer = players.find((p) => p.id === payload.turnPlayerId);
+
+  const depthLbl = document.querySelector(".ohud-depth .ohud-label");
+  if (depthLbl) depthLbl.textContent = "BERTAHAN";
+  const hudDepth = document.getElementById("hud-my-depth");
+  if (hudDepth) hudDepth.textContent = `${aliveCount}/${players.length}`;
+
+  const oxyLbl = document.querySelector(".ohud-score .ohud-label");
+  if (oxyLbl) oxyLbl.textContent = "NYAWA";
+  const hudOxy = document.getElementById("hud-my-oxygen");
+  if (hudOxy && me) {
+    const lives = Math.max(0, Number(me.lives) || 0);
+    const maxL = Math.max(lives, Number(me.maxLives) || 2);
+    hudOxy.textContent = lives <= 0 ? "💀" : "❤️".repeat(lives) + "🖤".repeat(Math.max(0, maxL - lives));
+  }
+
+  const crewCountEl = document.getElementById("hud-crew-count");
+  if (crewCountEl) crewCountEl.textContent = players.length;
+
+  const roundInd = document.getElementById("game-round-indicator");
+  if (roundInd) roundInd.textContent = `ESTAFET PALUNG • SOAL #${payload.categoryNumber || 1}`;
+
+  const pipsWrap = document.getElementById("hud-progress-pips");
+  if (pipsWrap) {
+    pipsWrap.classList.remove("compact");
+    pipsWrap.innerHTML = players
+      .map(
+        (p) =>
+          `<span class="pip ${p.eliminated ? "done-missed" : p.id === payload.turnPlayerId ? "active" : "done-plankton"}"></span>`
+      )
+      .join("");
+  }
+
+  const usedStrip = document.getElementById("puffer-used-strip");
+  if (usedStrip) {
+    const used = payload.usedDisplay || [];
+    if (used.length > 0) {
+      usedStrip.classList.remove("hidden");
+      usedStrip.innerHTML =
+        `<span class="puffer-used-label">Sudah dipakai:</span>` +
+        used.map((u) => `<span class="puffer-used-pill">${escapeHtml(u.word)}</span>`).join("");
+    } else {
+      usedStrip.classList.add("hidden");
+      usedStrip.innerHTML = "";
+    }
+  }
+
+  const isMyTurn = Boolean(me && !me.eliminated && payload.turnPlayerId === myId);
+  const inputAnswer = document.getElementById("input-answer");
+  const btnSubmit = document.getElementById("btn-submit-answer");
+  const sonarWrap = document.getElementById("input-sonar-wrapper");
+  const feedback = document.getElementById("sonar-feedback");
+
+  setAnswerSubmitting(false);
+  if (sonarWrap) sonarWrap.classList.toggle("puffer-turn-active", isMyTurn);
+
+  if (isMyTurn) {
+    if (inputAnswer) {
+      inputAnswer.disabled = false;
+      inputAnswer.readOnly = false;
+      inputAnswer.value = "";
+      inputAnswer.placeholder = "⚡ GILIRANMU! Ketik jawaban unik...";
+      inputAnswer.focus();
+    }
+    if (btnSubmit) {
+      btnSubmit.disabled = false;
+      btnSubmit.textContent = "KIRIM!";
+    }
+    if (feedback) {
+      feedback.textContent = "⚡ GILIRANMU! Jawab sebelum Ikan Buntal meledak!";
+      feedback.className = "sonar-feedback checking";
+    }
+  } else {
+    if (inputAnswer) {
+      inputAnswer.value = "";
+      inputAnswer.disabled = true;
+      inputAnswer.placeholder = me && me.eliminated ? "💀 Mode Penonton..." : `⏳ Giliran ${activePlayer ? activePlayer.name : "..."}`;
+    }
+    if (btnSubmit) {
+      btnSubmit.disabled = true;
+      btnSubmit.textContent = "TUNGGU";
+    }
+    if (feedback) {
+      feedback.textContent =
+        me && me.eliminated
+          ? "💀 Kapalmu tenggelam! Menonton penyelam yang tersisa..."
+          : `⏳ Giliran ${activePlayer ? activePlayer.name : "penyelam lain"} menjawab...`;
+      feedback.className = "sonar-feedback";
+    }
+  }
+
+  const totalDurMs = Math.max(1000, payload.turnDurationMs || 12000);
+  const localDeadline = (payload.turnDeadline || Date.now()) + clockOffset;
+  lastTickSecond = -1;
+
+  roundTimerInterval = setInterval(() => {
+    const remMs = Math.max(0, localDeadline - Date.now());
+    const remSec = Math.ceil(remMs / 1000);
+    const pct = Math.max(0, Math.min(100, (remMs / totalDurMs) * 100));
+
+    const secEl = document.getElementById("game-timer-seconds");
+    const barEl = document.getElementById("game-timer-bar");
+    if (secEl) secEl.textContent = remSec;
+    if (barEl) barEl.style.width = `${pct}%`;
+
+    const timerBox = document.getElementById("timer-box");
+    if (timerBox) timerBox.classList.toggle("urgent", remSec <= 4 && remSec > 0);
+    if (remSec <= 4 && remSec > 0 && lastTickSecond !== remSec) {
+      lastTickSecond = remSec;
+      playSonarPing(1046.5, 0.07);
+    }
+    if (remMs <= 0 && roundTimerInterval) {
+      clearInterval(roundTimerInterval);
+      roundTimerInterval = null;
+    }
+  }, 80);
+}
+
 // Submit Jawaban (Mendukung Online Server & Offline Mandiri HP)
 let isSubmittingAnswer = false;
 let submitSafetyTimer = null;
@@ -2383,8 +3073,11 @@ function setAnswerSubmitting(pending, waitingForAi = false) {
   const inputAnswer = document.getElementById("input-answer");
   const feedback = document.getElementById("sonar-feedback");
   if (btnSubmit) {
+    const isPuffer = Boolean(
+      currentRoom && currentRoom.settings && currentRoom.settings.gameMode === "puffer"
+    );
     btnSubmit.disabled = pending;
-    btnSubmit.textContent = pending ? "⏳ AI..." : "SELAM!";
+    btnSubmit.textContent = pending ? "⏳ AI..." : isPuffer ? "KIRIM!" : "SELAM!";
   }
   if (inputAnswer) {
     inputAnswer.readOnly = pending;
@@ -2398,6 +3091,44 @@ function setAnswerSubmitting(pending, waitingForAi = false) {
       setAnswerSubmitting(false);
     }, 9000);
   }
+}
+
+let pufferTypingThrottleTimer = null;
+let pufferLastTypingSentAt = 0;
+const inputAnswerEl = document.getElementById("input-answer");
+if (inputAnswerEl) {
+  inputAnswerEl.addEventListener("input", () => {
+    if (
+      !socket ||
+      !currentRoom ||
+      !currentRoom.settings ||
+      currentRoom.settings.gameMode !== "puffer" ||
+      !oceanWorld.pufferState ||
+      oceanWorld.pufferState.turnPlayerId !== socket.id
+    ) {
+      return;
+    }
+    const val = inputAnswerEl.value.slice(0, 48);
+    if (!oceanWorld.pufferTyping) oceanWorld.pufferTyping = {};
+    oceanWorld.pufferTyping[socket.id] = { text: val, ts: performance.now() };
+
+    const sendNow = () => {
+      pufferLastTypingSentAt = Date.now();
+      if (socket && socket.connected) {
+        socket.emit("puffer:typing", { text: inputAnswerEl.value.slice(0, 48) });
+      }
+    };
+    const elapsed = Date.now() - pufferLastTypingSentAt;
+    if (pufferTypingThrottleTimer) {
+      clearTimeout(pufferTypingThrottleTimer);
+      pufferTypingThrottleTimer = null;
+    }
+    if (elapsed >= 90) {
+      sendNow();
+    } else {
+      pufferTypingThrottleTimer = setTimeout(sendNow, 90 - elapsed);
+    }
+  });
 }
 
 document.getElementById("form-answer").addEventListener("submit", (e) => {
@@ -2433,23 +3164,54 @@ document.getElementById("form-answer").addEventListener("submit", (e) => {
     return;
   }
 
-  const localCat =
-    currentRoom && currentRoom.category
-      ? getLocalCategories().find((c) => c.id === currentRoom.category.id)
-      : null;
+  const isPufferTurn = Boolean(
+    currentRoom && currentRoom.settings && currentRoom.settings.gameMode === "puffer"
+  );
+  const localCat = isPufferTurn
+    ? oceanWorld.pufferState && oceanWorld.pufferState.category
+      ? getLocalCategories().find((c) => c.id === oceanWorld.pufferState.category.id)
+      : null
+    : currentRoom && currentRoom.category
+    ? getLocalCategories().find((c) => c.id === currentRoom.category.id)
+    : null;
   const knownLocally = Boolean(localCat && matchLocalAnswer(localCat, raw));
   const submittedRound = currentRoom ? currentRoom.currentRound : 0;
+  const turnKey =
+    isPufferTurn && oceanWorld.pufferState
+      ? `${oceanWorld.pufferState.categoryNumber}:${oceanWorld.pufferState.turnCount}`
+      : "";
   setAnswerSubmitting(true, !knownLocally);
 
   socket.emit("round:submit", { answer: raw }, (res) => {
     setAnswerSubmitting(false);
     const playingEl = document.getElementById("phase-playing");
-    if (
-      !res ||
-      !currentRoom ||
-      currentRoom.currentRound !== submittedRound ||
-      (playingEl && playingEl.classList.contains("hidden"))
-    ) {
+    if (!res || !currentRoom || (playingEl && playingEl.classList.contains("hidden"))) {
+      return;
+    }
+    if (isPufferTurn) {
+      const curKey = oceanWorld.pufferState
+        ? `${oceanWorld.pufferState.categoryNumber}:${oceanWorld.pufferState.turnCount}`
+        : "";
+      if (res.valid) {
+        inputAnswer.value = "";
+        return;
+      }
+      if (curKey === turnKey) {
+        playErrorBuzz();
+        wrapper.classList.remove("shake");
+        void wrapper.offsetWidth;
+        wrapper.classList.add("shake");
+        feedback.textContent = `❌ ${res.message}`;
+        feedback.className = "sonar-feedback error";
+        inputAnswer.disabled = false;
+        inputAnswer.readOnly = false;
+        inputAnswer.focus();
+        inputAnswer.select();
+      }
+      return;
+    }
+
+    if (currentRoom.currentRound !== submittedRound) {
       return;
     }
     if (!res.valid) {
@@ -2626,7 +3388,17 @@ function getOceanColorsAtDepth(depth) {
   const t = Math.min(1, Math.max(0, (depth - s0.d) / span));
   return {
     top: `rgb(${Math.round(lerpNum(s0.top[0], s1.top[0], t))},${Math.round(lerpNum(s0.top[1], s1.top[1], t))},${Math.round(lerpNum(s0.top[2], s1.top[2], t))})`,
-    bot: `rgb(${Math.round(lerpNum(s0.bot[0], s1.bot[0], t))},${Math.round(lerpNum(s0.bot[1], s1.bot[1], t))},${Math.round(lerpNum(s0.bot[2], s1.bot[2], t))})`
+    bot: `rgb(${Math.round(lerpNum(s0.bot[0], s1.bot[0], t))},${Math.round(lerpNum(s0.bot[1], s1.bot[1], t))},${Math.round(lerpNum(s0.bot[2], s1.bot[2], t))})`,
+    topRgb: [
+      Math.round(lerpNum(s0.top[0], s1.top[0], t)),
+      Math.round(lerpNum(s0.top[1], s1.top[1], t)),
+      Math.round(lerpNum(s0.top[2], s1.top[2], t))
+    ],
+    botRgb: [
+      Math.round(lerpNum(s0.bot[0], s1.bot[0], t)),
+      Math.round(lerpNum(s0.bot[1], s1.bot[1], t)),
+      Math.round(lerpNum(s0.bot[2], s1.bot[2], t))
+    ]
   };
 }
 
@@ -2637,150 +3409,290 @@ function getZoneLabelAtDepth(depth) {
   return { text: "🟢 ZONA PLANKTON", color: "#10b981" };
 }
 
-// Gambar Kapal Selam Ikonik PALUNG.IO (Periskop, Jendela Maskot, Baling-baling & Sorot Lampu)
+// Gambar Kapal Selam PALUNG.IO (Pixel Sprite / Flat Clean / Modern Bioluminescent)
 function drawPalungSubmarine(ctx2d, x, y, now, scale, isMe, color, avatar, labelText, wordTag, isCollision, isSole, camDepth, isDiving) {
+  const hullColor = isCollision ? "#f43f5e" : isMe ? "#facc15" : color || "#38bdf8";
+
+  if (!isPixelTheme()) {
+    const isFlat = isFlatTheme();
+    ctx2d.save();
+    ctx2d.imageSmoothingEnabled = true;
+    ctx2d.translate(x, y);
+    ctx2d.scale(scale, scale);
+
+    const subW = 48;
+    const subH = 22;
+
+    // Sorot Lampu Kapal Selam ke Bawah
+    const beamAlpha = isFlat ? 0.12 : Math.min(0.42, 0.09 + ((camDepth || 0) / 3000) * 0.33);
+    ctx2d.beginPath();
+    ctx2d.moveTo(-10, subH / 2);
+    ctx2d.lineTo(-34, 92);
+    ctx2d.lineTo(34, 92);
+    ctx2d.lineTo(10, subH / 2);
+    ctx2d.closePath();
+    if (isFlat) {
+      ctx2d.fillStyle = isMe ? "rgba(254, 240, 138, 0.1)" : "rgba(186, 230, 253, 0.06)";
+    } else {
+      const beamGrad = ctx2d.createLinearGradient(0, 6, 0, 92);
+      beamGrad.addColorStop(0, isMe ? `rgba(254, 240, 138, ${beamAlpha})` : `rgba(186, 230, 253, ${beamAlpha * 0.7})`);
+      beamGrad.addColorStop(1, "rgba(186, 230, 253, 0)");
+      ctx2d.fillStyle = beamGrad;
+    }
+    ctx2d.fill();
+
+    // Halo hanya di mode Modern
+    if (!isFlat) {
+      const radGrad = ctx2d.createRadialGradient(0, 0, 4, 0, 0, isMe ? 38 : 28);
+      radGrad.addColorStop(0, isCollision ? "rgba(244, 63, 94, 0.45)" : isMe ? "rgba(250, 204, 21, 0.32)" : "rgba(56, 189, 248, 0.22)");
+      radGrad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx2d.fillStyle = radGrad;
+      ctx2d.beginPath();
+      ctx2d.arc(0, 0, isMe ? 38 : 28, 0, Math.PI * 2);
+      ctx2d.fill();
+    }
+
+    if (isSole) {
+      ctx2d.beginPath();
+      ctx2d.arc(0, 0, 30 + (isFlat ? 0 : Math.sin(now * 0.01) * 3), 0, Math.PI * 2);
+      ctx2d.strokeStyle = "rgba(250, 204, 21, 0.85)";
+      ctx2d.lineWidth = 2;
+      ctx2d.stroke();
+    }
+
+    ctx2d.save();
+    ctx2d.rotate((isDiving ? 0.14 : 0) + Math.sin(now * 0.004) * 0.04);
+
+    // Sirip ekor
+    ctx2d.fillStyle = "#f43f5e";
+    ctx2d.beginPath();
+    ctx2d.moveTo(-subW / 2 + 2, 0);
+    ctx2d.lineTo(-subW / 2 - 8, -7);
+    ctx2d.lineTo(-subW / 2 - 8, 7);
+    ctx2d.closePath();
+    ctx2d.fill();
+
+    if (isDiving || Math.sin(now * 0.01) > 0) {
+      ctx2d.fillStyle = "rgba(186, 230, 253, 0.65)";
+      ctx2d.beginPath();
+      ctx2d.arc(-subW / 2 - 12, Math.sin(now * 0.02) * 3, 2.2, 0, Math.PI * 2);
+      ctx2d.arc(-subW / 2 - 17, Math.cos(now * 0.02) * 4, 1.5, 0, Math.PI * 2);
+      ctx2d.fill();
+    }
+
+    // Menara & Periskop
+    ctx2d.fillStyle = hullColor;
+    ctx2d.beginPath();
+    ctx2d.roundRect(-8, -subH / 2 - 7, 16, 8, 3);
+    ctx2d.fill();
+    ctx2d.strokeStyle = hullColor;
+    ctx2d.lineWidth = 2.5;
+    ctx2d.lineCap = "round";
+    ctx2d.beginPath();
+    ctx2d.moveTo(0, -subH / 2 - 6);
+    ctx2d.lineTo(0, -subH / 2 - 13);
+    ctx2d.lineTo(6, -subH / 2 - 13);
+    ctx2d.stroke();
+
+    ctx2d.fillStyle = isCollision ? "#f43f5e" : "#38bdf8";
+    ctx2d.beginPath();
+    ctx2d.arc(7, -subH / 2 - 13, 2, 0, Math.PI * 2);
+    ctx2d.fill();
+
+    // Lambung Utama
+    if (!isFlat) {
+      ctx2d.shadowColor = hullColor;
+      ctx2d.shadowBlur = isMe ? 14 : 6;
+    }
+    ctx2d.beginPath();
+    ctx2d.roundRect(-subW / 2, -subH / 2, subW, subH, subH / 2);
+    ctx2d.fillStyle = isMe ? "#0f172a" : "#091528";
+    ctx2d.fill();
+    ctx2d.lineWidth = isMe ? 2.8 : 2;
+    ctx2d.strokeStyle = hullColor;
+    ctx2d.stroke();
+    ctx2d.shadowBlur = 0;
+
+    // Jendela Utama + Avatar
+    ctx2d.beginPath();
+    ctx2d.arc(3, 0, 8.5, 0, Math.PI * 2);
+    ctx2d.fillStyle = "#0369a1";
+    ctx2d.fill();
+    ctx2d.lineWidth = 1.6;
+    ctx2d.strokeStyle = "#7dd3fc";
+    ctx2d.stroke();
+
+    ctx2d.font = "11px sans-serif";
+    ctx2d.textAlign = "center";
+    ctx2d.textBaseline = "middle";
+    ctx2d.fillText(avatar || "🤿", 3, 0.5);
+
+    ctx2d.beginPath();
+    ctx2d.arc(-13, 0, 3.8, 0, Math.PI * 2);
+    ctx2d.fillStyle = "#38bdf8";
+    ctx2d.fill();
+    ctx2d.restore();
+
+    if (labelText) {
+      ctx2d.font = "700 10px Outfit, sans-serif";
+      ctx2d.textAlign = "center";
+      ctx2d.fillStyle = isMe ? "#fef08a" : "rgba(203, 213, 225, 0.85)";
+      ctx2d.fillText(labelText, 0, -29);
+    }
+
+    if (wordTag) {
+      ctx2d.font = "800 11px Outfit, monospace";
+      const tw = ctx2d.measureText(wordTag).width + 18;
+      ctx2d.save();
+      ctx2d.translate(0, 29);
+      ctx2d.rotate(isFlat ? 0 : isMe ? -0.02 : 0.015);
+      ctx2d.fillStyle = isFlat ? "#0e2442" : "rgba(4, 13, 28, 0.92)";
+      ctx2d.strokeStyle = isCollision ? "#f43f5e" : isMe ? "#facc15" : "rgba(56, 189, 248, 0.55)";
+      ctx2d.lineWidth = 1.5;
+      ctx2d.beginPath();
+      ctx2d.roundRect(-tw / 2, -10, tw, 22, 6);
+      ctx2d.fill();
+      ctx2d.stroke();
+
+      ctx2d.fillStyle = isCollision ? "#fda4af" : isMe ? "#fef08a" : "#e2e8f0";
+      ctx2d.textAlign = "center";
+      ctx2d.textBaseline = "middle";
+      ctx2d.fillText(wordTag, 0, 1);
+      ctx2d.restore();
+    }
+
+    ctx2d.restore();
+    return;
+  }
+
   ctx2d.save();
-  ctx2d.translate(x, y);
+  ctx2d.imageSmoothingEnabled = false;
+  ctx2d.translate(Math.round(x), Math.round(y));
   ctx2d.scale(scale, scale);
 
-  const hullColor = isCollision ? "#f43f5e" : isMe ? "#facc15" : color || "#38bdf8";
-  const subW = 48;
-  const subH = 22;
+  const p = 3;
+  const px = (gx, gy, gw, gh, c) => {
+    ctx2d.fillStyle = c;
+    ctx2d.fillRect(Math.round(gx * p), Math.round(gy * p), Math.round(gw * p), Math.round(gh * p));
+  };
 
-  // 1. Sorot Lampu Kapal Selam ke Bawah (Makin terang saat makin dalam!)
-  const beamAlpha = Math.min(0.42, 0.09 + ((camDepth || 0) / 3000) * 0.33);
-  const beamGrad = ctx2d.createLinearGradient(0, 6, 0, 92);
-  beamGrad.addColorStop(0, isMe ? `rgba(254, 240, 138, ${beamAlpha})` : `rgba(186, 230, 253, ${beamAlpha * 0.7})`);
-  beamGrad.addColorStop(1, "rgba(186, 230, 253, 0)");
-  ctx2d.beginPath();
-  ctx2d.moveTo(-10, subH / 2);
-  ctx2d.lineTo(-34, 92);
-  ctx2d.lineTo(34, 92);
-  ctx2d.lineTo(10, subH / 2);
-  ctx2d.closePath();
-  ctx2d.fillStyle = beamGrad;
-  ctx2d.fill();
+  // 1. Sorot Lampu Pixel Bertingkat ke Bawah
+  const beamAlpha = Math.min(0.38, 0.09 + ((camDepth || 0) / 3000) * 0.29);
+  const beamRgb = isMe ? "254, 240, 138" : "186, 230, 253";
+  for (let b = 0; b < 6; b++) {
+    const bandAlpha = beamAlpha * (1 - b * 0.16);
+    const halfW = 10 + b * 4;
+    ctx2d.fillStyle = `rgba(${beamRgb}, ${bandAlpha})`;
+    ctx2d.fillRect(-halfW, 12 + b * 12, halfW * 2, 12);
+  }
 
-  // 2. Halo Bioluminesensi
-  const radGrad = ctx2d.createRadialGradient(0, 0, 4, 0, 0, isMe ? 38 : 28);
-  radGrad.addColorStop(0, isCollision ? "rgba(244, 63, 94, 0.45)" : isMe ? "rgba(250, 204, 21, 0.32)" : "rgba(56, 189, 248, 0.22)");
-  radGrad.addColorStop(1, "rgba(0,0,0,0)");
-  ctx2d.fillStyle = radGrad;
-  ctx2d.beginPath();
-  ctx2d.arc(0, 0, isMe ? 38 : 28, 0, Math.PI * 2);
-  ctx2d.fill();
-
+  // 2. Halo Pixel & Penanda Sole Explorer
+  px(-9, -5, 18, 10, isCollision ? "rgba(244,63,94,0.16)" : isMe ? "rgba(250,204,21,0.12)" : "rgba(56,189,248,0.1)");
   if (isSole) {
-    ctx2d.beginPath();
-    ctx2d.arc(0, 0, 30 + Math.sin(now * 0.01) * 3, 0, Math.PI * 2);
-    ctx2d.strokeStyle = "rgba(250, 204, 21, 0.82)";
-    ctx2d.lineWidth = 2;
-    ctx2d.stroke();
+    const pulseOff = Math.floor(now / 180) % 2;
+    ctx2d.fillStyle = "rgba(250, 204, 21, 0.9)";
+    const ringR = 30 + pulseOff * 2;
+    for (let s = 0; s < 16; s++) {
+      const ang = (s / 16) * Math.PI * 2;
+      ctx2d.fillRect(Math.round(Math.cos(ang) * ringR) - 2, Math.round(Math.sin(ang) * ringR) - 2, 4, 4);
+    }
   }
 
-  // 3. Badan Kapal Selam (Sedikit menukik saat diving)
+  // 3. Sprite Kapal Selam Pixel (Grid 3px)
   ctx2d.save();
-  ctx2d.rotate((isDiving ? 0.14 : 0) + Math.sin(now * 0.004) * 0.04);
+  const tilt = (isDiving ? 0.12 : 0) + Math.round(Math.sin(now * 0.004) * 2) * 0.02;
+  ctx2d.rotate(tilt);
 
-  // Sirip ekor & Baling-baling belakang (kiri)
-  ctx2d.fillStyle = "#f43f5e";
-  ctx2d.beginPath();
-  ctx2d.moveTo(-subW / 2 + 2, 0);
-  ctx2d.lineTo(-subW / 2 - 8, -7);
-  ctx2d.lineTo(-subW / 2 - 8, 7);
-  ctx2d.closePath();
-  ctx2d.fill();
+  // Baling-baling animasi 2-frame
+  const propFrame = Math.floor(now / 120) % 2;
+  px(-10, -1, 2, 2, "#94a3b8");
+  if (propFrame === 0) {
+    px(-11, -3, 1, 6, "#f43f5e");
+  } else {
+    px(-11, -2, 1, 4, "#fb7185");
+  }
+  // Sirip ekor pixel
+  px(-9, -3, 2, 2, "#f43f5e");
+  px(-9, 1, 2, 2, "#f43f5e");
 
-  // Gelembung jejak baling-baling
+  // Jejak gelembung kotak pixel
   if (isDiving || Math.sin(now * 0.01) > 0) {
-    ctx2d.fillStyle = "rgba(186, 230, 253, 0.65)";
-    ctx2d.beginPath();
-    ctx2d.arc(-subW / 2 - 12, Math.sin(now * 0.02) * 3, 2.2, 0, Math.PI * 2);
-    ctx2d.arc(-subW / 2 - 17, Math.cos(now * 0.02) * 4, 1.5, 0, Math.PI * 2);
-    ctx2d.fill();
+    const bOff = Math.floor(now / 150) % 2;
+    ctx2d.fillStyle = "rgba(186, 230, 253, 0.78)";
+    ctx2d.fillRect(-39 - bOff * 3, -2, 4, 4);
+    ctx2d.fillRect(-47 - bOff * 2, 2, 3, 3);
   }
 
-  // Menara & Periskop
-  ctx2d.fillStyle = hullColor;
-  ctx2d.beginPath();
-  ctx2d.roundRect(-8, -subH / 2 - 7, 16, 8, 3);
-  ctx2d.fill();
-  ctx2d.strokeStyle = hullColor;
-  ctx2d.lineWidth = 2.5;
-  ctx2d.lineCap = "round";
-  ctx2d.beginPath();
-  ctx2d.moveTo(0, -subH / 2 - 6);
-  ctx2d.lineTo(0, -subH / 2 - 13);
-  ctx2d.lineTo(6, -subH / 2 - 13);
-  ctx2d.stroke();
+  // Menara & Periskop L-Pixel
+  px(-3, -6, 6, 2, "#020813");
+  px(-2, -5, 4, 2, hullColor);
+  px(0, -8, 1, 3, hullColor);
+  px(0, -8, 3, 1, hullColor);
+  // Lampu beacon berkedip
+  const beaconOn = Math.floor(now / 260) % 2 === 0;
+  px(3, -8, 1, 1, isCollision ? "#f43f5e" : beaconOn ? "#38bdf8" : "#bae6fd");
 
-  // Lampu beacon kecil di atas periskop
-  ctx2d.fillStyle = isCollision ? "#f43f5e" : "#38bdf8";
-  ctx2d.beginPath();
-  ctx2d.arc(7, -subH / 2 - 13, 2, 0, Math.PI * 2);
-  ctx2d.fill();
+  // Outline Lambung Utama (#020813)
+  px(-7, -4, 14, 8, "#020813");
+  px(-8, -3, 16, 6, "#020813");
+  px(8, -2, 1, 4, "#020813");
 
-  // Lambung Utama Kapal Selam
-  ctx2d.shadowColor = hullColor;
-  ctx2d.shadowBlur = isMe ? 14 : 6;
-  ctx2d.beginPath();
-  ctx2d.roundRect(-subW / 2, -subH / 2, subW, subH, subH / 2);
-  ctx2d.fillStyle = isMe ? "#0f172a" : "#091528";
-  ctx2d.fill();
-  ctx2d.lineWidth = isMe ? 2.8 : 2;
-  ctx2d.strokeStyle = hullColor;
-  ctx2d.stroke();
-  ctx2d.shadowBlur = 0;
+  // Trim Warna Pemain & Badan Kapal
+  px(-7, -3, 14, 6, hullColor);
+  px(-6, -2, 12, 4, isMe ? "#0f172a" : "#091528");
+  px(7, -2, 1, 4, hullColor);
+  // Highlight atas lambung
+  px(-5, -3, 10, 1, "#fef9c3");
 
-  // Jendela Kaca Bulat dengan Maskot Pemain di Dalamnya
-  ctx2d.beginPath();
-  ctx2d.arc(3, 0, 8.5, 0, Math.PI * 2);
-  ctx2d.fillStyle = "#0369a1";
-  ctx2d.fill();
-  ctx2d.lineWidth = 1.6;
-  ctx2d.strokeStyle = "#7dd3fc";
-  ctx2d.stroke();
+  // Jendela Utama Pixel dengan Avatar
+  px(-1, -2, 5, 4, "#7dd3fc");
+  px(0, -1, 3, 2, "#0369a1");
+  px(0, -1, 1, 1, "#bae6fd");
 
   ctx2d.font = "11px sans-serif";
   ctx2d.textAlign = "center";
   ctx2d.textBaseline = "middle";
-  ctx2d.fillText(avatar || "🤿", 3, 0.5);
+  ctx2d.fillText(avatar || "🤿", 4, 0.5);
 
-  // Jendela kecil tambahan di sisi kiri
-  ctx2d.beginPath();
-  ctx2d.arc(-13, 0, 3.8, 0, Math.PI * 2);
-  ctx2d.fillStyle = "#38bdf8";
-  ctx2d.fill();
+  // Jendela kecil kiri
+  px(-5, -1, 2, 2, "#38bdf8");
 
   ctx2d.restore();
 
-  // 4. Label Nama di Atas Kapal Selam
+  // 4. Label Nama Pixel di Atas Kapal Selam
   if (labelText) {
-    ctx2d.font = "700 10px Outfit, sans-serif";
+    ctx2d.font = "700 9px 'Silkscreen', monospace";
     ctx2d.textAlign = "center";
-    ctx2d.fillStyle = isMe ? "#fef08a" : "rgba(203, 213, 225, 0.82)";
-    ctx2d.fillText(labelText, 0, -29);
+    ctx2d.fillStyle = "#020813";
+    ctx2d.fillText(labelText, 1, -30);
+    ctx2d.fillStyle = isMe ? "#fef08a" : "#e2e8f0";
+    ctx2d.fillText(labelText, 0, -31);
   }
 
-  // 5. Kartu Kata Jawaban di Bawah Kapal Selam (Saat Descend)
+  // 5. Kartu Kata Jawaban Pixel di Bawah Kapal Selam
   if (wordTag) {
-    ctx2d.font = "800 11px Outfit, monospace";
-    const tw = ctx2d.measureText(wordTag).width + 18;
-    ctx2d.save();
-    ctx2d.translate(0, 29);
-    ctx2d.rotate(isMe ? -0.02 : 0.015);
-    ctx2d.fillStyle = "rgba(4, 13, 28, 0.92)";
-    ctx2d.strokeStyle = isCollision ? "#f43f5e" : isMe ? "#facc15" : "rgba(56, 189, 248, 0.55)";
-    ctx2d.lineWidth = 1.4;
-    ctx2d.beginPath();
-    ctx2d.roundRect(-tw / 2, -10, tw, 22, 6);
-    ctx2d.fill();
-    ctx2d.stroke();
+    ctx2d.font = "700 11px 'Pixelify Sans', 'Silkscreen', monospace";
+    const tw = Math.round(ctx2d.measureText(wordTag).width + 18);
+    const rx = Math.round(-tw / 2);
+    const ry = 20;
+    const rh = 22;
 
-    ctx2d.fillStyle = isCollision ? "#fda4af" : isMe ? "#fef08a" : "#e2e8f0";
+    ctx2d.save();
+    // Bayangan pixel keras
+    ctx2d.fillStyle = "#020813";
+    ctx2d.fillRect(rx + 3, ry + 3, tw, rh);
+
+    ctx2d.fillStyle = "#06152c";
+    ctx2d.fillRect(rx, ry, tw, rh);
+
+    ctx2d.strokeStyle = isCollision ? "#f43f5e" : isMe ? "#facc15" : "#38bdf8";
+    ctx2d.lineWidth = 2;
+    ctx2d.strokeRect(rx, ry, tw, rh);
+
+    ctx2d.fillStyle = isCollision ? "#fda4af" : isMe ? "#fef08a" : "#f1f5f9";
     ctx2d.textAlign = "center";
     ctx2d.textBaseline = "middle";
-    ctx2d.fillText(wordTag, 0, 1);
+    ctx2d.fillText(wordTag, 0, ry + 11);
     ctx2d.restore();
   }
 
@@ -2807,6 +3719,275 @@ if (btnSkipDescend) {
   });
 }
 
+function drawPufferTrenchArena(oCtx, W, H, now, isPixel, isFlat) {
+  const pf = oceanWorld.pufferState;
+  if (!pf || !pf.room) return;
+  const players = pf.room.players || [];
+  const count = Math.max(1, players.length);
+
+  const cx = Math.round(W * 0.5);
+  const cy = Math.round(H * 0.6);
+  const rx = Math.round(Math.min(W * 0.35, 235));
+  const ry = Math.round(Math.min(H * 0.17, 114));
+
+  const clockOffset = pf._clockOffset || 0;
+  const dur = Math.max(1000, pf.turnDurationMs || 12000);
+  const rem = Math.max(0, (pf.turnDeadline || 0) + clockOffset - Date.now());
+  const usedRatio = 1 - Math.min(1, rem / dur);
+  const isDanger = usedRatio > 0.65;
+
+  // Hitung koordinat melingkar setiap pemain
+  const coords = players.map((p, idx) => {
+    const ang = -Math.PI * 0.5 + (idx / count) * Math.PI * 2;
+    return {
+      player: p,
+      x: Math.round(cx + Math.cos(ang) * rx),
+      y: Math.round(cy + Math.sin(ang) * ry)
+    };
+  });
+
+  // Garis bidik Sonar dari Ikan Buntal ke pemain yang sedang mendapat giliran
+  const activeCoord = coords.find((c) => c.player.id === pf.turnPlayerId && !c.player.eliminated);
+  if (activeCoord) {
+    oCtx.save();
+    oCtx.strokeStyle = isDanger ? "rgba(244, 63, 94, 0.72)" : "rgba(250, 204, 21, 0.58)";
+    oCtx.lineWidth = isPixel ? 3 : 2;
+    oCtx.setLineDash([6, 6]);
+    oCtx.beginPath();
+    oCtx.moveTo(cx, cy);
+    oCtx.lineTo(activeCoord.x, activeCoord.y);
+    oCtx.stroke();
+    oCtx.restore();
+  }
+
+  // Gambar Batu Karang & Penyelam pada Lingkaran Palung
+  coords.forEach(({ player: p, x, y }, idx) => {
+    const isActive = p.id === pf.turnPlayerId && !p.eliminated;
+    const isDead = Boolean(p.eliminated || (p.lives || 0) <= 0);
+
+    oCtx.save();
+    oCtx.translate(x, y);
+
+    // Cahaya penanda giliran aktif di bawah batu
+    if (isActive) {
+      const ringAlpha = 0.45 + 0.35 * Math.sin(now * 0.008);
+      if (isPixel) {
+        oCtx.strokeStyle = isDanger ? `rgba(244,63,94,${ringAlpha})` : `rgba(250,204,21,${ringAlpha})`;
+        oCtx.lineWidth = 3;
+        oCtx.strokeRect(-32, -8, 64, 28);
+      } else {
+        oCtx.strokeStyle = isDanger ? `rgba(244,63,94,${ringAlpha})` : `rgba(250,204,21,${ringAlpha})`;
+        oCtx.lineWidth = 2.5;
+        oCtx.beginPath();
+        oCtx.ellipse(0, 6, 32, 12, 0, 0, Math.PI * 2);
+        oCtx.stroke();
+      }
+    }
+
+    // Platform Batu Karang Palung
+    if (isPixel) {
+      oCtx.fillStyle = isDead ? "#0f172a" : "#1e293b";
+      oCtx.fillRect(-26, -2, 52, 12);
+      oCtx.fillStyle = isDead ? "#020813" : "#334155";
+      oCtx.fillRect(-22, -5, 44, 5);
+      oCtx.strokeStyle = isActive ? "#facc15" : isDead ? "#334155" : "#38bdf8";
+      oCtx.lineWidth = 2;
+      oCtx.strokeRect(-26, -5, 52, 15);
+    } else {
+      oCtx.fillStyle = isDead ? "rgba(15, 23, 42, 0.72)" : "#1e3a5f";
+      oCtx.strokeStyle = isActive ? "#facc15" : isDead ? "#334155" : "#38bdf8";
+      oCtx.lineWidth = 2;
+      oCtx.beginPath();
+      oCtx.ellipse(0, 4, 26, 9, 0, 0, Math.PI * 2);
+      oCtx.fill();
+      oCtx.stroke();
+    }
+
+    // Karakter Penyelam / Avatar
+    const bob = isDead ? 0 : Math.sin(now * 0.004 + idx) * (isActive ? 4 : 2);
+    oCtx.globalAlpha = isDead ? 0.35 : 1;
+    oCtx.font = isPixel ? "20px sans-serif" : "22px sans-serif";
+    oCtx.textAlign = "center";
+    oCtx.textBaseline = "middle";
+    oCtx.fillText(isDead ? "💀" : p.avatar || "🤿", 0, -14 + bob);
+
+    // Nama Pemain (dicoret bila tereliminasi)
+    oCtx.globalAlpha = isDead ? 0.55 : 1;
+    const shortName = String(p.name || "Kru").slice(0, 10);
+    oCtx.font = isPixel ? "700 9px 'Silkscreen', monospace" : "700 10.5px Outfit, sans-serif";
+    oCtx.fillStyle = isActive ? "#fef08a" : isDead ? "#94a3b8" : "#f1f5f9";
+    oCtx.fillText(shortName, 0, 20);
+    if (isDead) {
+      const nw = oCtx.measureText(shortName).width;
+      oCtx.strokeStyle = "#94a3b8";
+      oCtx.lineWidth = 1.5;
+      oCtx.beginPath();
+      oCtx.moveTo(-nw * 0.5 - 2, 20);
+      oCtx.lineTo(nw * 0.5 + 2, 20);
+      oCtx.stroke();
+    }
+
+    // Hati Nyawa (❤️ / 🖤)
+    oCtx.globalAlpha = 1;
+    const lives = Math.max(0, Number(p.lives) || 0);
+    const maxL = Math.max(lives, Number(p.maxLives) || 2);
+    const heartsStr = "❤️".repeat(lives) + "🖤".repeat(Math.max(0, maxL - lives));
+    oCtx.font = "10px sans-serif";
+    oCtx.fillText(heartsStr, 0, 32);
+
+    // Bar Timer Aktif di bawah pemain yang sedang giliran
+    if (isActive) {
+      const barW = 46;
+      const fillRatio = Math.max(0, 1 - usedRatio);
+      oCtx.fillStyle = "#020813";
+      oCtx.fillRect(-barW * 0.5, 40, barW, 5);
+      oCtx.fillStyle = isDanger ? "#f43f5e" : "#10b981";
+      oCtx.fillRect(-barW * 0.5, 40, Math.round(barW * fillRatio), 5);
+    }
+
+    // Gelembung Ketikan Real-Time (saat giliran aktif) atau Gelembung Jawaban Terkonfirmasi
+    const liveTyp = oceanWorld.pufferTyping && oceanWorld.pufferTyping[p.id];
+    const hasLiveText = Boolean(isActive && liveTyp && String(liveTyp.text || "").trim().length > 0);
+    if (hasLiveText) {
+      const cursor = Math.floor(now / 380) % 2 === 0 ? "|" : " ";
+      const tWord = String(liveTyp.text || "") + cursor;
+      oCtx.font = isPixel ? "700 11px 'Pixelify Sans', monospace" : "700 11.5px Outfit, sans-serif";
+      const tw = Math.max(46, Math.min(180, oCtx.measureText(tWord).width + 16));
+      oCtx.fillStyle = "#07152b";
+      oCtx.strokeStyle = "#facc15";
+      oCtx.lineWidth = 2;
+      if (isPixel) {
+        oCtx.fillRect(Math.round(-tw * 0.5), -46, tw, 20);
+        oCtx.strokeRect(Math.round(-tw * 0.5), -46, tw, 20);
+      } else {
+        oCtx.beginPath();
+        oCtx.roundRect(-tw * 0.5, -46, tw, 20, 7);
+        oCtx.fill();
+        oCtx.stroke();
+      }
+      oCtx.fillStyle = "#fef08a";
+      oCtx.fillText(tWord, 0, -36, tw - 10);
+    } else {
+      const bub = oceanWorld.pufferBubbles && oceanWorld.pufferBubbles[p.id];
+      if (bub && now - bub.ts < 3200) {
+        const bAlpha = Math.min(1, (3200 - (now - bub.ts)) / 500);
+        oCtx.globalAlpha = bAlpha;
+        const bWord = String(bub.word || "").toUpperCase();
+        oCtx.font = isPixel ? "700 10px 'Pixelify Sans', monospace" : "800 10.5px Outfit, sans-serif";
+        const bw = Math.min(130, oCtx.measureText(bWord).width + 14);
+        oCtx.fillStyle = "#061830";
+        oCtx.strokeStyle = "#34d399";
+        oCtx.lineWidth = 1.8;
+        if (isPixel) {
+          oCtx.fillRect(Math.round(-bw * 0.5), -44, bw, 18);
+          oCtx.strokeRect(Math.round(-bw * 0.5), -44, bw, 18);
+        } else {
+          oCtx.beginPath();
+          oCtx.roundRect(-bw * 0.5, -44, bw, 18, 6);
+          oCtx.fill();
+          oCtx.stroke();
+        }
+        oCtx.fillStyle = "#6ee7b7";
+        oCtx.fillText(bWord, 0, -35, bw - 8);
+      }
+    }
+
+    oCtx.restore();
+  });
+
+  // Ikan Buntal Palung Menggembung di Tengah Arena
+  oCtx.save();
+  const shakeX = isDanger ? Math.sin(now * 0.06) * 3 : 0;
+  const shakeY = isDanger ? Math.cos(now * 0.08) * 2 : Math.sin(now * 0.004) * 3;
+  const puffScale = 0.95 + usedRatio * 0.52;
+  oCtx.translate(Math.round(cx + shakeX), Math.round(cy + shakeY));
+  oCtx.scale(puffScale, puffScale);
+
+  const puffColor = usedRatio > 0.72 ? "#f43f5e" : usedRatio > 0.45 ? "#fb923c" : "#facc15";
+  const puffBelly = usedRatio > 0.72 ? "#fecdd3" : "#fef08a";
+
+  if (isPixel) {
+    const p = 3;
+    const ppx = (gx, gy, gw, gh, c) => {
+      oCtx.fillStyle = c;
+      oCtx.fillRect(gx * p, gy * p, gw * p, gh * p);
+    };
+    // Duri pixel Ikan Buntal
+    ppx(-1, -9, 2, 2, "#fbbf24");
+    ppx(-1, 7, 2, 2, "#fbbf24");
+    ppx(-9, -1, 2, 2, "#fbbf24");
+    ppx(7, -1, 2, 2, "#fbbf24");
+    ppx(-7, -7, 2, 2, "#fbbf24");
+    ppx(5, -7, 2, 2, "#fbbf24");
+    ppx(-7, 5, 2, 2, "#fbbf24");
+    ppx(5, 5, 2, 2, "#fbbf24");
+    // Badan Pixel
+    ppx(-6, -6, 12, 12, "#020813");
+    ppx(-5, -5, 10, 10, puffColor);
+    ppx(-3, 0, 6, 4, puffBelly);
+    // Sirip samping
+    ppx(-8, -2, 2, 4, "#fb923c");
+    ppx(6, -2, 2, 4, "#fb923c");
+    // Mata hitam besar & mulut kaget
+    ppx(-4, -3, 2, 2, "#020813");
+    ppx(2, -3, 2, 2, "#020813");
+    ppx(-1, 1, 2, 2, "#020813");
+  } else {
+    // Duri vektor
+    oCtx.fillStyle = "#fde047";
+    for (let s = 0; s < 10; s++) {
+      const sa = (s / 10) * Math.PI * 2 + now * 0.0005;
+      oCtx.beginPath();
+      oCtx.moveTo(Math.cos(sa - 0.14) * 20, Math.sin(sa - 0.14) * 20);
+      oCtx.lineTo(Math.cos(sa) * 30, Math.sin(sa) * 30);
+      oCtx.lineTo(Math.cos(sa + 0.14) * 20, Math.sin(sa + 0.14) * 20);
+      oCtx.closePath();
+      oCtx.fill();
+    }
+    if (!isFlat) {
+      oCtx.shadowColor = puffColor;
+      oCtx.shadowBlur = 16;
+    }
+    oCtx.fillStyle = puffColor;
+    oCtx.beginPath();
+    oCtx.arc(0, 0, 22, 0, Math.PI * 2);
+    oCtx.fill();
+    oCtx.shadowBlur = 0;
+    oCtx.fillStyle = puffBelly;
+    oCtx.beginPath();
+    oCtx.ellipse(0, 8, 13, 8, 0, 0, Math.PI * 2);
+    oCtx.fill();
+    oCtx.fillStyle = "#020813";
+    oCtx.beginPath();
+    oCtx.arc(-8, -5, 3.2, 0, Math.PI * 2);
+    oCtx.arc(8, -5, 3.2, 0, Math.PI * 2);
+    oCtx.fill();
+    oCtx.beginPath();
+    oCtx.arc(0, 4, 3, 0, Math.PI * 2);
+    oCtx.fill();
+  }
+  oCtx.restore();
+
+  // Animasi Ledakan saat waktu habis
+  if (oceanWorld.pufferExplodeAt && now - oceanWorld.pufferExplodeAt < 1300) {
+    const expProg = (now - oceanWorld.pufferExplodeAt) / 1300;
+    const victimCoord = coords.find((c) => c.player.id === oceanWorld.pufferExplodeTarget);
+    const tx = victimCoord ? victimCoord.x : cx;
+    const ty = victimCoord ? victimCoord.y : cy;
+    oCtx.save();
+    oCtx.strokeStyle = `rgba(244, 63, 94, ${1 - expProg})`;
+    oCtx.lineWidth = 4;
+    oCtx.beginPath();
+    oCtx.arc(tx, ty, 18 + expProg * 54, 0, Math.PI * 2);
+    oCtx.stroke();
+    oCtx.font = "28px sans-serif";
+    oCtx.textAlign = "center";
+    oCtx.textBaseline = "middle";
+    oCtx.fillText("💥", tx, ty - 14);
+    oCtx.restore();
+  }
+}
+
 function ensurePersistentOceanRunning() {
   if (oceanWorld.rafId) return;
 
@@ -2826,12 +4007,15 @@ function ensurePersistentOceanRunning() {
       pCanvas.height = H * dpr;
     }
 
+    const isPixel = isPixelTheme();
+    const isFlat = isFlatTheme();
     const oCtx = pCanvas.getContext("2d");
     oCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    oCtx.imageSmoothingEnabled = !isPixel;
     if (oceanWorld.shakeUntil && oceanWorld.shakeUntil > now) {
       const rem = (oceanWorld.shakeUntil - now) / 480;
       const amp = 9 * rem;
-      oCtx.translate(Math.sin(now * 0.09) * amp, Math.cos(now * 0.11) * amp * 0.75);
+      oCtx.translate(Math.round(Math.sin(now * 0.09) * amp), Math.round(Math.cos(now * 0.11) * amp * 0.75));
     }
 
     // Hitung cameraDepth saat ini (baik saat mengambang maupun saat descend!)
@@ -2896,111 +4080,202 @@ function ensurePersistentOceanRunning() {
     const pxPerMeter = 1.65;
     const anchorY = oceanWorld.diveActive || oceanWorld.showRevealTags ? H * 0.44 : H * 0.68;
 
-    // 1. Gradasi Air Samudra Berkelanjutan
+    // 1. Gradasi Air Samudra (16-Bit Banded Pixel / Flat 2-Tone / Modern Gradient)
     const cols = getOceanColorsAtDepth(camD);
-    const bgGrad = oCtx.createLinearGradient(0, 0, 0, H);
-    bgGrad.addColorStop(0, cols.top);
-    bgGrad.addColorStop(1, cols.bot);
-    oCtx.fillStyle = bgGrad;
-    oCtx.fillRect(0, 0, W, H);
+    if (isPixel) {
+      const bandCount = 14;
+      const bandH = Math.ceil(H / bandCount);
+      for (let b = 0; b < bandCount; b++) {
+        const bt = b / (bandCount - 1);
+        const r = Math.round(lerpNum(cols.topRgb[0], cols.botRgb[0], bt));
+        const g = Math.round(lerpNum(cols.topRgb[1], cols.botRgb[1], bt));
+        const bl = Math.round(lerpNum(cols.topRgb[2], cols.botRgb[2], bt));
+        oCtx.fillStyle = `rgb(${r},${g},${bl})`;
+        oCtx.fillRect(0, b * bandH, W, bandH + 1);
+      }
+    } else if (isFlat) {
+      oCtx.fillStyle = cols.top;
+      oCtx.fillRect(0, 0, W, Math.ceil(H * 0.55));
+      oCtx.fillStyle = cols.bot;
+      oCtx.fillRect(0, Math.floor(H * 0.55), W, Math.ceil(H * 0.45) + 1);
+    } else {
+      const bgGrad = oCtx.createLinearGradient(0, 0, 0, H);
+      bgGrad.addColorStop(0, cols.top);
+      bgGrad.addColorStop(1, cols.bot);
+      oCtx.fillStyle = bgGrad;
+      oCtx.fillRect(0, 0, W, H);
+    }
 
-    // 2. Sinar Matahari Tipis dari Permukaan (memudar perlahan hingga 1.200m)
-    if (camD < 1200) {
-      const rayAlpha = Math.max(0, (1 - camD / 1200) * 0.16);
-      for (let i = 0; i < 4; i++) {
-        const rx = W * (0.14 + i * 0.23) + Math.sin(now * 0.0008 + i) * 16;
-        const rGrad = oCtx.createLinearGradient(rx, 0, rx + 35, H * 0.8);
-        rGrad.addColorStop(0, `rgba(186, 230, 253, ${rayAlpha})`);
-        rGrad.addColorStop(1, "rgba(186, 230, 253, 0)");
-        oCtx.fillStyle = rGrad;
-        oCtx.beginPath();
-        oCtx.moveTo(rx - 18, 0);
-        oCtx.lineTo(rx + 22, 0);
-        oCtx.lineTo(rx + 85, H);
-        oCtx.lineTo(rx - 25, H);
-        oCtx.closePath();
-        oCtx.fill();
+    // 2. Sinar Matahari dari Permukaan (dihilangkan di mode Flat agar bersih)
+    if (camD < 1200 && !isFlat) {
+      if (isPixel) {
+        const rayAlpha = Math.max(0, (1 - camD / 1200) * 0.14);
+        oCtx.fillStyle = `rgba(186, 230, 253, ${rayAlpha})`;
+        for (let i = 0; i < 4; i++) {
+          const baseRx = Math.round((W * (0.14 + i * 0.23) + Math.sin(now * 0.0008 + i) * 16) / 6) * 6;
+          for (let step = 0; step < 8; step++) {
+            const sy = Math.round((step * H * 0.1) / 4) * 4;
+            const sw = 28 + step * 8;
+            oCtx.fillRect(baseRx - 16 + step * 4, sy, sw, Math.ceil(H * 0.1) + 1);
+          }
+        }
+      } else {
+        const rayAlpha = Math.max(0, (1 - camD / 1200) * 0.16);
+        for (let i = 0; i < 4; i++) {
+          const rx = W * (0.14 + i * 0.23) + Math.sin(now * 0.0008 + i) * 16;
+          const rGrad = oCtx.createLinearGradient(rx, 0, rx + 35, H * 0.8);
+          rGrad.addColorStop(0, `rgba(186, 230, 253, ${rayAlpha})`);
+          rGrad.addColorStop(1, "rgba(186, 230, 253, 0)");
+          oCtx.fillStyle = rGrad;
+          oCtx.beginPath();
+          oCtx.moveTo(rx - 18, 0);
+          oCtx.lineTo(rx + 22, 0);
+          oCtx.lineTo(rx + 85, H);
+          oCtx.lineTo(rx - 25, H);
+          oCtx.closePath();
+          oCtx.fill();
+        }
       }
     }
 
-    // 2B. Bioluminescent Sonar HUD Rings & Sweep (di belakang kapal selam)
-    oCtx.save();
-    const sonarCx = W * 0.5;
-    const sonarCy = anchorY;
-    const sonarMaxR = Math.min(W, H) * 0.44;
-    oCtx.strokeStyle = "rgba(56, 189, 248, 0.065)";
-    oCtx.lineWidth = 1;
-    for (let rIdx = 1; rIdx <= 3; rIdx++) {
-      oCtx.beginPath();
-      oCtx.arc(sonarCx, sonarCy, (sonarMaxR * rIdx) / 3, 0, Math.PI * 2);
-      oCtx.stroke();
+    // 2B. Radar Sonar (Pixel / Modern; disembunyikan di Flat)
+    if (!isFlat) {
+      oCtx.save();
+      const sonarCx = Math.round(W * 0.5);
+      const sonarCy = Math.round(anchorY);
+      const sonarMaxR = Math.min(W, H) * 0.44;
+      if (isPixel) {
+        oCtx.fillStyle = "rgba(56, 189, 248, 0.12)";
+        for (let rIdx = 1; rIdx <= 3; rIdx++) {
+          const rad = (sonarMaxR * rIdx) / 3;
+          const dots = 36 + rIdx * 12;
+          for (let s = 0; s < dots; s++) {
+            const ang = (s / dots) * Math.PI * 2;
+            const dx = Math.round((sonarCx + Math.cos(ang) * rad) / 3) * 3;
+            const dy = Math.round((sonarCy + Math.sin(ang) * rad) / 3) * 3;
+            oCtx.fillRect(dx, dy, 3, 3);
+          }
+        }
+        const sweepAngle = (now * 0.00075) % (Math.PI * 2);
+        for (let sd = 1; sd <= 12; sd++) {
+          const dist = (sonarMaxR * sd) / 12;
+          oCtx.fillStyle = `rgba(34, 211, 238, ${0.22 * (1 - sd / 14)})`;
+          oCtx.fillRect(
+            Math.round((sonarCx + Math.cos(sweepAngle) * dist) / 3) * 3,
+            Math.round((sonarCy + Math.sin(sweepAngle) * dist) / 3) * 3,
+            3,
+            3
+          );
+        }
+      } else {
+        oCtx.strokeStyle = "rgba(56, 189, 248, 0.065)";
+        oCtx.lineWidth = 1;
+        for (let rIdx = 1; rIdx <= 3; rIdx++) {
+          oCtx.beginPath();
+          oCtx.arc(sonarCx, sonarCy, (sonarMaxR * rIdx) / 3, 0, Math.PI * 2);
+          oCtx.stroke();
+        }
+        const sweepAngle = (now * 0.00075) % (Math.PI * 2);
+        const sweepGrad = oCtx.createLinearGradient(
+          sonarCx,
+          sonarCy,
+          sonarCx + Math.cos(sweepAngle) * sonarMaxR,
+          sonarCy + Math.sin(sweepAngle) * sonarMaxR
+        );
+        sweepGrad.addColorStop(0, "rgba(34, 211, 238, 0.14)");
+        sweepGrad.addColorStop(1, "rgba(34, 211, 238, 0)");
+        oCtx.strokeStyle = sweepGrad;
+        oCtx.lineWidth = 2;
+        oCtx.beginPath();
+        oCtx.moveTo(sonarCx, sonarCy);
+        oCtx.lineTo(sonarCx + Math.cos(sweepAngle) * sonarMaxR, sonarCy + Math.sin(sweepAngle) * sonarMaxR);
+        oCtx.stroke();
+      }
+      oCtx.restore();
     }
-    const sweepAngle = (now * 0.00075) % (Math.PI * 2);
-    const sweepGrad = oCtx.createLinearGradient(
-      sonarCx,
-      sonarCy,
-      sonarCx + Math.cos(sweepAngle) * sonarMaxR,
-      sonarCy + Math.sin(sweepAngle) * sonarMaxR
-    );
-    sweepGrad.addColorStop(0, "rgba(34, 211, 238, 0.14)");
-    sweepGrad.addColorStop(1, "rgba(34, 211, 238, 0)");
-    oCtx.strokeStyle = sweepGrad;
-    oCtx.lineWidth = 2;
-    oCtx.beginPath();
-    oCtx.moveTo(sonarCx, sonarCy);
-    oCtx.lineTo(
-      sonarCx + Math.cos(sweepAngle) * sonarMaxR,
-      sonarCy + Math.sin(sweepAngle) * sonarMaxR
-    );
-    oCtx.stroke();
-    oCtx.restore();
 
-    // 2C. Partikel Plankton Bioluminesensi (cyan, teal, ungu abyssal)
-    oCtx.save();
-    for (let i = 0; i < 24; i++) {
-      const px = ((Math.sin(i * 78.233 + now * 0.00018) * 0.5 + 0.5) * W);
-      const py = (((i * 97 + camD * 0.65 - now * 0.018) % H) + H) % H;
-      const pulse = 0.45 + 0.55 * Math.sin(now * 0.003 + i * 1.7);
-      const bioPalette = ["34, 211, 238", "52, 211, 153", "167, 139, 250"];
-      const rgb = bioPalette[i % bioPalette.length];
-      oCtx.beginPath();
-      oCtx.arc(px, py, 3.8, 0, Math.PI * 2);
-      oCtx.fillStyle = `rgba(${rgb}, ${0.14 * pulse})`;
-      oCtx.fill();
-      oCtx.beginPath();
-      oCtx.arc(px, py, 1.5, 0, Math.PI * 2);
-      oCtx.fillStyle = `rgba(${rgb}, ${0.62 * pulse})`;
-      oCtx.fill();
+    // 2C. Partikel Plankton
+    if (!isFlat) {
+      oCtx.save();
+      for (let i = 0; i < 24; i++) {
+        const px = ((Math.sin(i * 78.233 + now * 0.00018) * 0.5 + 0.5) * W);
+        const py = (((i * 97 + camD * 0.65 - now * 0.018) % H) + H) % H;
+        const pulse = 0.45 + 0.55 * Math.sin(now * 0.003 + i * 1.7);
+        const bioPalette = ["34, 211, 238", "52, 211, 153", "167, 139, 250"];
+        const rgb = bioPalette[i % bioPalette.length];
+        if (isPixel) {
+          const rx = Math.round(px / 2) * 2;
+          const ry = Math.round(py / 2) * 2;
+          oCtx.fillStyle = `rgba(${rgb}, ${0.2 * pulse})`;
+          oCtx.fillRect(rx - 2, ry - 2, 6, 6);
+          oCtx.fillStyle = `rgba(${rgb}, ${0.75 * pulse})`;
+          oCtx.fillRect(rx, ry, 2, 2);
+        } else {
+          oCtx.beginPath();
+          oCtx.arc(px, py, 3.8, 0, Math.PI * 2);
+          oCtx.fillStyle = `rgba(${rgb}, ${0.14 * pulse})`;
+          oCtx.fill();
+          oCtx.beginPath();
+          oCtx.arc(px, py, 1.5, 0, Math.PI * 2);
+          oCtx.fillStyle = `rgba(${rgb}, ${0.62 * pulse})`;
+          oCtx.fill();
+        }
+      }
+      oCtx.restore();
     }
-    oCtx.restore();
 
-    // 3. Layered Abyssal Silhouette (Tebing Palung & Rumput Laut Berlapis)
-    oCtx.fillStyle = "rgba(2, 10, 24, 0.52)";
-    oCtx.beginPath();
-    oCtx.moveTo(0, H);
-    oCtx.lineTo(0, H * 0.84);
-    for (let x = 0; x <= W + 40; x += 40) {
-      const y = H * 0.85 + Math.sin(x * 0.008 + now * 0.0006) * 14 + Math.cos(x * 0.015) * 8;
-      oCtx.lineTo(x, y);
-    }
-    oCtx.lineTo(W, H);
-    oCtx.closePath();
-    oCtx.fill();
+    // 3. Siluet Tebing Palung & Rumput Laut
+    if (isPixel) {
+      oCtx.fillStyle = "rgba(2, 10, 24, 0.62)";
+      for (let sx = 0; sx < W; sx += 8) {
+        const rawY = H * 0.85 + Math.sin(sx * 0.008 + now * 0.0006) * 14 + Math.cos(sx * 0.015) * 8;
+        const sy = Math.floor(rawY / 8) * 8;
+        oCtx.fillRect(sx, sy, 8, H - sy);
+      }
 
-    oCtx.fillStyle = "rgba(2, 10, 22, 0.45)";
-    oceanWorld.kelps.forEach((k) => {
-      const kx = k.xNorm * W;
-      const sway = Math.sin(now * 0.0014 + k.phase) * 12;
-      const kelpH = H * k.heightFactor;
-      const baseScroll = (camD * 0.35) % (H * 0.5);
-      const baseY = H + 30 - baseScroll * 0.25;
+      oCtx.fillStyle = "rgba(4, 24, 42, 0.68)";
+      oceanWorld.kelps.forEach((k) => {
+        const kx = Math.round((k.xNorm * W) / 6) * 6;
+        const kelpH = H * k.heightFactor;
+        const segCount = Math.max(4, Math.floor(kelpH / 12));
+        const baseScroll = (camD * 0.35) % (H * 0.5);
+        const baseY = H + 20 - baseScroll * 0.25;
+        for (let seg = 0; seg < segCount; seg++) {
+          const sway = Math.round((Math.sin(now * 0.002 + k.phase + seg * 0.45) * (seg * 1.4)) / 6) * 6;
+          const segW = seg < 2 ? 12 : 6;
+          oCtx.fillRect(kx + sway, Math.round(baseY - seg * 12), segW, 12);
+        }
+      });
+    } else {
+      oCtx.fillStyle = isFlat ? "rgba(4, 16, 34, 0.48)" : "rgba(2, 10, 24, 0.52)";
       oCtx.beginPath();
-      oCtx.moveTo(kx - 10, baseY);
-      oCtx.quadraticCurveTo(kx + sway, baseY - kelpH * 0.55, kx + sway * 0.6, baseY - kelpH);
-      oCtx.quadraticCurveTo(kx + 12 + sway * 0.4, baseY - kelpH * 0.45, kx + 10, baseY);
+      oCtx.moveTo(0, H);
+      oCtx.lineTo(0, H * 0.84);
+      for (let x = 0; x <= W + 40; x += 40) {
+        const y = H * 0.85 + Math.sin(x * 0.008 + now * 0.0006) * 14 + Math.cos(x * 0.015) * 8;
+        oCtx.lineTo(x, y);
+      }
+      oCtx.lineTo(W, H);
       oCtx.closePath();
       oCtx.fill();
-    });
+
+      if (!isFlat) {
+        oCtx.fillStyle = "rgba(2, 10, 22, 0.45)";
+        oceanWorld.kelps.forEach((k) => {
+          const kx = k.xNorm * W;
+          const sway = Math.sin(now * 0.0014 + k.phase) * 12;
+          const kelpH = H * k.heightFactor;
+          const baseScroll = (camD * 0.35) % (H * 0.5);
+          const baseY = H + 30 - baseScroll * 0.25;
+          oCtx.beginPath();
+          oCtx.moveTo(kx - 10, baseY);
+          oCtx.quadraticCurveTo(kx + sway, baseY - kelpH * 0.55, kx + sway * 0.6, baseY - kelpH);
+          oCtx.quadraticCurveTo(kx + 12 + sway * 0.4, baseY - kelpH * 0.45, kx + 10, baseY);
+          oCtx.closePath();
+          oCtx.fill();
+        });
+      }
+    }
 
     // 4. Garis Horizontal Milestone Kedalaman (Putus-Putus ala Krillion!)
     OCEAN_MILESTONES.forEach((ms) => {
@@ -3046,7 +4321,9 @@ function ensurePersistentOceanRunning() {
       const maxPromptW = Math.min(W - 76, 480);
 
       oCtx.save();
-      oCtx.font = `800 ${fontSize}px Outfit, sans-serif`;
+      oCtx.font = isPixel
+        ? `700 ${fontSize}px 'Pixelify Sans', 'Silkscreen', monospace`
+        : `800 ${fontSize}px Outfit, sans-serif`;
       const words = pr.title.split(/\s+/);
       let line = "";
       const lines = [];
@@ -3068,9 +4345,9 @@ function ensurePersistentOceanRunning() {
         180,
         ...visibleLines.map((ln) => oCtx.measureText(ln).width)
       );
-      const boxW = Math.min(W - 32, maxTextW + 72);
-      const boxH = textBlockH + (pr.theme ? 48 : 34);
-      const centerX = W * 0.5;
+      const boxW = Math.round(Math.min(W - 32, maxTextW + 72));
+      const boxH = Math.round(textBlockH + (pr.theme ? 48 : 34));
+      const centerX = Math.round(W * 0.5);
       const vv = window.visualViewport;
       const visibleTopInCanvas = vv ? Math.max(0, vv.offsetTop - rect.top) : Math.max(0, -rect.top);
       const visibleBottomInCanvas = vv
@@ -3089,90 +4366,164 @@ function ensurePersistentOceanRunning() {
         : defaultCenterY;
       oceanWorld.promptY =
         oceanWorld.promptY == null ? targetPromptY : lerpNum(oceanWorld.promptY, targetPromptY, 0.2);
-      const centerY = oceanWorld.promptY + swayY;
-      const rx = boxW * 0.5;
-      const ry = boxH * 0.5;
+      const centerY = Math.round(oceanWorld.promptY + (isFlat ? 0 : swayY));
+      const rx = Math.round(boxW * 0.5);
+      const ry = Math.round(boxH * 0.5);
+      const fx = centerX - rx;
+      const fy = centerY - ry;
 
-      // Pembungkus Monolith Karang Bioluminesensi (lebih cerah + tekstur garis-garis halus)
-      const bioGlow = 0.55 + 0.35 * Math.sin(now * 0.0025);
-      const monoGrad = oCtx.createLinearGradient(centerX, centerY - ry, centerX, centerY + ry);
-      monoGrad.addColorStop(0, "rgba(14, 48, 86, 0.80)");
-      monoGrad.addColorStop(1, "rgba(7, 26, 52, 0.86)");
-      oCtx.fillStyle = monoGrad;
-      oCtx.strokeStyle = `rgba(94, 234, 212, ${0.48 * bioGlow + 0.25})`;
-      oCtx.lineWidth = 2.2;
-      oCtx.beginPath();
-      oCtx.moveTo(centerX - rx + 14, centerY - ry + 4);
-      oCtx.lineTo(centerX - rx * 0.35, centerY - ry - 3);
-      oCtx.lineTo(centerX + rx * 0.3, centerY - ry - 2);
-      oCtx.lineTo(centerX + rx - 12, centerY - ry + 5);
-      oCtx.lineTo(centerX + rx + 5, centerY - ry * 0.25);
-      oCtx.lineTo(centerX + rx + 2, centerY + ry * 0.45);
-      oCtx.lineTo(centerX + rx - 16, centerY + ry + 3);
-      oCtx.lineTo(centerX + rx * 0.25, centerY + ry + 5);
-      oCtx.lineTo(centerX - rx * 0.3, centerY + ry + 2);
-      oCtx.lineTo(centerX - rx + 12, centerY + ry + 4);
-      oCtx.lineTo(centerX - rx - 4, centerY + ry * 0.35);
-      oCtx.lineTo(centerX - rx - 2, centerY - ry * 0.35);
-      oCtx.closePath();
-      oCtx.fill();
-      oCtx.stroke();
+      if (isPixel) {
+        // Bingkai Tablet Soal 16-Bit RPG / Sonar Pixel
+        oCtx.fillStyle = "#020813";
+        oCtx.fillRect(fx + 4, fy + 4, boxW, boxH);
+        oCtx.fillStyle = "#061830";
+        oCtx.fillRect(fx, fy, boxW, boxH);
 
-      // Tekstur garis-garis halus (scanline / lapisan batu karang) di dalam monolith
-      oCtx.save();
-      oCtx.clip();
-      oCtx.strokeStyle = "rgba(125, 211, 252, 0.09)";
-      oCtx.lineWidth = 1;
-      for (let sy = centerY - ry - 6; sy <= centerY + ry + 6; sy += 5) {
+        oCtx.fillStyle = "rgba(125, 211, 252, 0.06)";
+        for (let sy = fy + 4; sy < fy + boxH - 4; sy += 4) {
+          oCtx.fillRect(fx + 3, sy, boxW - 6, 2);
+        }
+
+        oCtx.strokeStyle = "#38bdf8";
+        oCtx.lineWidth = 3;
+        oCtx.strokeRect(fx, fy, boxW, boxH);
+        oCtx.strokeStyle = "rgba(186, 230, 253, 0.45)";
+        oCtx.lineWidth = 1;
+        oCtx.strokeRect(fx + 4, fy + 4, boxW - 8, boxH - 8);
+
+        const rivetBlink = Math.floor(now / 320) % 2 === 0;
+        const rivetCol = rivetBlink ? "#5eead4" : "#38bdf8";
+        [
+          [fx + 6, fy + 6],
+          [fx + boxW - 10, fy + 6],
+          [fx + 6, fy + boxH - 10],
+          [fx + boxW - 10, fy + boxH - 10]
+        ].forEach(([px, py]) => {
+          oCtx.fillStyle = rivetCol;
+          oCtx.fillRect(px, py, 4, 4);
+        });
+
+        oCtx.textAlign = "center";
+        oCtx.textBaseline = "middle";
+        let startTextY = centerY - (textBlockH - lineH) * 0.5;
+        if (pr.theme) {
+          oCtx.font = "700 10px 'Silkscreen', monospace";
+          oCtx.fillStyle = "#5eead4";
+          oCtx.fillText(`🪸 ${pr.theme}`, centerX, fy + 16);
+          startTextY += 8;
+        }
+        oCtx.font = `700 ${fontSize}px 'Pixelify Sans', 'Silkscreen', monospace`;
+        visibleLines.forEach((ln, idx) => {
+          const ty = Math.round(startTextY + idx * lineH);
+          oCtx.fillStyle = "#020813";
+          oCtx.fillText(ln, centerX + 2, ty + 2);
+          oCtx.fillStyle = "#f0f9ff";
+          oCtx.fillText(ln, centerX, ty);
+        });
+      } else if (isFlat) {
+        // Minimalis Flat Clean Prompt Box
+        oCtx.fillStyle = "#0f2544";
+        oCtx.strokeStyle = "#38bdf8";
+        oCtx.lineWidth = 2;
         oCtx.beginPath();
-        oCtx.moveTo(centerX - rx - 8, sy);
-        oCtx.lineTo(centerX + rx + 8, sy + 3);
-        oCtx.stroke();
-      }
-      oCtx.restore();
-
-      // Urat karang & polip bioluminesensi di tepi monolith
-      oCtx.strokeStyle = `rgba(56, 189, 248, ${0.42 * bioGlow + 0.12})`;
-      oCtx.lineWidth = 1.4;
-      oCtx.beginPath();
-      oCtx.moveTo(centerX - rx + 10, centerY + ry * 0.3);
-      oCtx.quadraticCurveTo(centerX - rx + 24, centerY, centerX - rx + 16, centerY - ry * 0.45);
-      oCtx.moveTo(centerX + rx - 10, centerY - ry * 0.3);
-      oCtx.quadraticCurveTo(centerX + rx - 24, centerY + 4, centerX + rx - 14, centerY + ry * 0.45);
-      oCtx.stroke();
-
-      const polypPts = [
-        [centerX - rx + 6, centerY - ry * 0.65],
-        [centerX + rx - 8, centerY - ry * 0.6],
-        [centerX - rx + 14, centerY + ry * 0.65],
-        [centerX + rx - 12, centerY + ry * 0.6]
-      ];
-      polypPts.forEach(([px, py], pi) => {
-        const pAlpha = 0.35 + 0.55 * Math.sin(now * 0.0035 + pi * 1.4);
-        oCtx.fillStyle = pi % 2 === 0 ? `rgba(52, 211, 153, ${pAlpha})` : `rgba(34, 211, 238, ${pAlpha})`;
-        oCtx.beginPath();
-        oCtx.arc(px, py, 2.4, 0, Math.PI * 2);
+        oCtx.roundRect(fx, fy, boxW, boxH, 12);
         oCtx.fill();
-      });
+        oCtx.stroke();
 
-      // Teks Tema & Soal
-      oCtx.textAlign = "center";
-      oCtx.textBaseline = "middle";
-      let startTextY = centerY - (textBlockH - lineH) * 0.5;
-      if (pr.theme) {
-        oCtx.font = "700 10px Outfit, sans-serif";
-        oCtx.fillStyle = "rgba(94, 234, 212, 0.84)";
-        oCtx.fillText(`🪸 ${pr.theme}`, centerX, centerY - ry + 16);
-        startTextY += 8;
+        oCtx.textAlign = "center";
+        oCtx.textBaseline = "middle";
+        let startTextY = centerY - (textBlockH - lineH) * 0.5;
+        if (pr.theme) {
+          oCtx.font = "700 10px Outfit, sans-serif";
+          oCtx.fillStyle = "#5eead4";
+          oCtx.fillText(`🪸 ${pr.theme}`, centerX, fy + 16);
+          startTextY += 8;
+        }
+        oCtx.font = `800 ${fontSize}px Outfit, sans-serif`;
+        oCtx.fillStyle = "#f8fafc";
+        visibleLines.forEach((ln, idx) => {
+          oCtx.fillText(ln, centerX, startTextY + idx * lineH);
+        });
+      } else {
+        // Modern Bioluminescent Monolith (Asli)
+        const bioGlow = 0.55 + 0.35 * Math.sin(now * 0.0025);
+        const monoGrad = oCtx.createLinearGradient(centerX, centerY - ry, centerX, centerY + ry);
+        monoGrad.addColorStop(0, "rgba(14, 48, 86, 0.80)");
+        monoGrad.addColorStop(1, "rgba(7, 26, 52, 0.86)");
+        oCtx.fillStyle = monoGrad;
+        oCtx.strokeStyle = `rgba(94, 234, 212, ${0.48 * bioGlow + 0.25})`;
+        oCtx.lineWidth = 2.2;
+        oCtx.beginPath();
+        oCtx.moveTo(centerX - rx + 14, centerY - ry + 4);
+        oCtx.lineTo(centerX - rx * 0.35, centerY - ry - 3);
+        oCtx.lineTo(centerX + rx * 0.3, centerY - ry - 2);
+        oCtx.lineTo(centerX + rx - 12, centerY - ry + 5);
+        oCtx.lineTo(centerX + rx + 5, centerY - ry * 0.25);
+        oCtx.lineTo(centerX + rx + 2, centerY + ry * 0.45);
+        oCtx.lineTo(centerX + rx - 16, centerY + ry + 3);
+        oCtx.lineTo(centerX + rx * 0.25, centerY + ry + 5);
+        oCtx.lineTo(centerX - rx * 0.3, centerY + ry + 2);
+        oCtx.lineTo(centerX - rx + 12, centerY + ry + 4);
+        oCtx.lineTo(centerX - rx - 4, centerY + ry * 0.35);
+        oCtx.lineTo(centerX - rx - 2, centerY - ry * 0.35);
+        oCtx.closePath();
+        oCtx.fill();
+        oCtx.stroke();
+
+        // Tekstur garis-garis halus di dalam monolith
+        oCtx.save();
+        oCtx.clip();
+        oCtx.strokeStyle = "rgba(125, 211, 252, 0.09)";
+        oCtx.lineWidth = 1;
+        for (let sy = centerY - ry - 6; sy <= centerY + ry + 6; sy += 5) {
+          oCtx.beginPath();
+          oCtx.moveTo(centerX - rx - 8, sy);
+          oCtx.lineTo(centerX + rx + 8, sy + 3);
+          oCtx.stroke();
+        }
+        oCtx.restore();
+
+        // Urat karang & polip bioluminesensi di tepi monolith
+        oCtx.strokeStyle = `rgba(56, 189, 248, ${0.42 * bioGlow + 0.12})`;
+        oCtx.lineWidth = 1.4;
+        oCtx.beginPath();
+        oCtx.moveTo(centerX - rx + 10, centerY + ry * 0.3);
+        oCtx.quadraticCurveTo(centerX - rx + 24, centerY, centerX - rx + 16, centerY - ry * 0.45);
+        oCtx.moveTo(centerX + rx - 10, centerY - ry * 0.3);
+        oCtx.quadraticCurveTo(centerX + rx - 24, centerY + 4, centerX + rx - 14, centerY + ry * 0.45);
+        oCtx.stroke();
+
+        const polypPts = [
+          [centerX - rx + 6, centerY - ry * 0.65],
+          [centerX + rx - 8, centerY - ry * 0.6],
+          [centerX - rx + 14, centerY + ry * 0.65],
+          [centerX + rx - 12, centerY + ry * 0.6]
+        ];
+        polypPts.forEach(([px, py], pi) => {
+          const pAlpha = 0.35 + 0.55 * Math.sin(now * 0.0035 + pi * 1.4);
+          oCtx.fillStyle = pi % 2 === 0 ? `rgba(52, 211, 153, ${pAlpha})` : `rgba(34, 211, 238, ${pAlpha})`;
+          oCtx.beginPath();
+          oCtx.arc(px, py, 2.4, 0, Math.PI * 2);
+          oCtx.fill();
+        });
+
+        oCtx.textAlign = "center";
+        oCtx.textBaseline = "middle";
+        let startTextY = centerY - (textBlockH - lineH) * 0.5;
+        if (pr.theme) {
+          oCtx.font = "700 10px Outfit, sans-serif";
+          oCtx.fillStyle = "rgba(94, 234, 212, 0.84)";
+          oCtx.fillText(`🪸 ${pr.theme}`, centerX, centerY - ry + 16);
+          startTextY += 8;
+        }
+        oCtx.font = `800 ${fontSize}px Outfit, sans-serif`;
+        oCtx.fillStyle = "rgba(240, 249, 255, 0.97)";
+        oCtx.shadowColor = "rgba(56, 189, 248, 0.52)";
+        oCtx.shadowBlur = 12;
+        visibleLines.forEach((ln, idx) => {
+          oCtx.fillText(ln, centerX, startTextY + idx * lineH);
+        });
       }
-
-      oCtx.font = `800 ${fontSize}px Outfit, sans-serif`;
-      oCtx.fillStyle = "rgba(240, 249, 255, 0.97)";
-      oCtx.shadowColor = "rgba(56, 189, 248, 0.52)";
-      oCtx.shadowBlur = 12;
-      visibleLines.forEach((ln, idx) => {
-        oCtx.fillText(ln, centerX, startTextY + idx * lineH);
-      });
       oCtx.restore();
     }
 
@@ -3192,7 +4543,7 @@ function ensurePersistentOceanRunning() {
       // Bungkus kata fakta terlebih dahulu agar tinggi panel presisi
       const factLines = [];
       if (rb.fact) {
-        oCtx.font = "500 11.5px 'Plus Jakarta Sans', sans-serif";
+        oCtx.font = "500 12px 'Pixelify Sans', sans-serif";
         const words = rb.fact.split(/\s+/);
         let line = "";
         for (let wi = 0; wi < words.length; wi++) {
@@ -3208,68 +4559,105 @@ function ensurePersistentOceanRunning() {
         if (line && factLines.length < 2) factLines.push(line);
       }
 
-      const titleFont = W < 480 ? 13.5 : 15;
-      oCtx.font = `800 ${titleFont}px Outfit, sans-serif`;
+      const titleFont = W < 480 ? 14 : 16;
+      oCtx.font = `700 ${titleFont}px 'Pixelify Sans', 'Silkscreen', monospace`;
       const titleW = Math.min(maxW - 32, oCtx.measureText(rb.title).width);
-      const boxW = Math.max(220, Math.min(maxW, Math.max(titleW + 44, maxW * 0.88)));
-      const boxH = 54 + factLines.length * 16;
-      const centerX = Math.min(W * 0.5, (W - 64) * 0.5 + 8);
-      const centerY = Math.max(76 + boxH * 0.5, Math.min(H * 0.21, anchorY - 115)) + swayY;
-      const rx = boxW * 0.5;
-      const ry = boxH * 0.5;
+      const boxW = Math.round(Math.max(220, Math.min(maxW, Math.max(titleW + 44, maxW * 0.88))));
+      const boxH = Math.round(62 + factLines.length * 16);
+      const centerX = Math.round(Math.min(W * 0.5, (W - 64) * 0.5 + 8));
+      const centerY = Math.round(Math.max(76 + boxH * 0.5, Math.min(H * 0.21, anchorY - 115)) + (isFlat ? 0 : swayY));
+      const fx = Math.round(centerX - boxW * 0.5);
+      const fy = Math.round(centerY - boxH * 0.5);
 
-      // Cincin sonar mengembang saat pertama muncul
-      if (elapsedSec < 1.8) {
-        const ringR = 24 + elapsedSec * 70;
-        oCtx.strokeStyle = `rgba(56, 189, 248, ${Math.max(0, 0.38 - elapsedSec * 0.2)})`;
-        oCtx.lineWidth = 1.5;
+      if (isPixel) {
+        if (elapsedSec < 1.8) {
+          const ringPad = Math.round(elapsedSec * 24);
+          oCtx.strokeStyle = `rgba(56, 189, 248, ${Math.max(0, 0.45 - elapsedSec * 0.24)})`;
+          oCtx.lineWidth = 2;
+          oCtx.strokeRect(fx - ringPad, fy - Math.round(ringPad * 0.5), boxW + ringPad * 2, boxH + ringPad);
+        }
+        oCtx.fillStyle = "#020813";
+        oCtx.fillRect(fx + 4, fy + 4, boxW, boxH);
+        oCtx.fillStyle = "#061830";
+        oCtx.fillRect(fx, fy, boxW, boxH);
+        oCtx.strokeStyle = "#38bdf8";
+        oCtx.lineWidth = 2;
+        oCtx.strokeRect(fx, fy, boxW, boxH);
+        oCtx.fillStyle = "#5eead4";
+        oCtx.fillRect(centerX - 36, fy - 1, 72, 3);
+        oCtx.font = "700 9px 'Silkscreen', monospace";
+        oCtx.fillStyle = "#5eead4";
+        oCtx.fillText("💎 TEMUAN TERLANGKA", centerX, fy + 13);
+        oCtx.font = `700 ${titleFont}px 'Pixelify Sans', 'Silkscreen', monospace`;
+        oCtx.fillStyle = "#f0f9ff";
+        oCtx.fillText(rb.title, centerX, fy + 33, boxW - 28);
+        if (factLines.length > 0) {
+          oCtx.font = "500 12px 'Pixelify Sans', sans-serif";
+          oCtx.fillStyle = "#bae6fd";
+          factLines.forEach((ln, idx) => oCtx.fillText(ln, centerX, fy + 53 + idx * 16));
+        }
+      } else {
+        if (!isFlat && elapsedSec < 1.8) {
+          const ringR = 24 + elapsedSec * 70;
+          oCtx.strokeStyle = `rgba(56, 189, 248, ${Math.max(0, 0.38 - elapsedSec * 0.2)})`;
+          oCtx.lineWidth = 1.5;
+          oCtx.beginPath();
+          oCtx.ellipse(centerX, centerY, rx + ringR * 0.45, ry + ringR * 0.25, 0, 0, Math.PI * 2);
+          oCtx.stroke();
+        }
+        if (isFlat) {
+          oCtx.fillStyle = "#0f2544";
+          oCtx.strokeStyle = "#38bdf8";
+          oCtx.lineWidth = 2;
+        } else {
+          const relicGrad = oCtx.createLinearGradient(centerX, fy, centerX, fy + boxH);
+          relicGrad.addColorStop(0, "rgba(12, 42, 74, 0.62)");
+          relicGrad.addColorStop(1, "rgba(5, 20, 42, 0.72)");
+          oCtx.fillStyle = relicGrad;
+          oCtx.strokeStyle = "rgba(56, 189, 248, 0.42)";
+          oCtx.lineWidth = 1.5;
+        }
         oCtx.beginPath();
-        oCtx.ellipse(centerX, centerY, rx + ringR * 0.45, ry + ringR * 0.25, 0, 0, Math.PI * 2);
+        oCtx.roundRect(fx, fy, boxW, boxH, 14);
+        oCtx.fill();
         oCtx.stroke();
-      }
-
-      // Latar Relik Sonar Transparan (menyatu dengan air, tidak menutupi kapal)
-      const relicGrad = oCtx.createLinearGradient(centerX, centerY - ry, centerX, centerY + ry);
-      relicGrad.addColorStop(0, "rgba(12, 42, 74, 0.62)");
-      relicGrad.addColorStop(1, "rgba(5, 20, 42, 0.72)");
-      oCtx.fillStyle = relicGrad;
-      oCtx.strokeStyle = "rgba(56, 189, 248, 0.42)";
-      oCtx.lineWidth = 1.5;
-      oCtx.beginPath();
-      oCtx.roundRect(centerX - rx, centerY - ry, boxW, boxH, 14);
-      oCtx.fill();
-      oCtx.stroke();
-
-      // Garis aksen atas menyala
-      oCtx.strokeStyle = "rgba(94, 234, 212, 0.75)";
-      oCtx.lineWidth = 2;
-      oCtx.beginPath();
-      oCtx.moveTo(centerX - 36, centerY - ry);
-      oCtx.lineTo(centerX + 36, centerY - ry);
-      oCtx.stroke();
-
-      // Badge kecil di atas
-      oCtx.font = "800 9.5px Outfit, sans-serif";
-      oCtx.fillStyle = "rgba(94, 234, 212, 0.9)";
-      oCtx.fillText("💎 TEMUAN TERLANGKA", centerX, centerY - ry + 13);
-
-      // Judul temuan (dipotong rapi jika terlalu panjang)
-      oCtx.font = `800 ${titleFont}px Outfit, sans-serif`;
-      oCtx.fillStyle = "rgba(240, 249, 255, 0.96)";
-      oCtx.shadowColor = "rgba(34, 211, 238, 0.4)";
-      oCtx.shadowBlur = 10;
-      oCtx.fillText(rb.title, centerX, centerY - ry + 32, boxW - 28);
-      oCtx.shadowBlur = 0;
-
-      // Fakta singkat di bawahnya
-      if (factLines.length > 0) {
-        oCtx.font = "500 11.5px 'Plus Jakarta Sans', sans-serif";
-        oCtx.fillStyle = "rgba(186, 230, 253, 0.85)";
-        factLines.forEach((ln, idx) => {
-          oCtx.fillText(ln, centerX, centerY - ry + 52 + idx * 16);
-        });
+        if (!isFlat) {
+          oCtx.strokeStyle = "rgba(94, 234, 212, 0.75)";
+          oCtx.lineWidth = 2;
+          oCtx.beginPath();
+          oCtx.moveTo(centerX - 36, fy);
+          oCtx.lineTo(centerX + 36, fy);
+          oCtx.stroke();
+        }
+        oCtx.font = "800 9.5px Outfit, sans-serif";
+        oCtx.fillStyle = "#5eead4";
+        oCtx.fillText("💎 TEMUAN TERLANGKA", centerX, fy + 13);
+        oCtx.font = `800 ${titleFont}px Outfit, sans-serif`;
+        oCtx.fillStyle = "#f0f9ff";
+        if (!isFlat) {
+          oCtx.shadowColor = "rgba(34, 211, 238, 0.4)";
+          oCtx.shadowBlur = 10;
+        }
+        oCtx.fillText(rb.title, centerX, fy + 33, boxW - 28);
+        oCtx.shadowBlur = 0;
+        if (factLines.length > 0) {
+          oCtx.font = "500 11.5px 'Plus Jakarta Sans', sans-serif";
+          oCtx.fillStyle = "#bae6fd";
+          factLines.forEach((ln, idx) => oCtx.fillText(ln, centerX, fy + 53 + idx * 16));
+        }
       }
       oCtx.restore();
+    }
+
+    // Mode Khusus Estafet Palung (Puffer Party Arena Melingkar)
+    if (
+      currentRoom &&
+      currentRoom.settings &&
+      currentRoom.settings.gameMode === "puffer" &&
+      oceanWorld.pufferState
+    ) {
+      drawPufferTrenchArena(oCtx, W, H, now, isPixel, isFlat);
+      return;
     }
 
     // 5. Biota Laut Melintas di Air
@@ -3300,55 +4688,83 @@ function ensurePersistentOceanRunning() {
         p.yNorm = 1;
         p.xNorm = Math.random();
       }
-      oCtx.beginPath();
-      oCtx.arc(p.xNorm * W, p.yNorm * H, p.r, 0, Math.PI * 2);
       oCtx.fillStyle =
         camD > 2000
           ? `rgba(192, 132, 252, ${p.alpha})`
           : `rgba(186, 230, 253, ${p.alpha})`;
-      oCtx.fill();
+      if (isPixel) {
+        const pSz = Math.max(2, Math.round(p.r * 1.6));
+        oCtx.fillRect(Math.round((p.xNorm * W) / 2) * 2, Math.round((p.yNorm * H) / 2) * 2, pSz, pSz);
+      } else {
+        oCtx.beginPath();
+        oCtx.arc(p.xNorm * W, p.yNorm * H, p.r, 0, Math.PI * 2);
+        oCtx.fill();
+      }
     });
 
     // 7. Penggaris Kedalaman di Tepi Kanan (-100m, -200m...) + Jarum "YOU"
     oCtx.save();
-    const rulerX = W - 12;
-    oCtx.strokeStyle = "rgba(148, 163, 184, 0.25)";
-    oCtx.lineWidth = 1;
-    oCtx.beginPath();
-    oCtx.moveTo(rulerX, 60);
-    oCtx.lineTo(rulerX, H - 20);
-    oCtx.stroke();
-
+    const rulerX = Math.round(W - 12);
     const startTick = Math.max(0, Math.floor((camD - H / (2 * pxPerMeter)) / 25) * 25);
     const endTick = Math.ceil((camD + H / (2 * pxPerMeter)) / 25) * 25;
-    oCtx.font = "600 9px monospace";
-    oCtx.textAlign = "right";
-    for (let m = startTick; m <= endTick; m += 25) {
-      const ty = anchorY + (m - camD) * pxPerMeter;
-      if (ty > 64 && ty < H - 22) {
-        const isMajor = m % 100 === 0;
-        oCtx.strokeStyle = isMajor ? "rgba(186, 230, 253, 0.55)" : "rgba(148, 163, 184, 0.25)";
-        oCtx.beginPath();
-        oCtx.moveTo(rulerX - (isMajor ? 10 : 5), ty);
-        oCtx.lineTo(rulerX, ty);
-        oCtx.stroke();
-        if (isMajor) {
-          oCtx.fillStyle = "rgba(203, 213, 225, 0.72)";
-          oCtx.fillText(`-${m}m`, rulerX - 13, ty + 3);
+
+    if (isPixel) {
+      oCtx.fillStyle = "rgba(148, 163, 184, 0.3)";
+      oCtx.fillRect(rulerX, 60, 2, H - 80);
+      oCtx.font = "700 8px 'Silkscreen', monospace";
+      oCtx.textAlign = "right";
+      for (let m = startTick; m <= endTick; m += 25) {
+        const ty = Math.round(anchorY + (m - camD) * pxPerMeter);
+        if (ty > 64 && ty < H - 22) {
+          const isMajor = m % 100 === 0;
+          oCtx.fillStyle = isMajor ? "rgba(186, 230, 253, 0.65)" : "rgba(148, 163, 184, 0.3)";
+          oCtx.fillRect(rulerX - (isMajor ? 10 : 5), ty, isMajor ? 10 : 5, 2);
+          if (isMajor) {
+            oCtx.fillStyle = "rgba(203, 213, 225, 0.8)";
+            oCtx.fillText(`-${m}m`, rulerX - 13, ty + 3);
+          }
         }
       }
-    }
+      oCtx.fillStyle = "#facc15";
+      oCtx.fillRect(rulerX - 12, Math.round(anchorY) - 2, 10, 4);
+      oCtx.fillRect(rulerX - 15, Math.round(anchorY) - 1, 3, 2);
+      oCtx.font = "700 8px 'Silkscreen', monospace";
+      oCtx.fillText("YOU", rulerX - 18, anchorY + 3);
+    } else {
+      oCtx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+      oCtx.lineWidth = 1;
+      oCtx.beginPath();
+      oCtx.moveTo(rulerX, 60);
+      oCtx.lineTo(rulerX, H - 20);
+      oCtx.stroke();
 
-    // Jarum Penunjuk "YOU"
-    oCtx.fillStyle = "#facc15";
-    oCtx.beginPath();
-    oCtx.moveTo(rulerX - 14, anchorY);
-    oCtx.lineTo(rulerX - 2, anchorY - 4);
-    oCtx.lineTo(rulerX - 2, anchorY + 4);
-    oCtx.closePath();
-    oCtx.fill();
-    oCtx.font = "800 9px Outfit, sans-serif";
-    oCtx.fillText("YOU", rulerX - 17, anchorY + 3);
+      oCtx.font = "600 9px monospace";
+      oCtx.textAlign = "right";
+      for (let m = startTick; m <= endTick; m += 25) {
+        const ty = anchorY + (m - camD) * pxPerMeter;
+        if (ty > 64 && ty < H - 22) {
+          const isMajor = m % 100 === 0;
+          oCtx.strokeStyle = isMajor ? "rgba(186, 230, 253, 0.55)" : "rgba(148, 163, 184, 0.25)";
+          oCtx.beginPath();
+          oCtx.moveTo(rulerX - (isMajor ? 10 : 5), ty);
+          oCtx.lineTo(rulerX, ty);
+          oCtx.stroke();
+          if (isMajor) {
+            oCtx.fillStyle = "rgba(203, 213, 225, 0.72)";
+            oCtx.fillText(`-${m}m`, rulerX - 13, ty + 3);
+          }
+        }
+      }
+      oCtx.fillStyle = "#facc15";
+      oCtx.beginPath();
+      oCtx.moveTo(rulerX - 14, anchorY);
+      oCtx.lineTo(rulerX - 2, anchorY - 4);
+      oCtx.lineTo(rulerX - 2, anchorY + 4);
+      oCtx.closePath();
+      oCtx.fill();
+      oCtx.font = "800 9px Outfit, sans-serif";
+      oCtx.fillText("YOU", rulerX - 17, anchorY + 3);
+    }
     oCtx.restore();
 
     // 8. Render Kapal Selam PALUNG.IO Pemain (Transisi Meluncur Halus di Air, Tidak Teleport!)
@@ -3463,34 +4879,67 @@ function ensurePersistentOceanRunning() {
     if (currentRoom && currentRoom.settings && currentRoom.settings.gameMode === "puffer") {
       const drawMegalodon = (mx, my, scale, alpha, tailSpeed = 0.01) => {
         oCtx.save();
-        oCtx.translate(mx, my);
+        oCtx.translate(Math.round(mx), Math.round(my));
         oCtx.scale(scale, scale);
         oCtx.globalAlpha = alpha;
 
+        if (isPixel) {
+          const g = 4;
+          const mpx = (gx, gy, gw, gh, c) => {
+            oCtx.fillStyle = c;
+            oCtx.fillRect(gx * g, gy * g, gw * g, gh * g);
+          };
+          const tailWag = Math.round(Math.sin(now * tailSpeed) * 2);
+
+          mpx(-6, -11, 2, 3, "#0f172a");
+          mpx(-5, -9, 4, 4, "#334155");
+          mpx(-4, -10, 2, 1, "#475569");
+          mpx(-11, -4, 24, 7, "#1e293b");
+          mpx(-8, -5, 19, 2, "#334155");
+          mpx(13, -3, 5, 5, "#1e293b");
+          mpx(18, -2, 2, 3, "#0f172a");
+          mpx(-9, 2, 20, 2, "#475569");
+          mpx(-3, 4, 5, 2, "#1e293b");
+          mpx(-15, -2 + Math.round(tailWag * 0.5), 4, 4, "#1e293b");
+          mpx(-19, -6 + tailWag, 4, 5, "#0f172a");
+          mpx(-19, 1 + tailWag, 4, 5, "#0f172a");
+          mpx(11, 2, 1, 1, "#f8fafc");
+          mpx(13, 2, 1, 1, "#f8fafc");
+          mpx(15, 2, 1, 1, "#f8fafc");
+          mpx(17, 1, 1, 1, "#f8fafc");
+          mpx(5, -2, 1, 4, "#020813");
+          mpx(7, -2, 1, 4, "#020813");
+          mpx(9, -2, 1, 4, "#020813");
+          mpx(13, -2, 1, 1, "#fb7185");
+          mpx(14, -2, 1, 1, "#ffe4e6");
+          oCtx.restore();
+          return;
+        }
+
+        // Vector Megalodon (Flat & Asli Modern)
         const tailWag = Math.sin(now * tailSpeed) * 10;
-
-        // Tubuh Megalodon Raksasa (siluet hiu purba gelap biru-abu)
-        const sharkGrad = oCtx.createLinearGradient(-70, -24, 75, 24);
-        sharkGrad.addColorStop(0, "#1e293b");
-        sharkGrad.addColorStop(0.55, "#334155");
-        sharkGrad.addColorStop(1, "#0f172a");
-        oCtx.fillStyle = sharkGrad;
-
+        if (isFlat) {
+          oCtx.fillStyle = "#1e293b";
+        } else {
+          const sharkGrad = oCtx.createLinearGradient(-70, -24, 75, 24);
+          sharkGrad.addColorStop(0, "#1e293b");
+          sharkGrad.addColorStop(0.55, "#334155");
+          sharkGrad.addColorStop(1, "#0f172a");
+          oCtx.fillStyle = sharkGrad;
+        }
         oCtx.beginPath();
-        oCtx.moveTo(78, 2); // Moncong depan
-        oCtx.quadraticCurveTo(45, -24, -10, -22); // Punggung atas
-        oCtx.lineTo(-24, -46); // Sirip punggung tinggi
+        oCtx.moveTo(78, 2);
+        oCtx.quadraticCurveTo(45, -24, -10, -22);
+        oCtx.lineTo(-24, -46);
         oCtx.quadraticCurveTo(-22, -22, -46, -12);
-        oCtx.lineTo(-82, -28 + tailWag); // Ekor atas
+        oCtx.lineTo(-82, -28 + tailWag);
         oCtx.lineTo(-66, tailWag * 0.5);
-        oCtx.lineTo(-80, 22 + tailWag); // Ekor bawah
+        oCtx.lineTo(-80, 22 + tailWag);
         oCtx.lineTo(-44, 12);
-        oCtx.quadraticCurveTo(10, 24, 62, 12); // Perut
+        oCtx.quadraticCurveTo(10, 24, 62, 12);
         oCtx.quadraticCurveTo(74, 8, 78, 2);
         oCtx.closePath();
         oCtx.fill();
-
-        // Garis rahang & gigi putih tajam
         oCtx.fillStyle = "#e2e8f0";
         oCtx.beginPath();
         oCtx.moveTo(48, 8);
@@ -3502,8 +4951,6 @@ function ensurePersistentOceanRunning() {
         oCtx.lineTo(72, 6);
         oCtx.closePath();
         oCtx.fill();
-
-        // Celah insang
         oCtx.strokeStyle = "rgba(15, 23, 42, 0.85)";
         oCtx.lineWidth = 2;
         for (let gi = 0; gi < 3; gi++) {
@@ -3512,11 +4959,11 @@ function ensurePersistentOceanRunning() {
           oCtx.lineTo(20 - gi * 6, 8);
           oCtx.stroke();
         }
-
-        // Mata merah menyala mengintai
         oCtx.fillStyle = "#fb7185";
-        oCtx.shadowColor = "rgba(244, 63, 94, 0.9)";
-        oCtx.shadowBlur = 8;
+        if (!isFlat) {
+          oCtx.shadowColor = "rgba(244, 63, 94, 0.9)";
+          oCtx.shadowBlur = 8;
+        }
         oCtx.beginPath();
         oCtx.arc(54, -4, 2.8, 0, Math.PI * 2);
         oCtx.fill();
@@ -3592,14 +5039,21 @@ function ensurePersistentOceanRunning() {
       const botOff = [];
       otherPlayersTrack.forEach((op) => {
         // 9A. Titik warna pada penggaris kanan
-        const pipY = Math.max(66, Math.min(H - 26, op.y));
-        oCtx.fillStyle = op.color;
-        oCtx.strokeStyle = "#040d1a";
-        oCtx.lineWidth = 1.5;
-        oCtx.beginPath();
-        oCtx.arc(rulerX, pipY, 3.8, 0, Math.PI * 2);
-        oCtx.fill();
-        oCtx.stroke();
+        const pipY = Math.round(Math.max(66, Math.min(H - 26, op.y)));
+        if (isPixel) {
+          oCtx.fillStyle = "#040d1a";
+          oCtx.fillRect(rulerX - 4, pipY - 4, 8, 8);
+          oCtx.fillStyle = op.color;
+          oCtx.fillRect(rulerX - 3, pipY - 3, 6, 6);
+        } else {
+          oCtx.fillStyle = op.color;
+          oCtx.strokeStyle = "#040d1a";
+          oCtx.lineWidth = 1.5;
+          oCtx.beginPath();
+          oCtx.arc(rulerX, pipY, 3.8, 0, Math.PI * 2);
+          oCtx.fill();
+          oCtx.stroke();
+        }
 
         if (op.y <= 56) topOff.push(op);
         else if (op.y >= H - 56) botOff.push(op);
@@ -4254,16 +5708,24 @@ function handleGameOverUI(payload) {
   document.getElementById("go-panel-log").classList.add("hidden");
 
   const isCoop = payload.gameMode === "coop";
+  const isPuffer = payload.gameMode === "puffer";
   document.getElementById("gameover-mode-badge").textContent = payload.isDaily
     ? `🏆 TANTANGAN HARIAN #${payload.dateKey}`
     : isCoop
     ? "🤝 EKSPEDISI TIM CO-OP SELESAI!"
     : payload.gameMode === "tide"
     ? "🌊 ARUS PASANG SELESAI!"
+    : isPuffer
+    ? "🐡 ESTAFET PALUNG (SURVIVAL) SELESAI!"
     : "🏁 EKSPEDISI SELESAI!";
 
   if (isCoop) {
     document.getElementById("gameover-headline").textContent = `Total Kedalaman Tim: ${formatMeters(payload.teamTotalDepth)}!`;
+  } else if (isPuffer) {
+    const winner = payload.standings[0];
+    document.getElementById("gameover-headline").textContent = winner
+      ? `🏆 ${winner.avatar} ${winner.name} Penyelam Terakhir yang Bertahan!`
+      : "Estafet Palung Selesai!";
   } else {
     const winner = payload.standings[0];
     document.getElementById("gameover-headline").textContent = winner
@@ -4510,6 +5972,36 @@ document.querySelectorAll(".react-btn").forEach((btn) => {
 // WORKSHOP KATEGORI KUSTOM KOMUNITAS (ONLINE + LOCALSTORAGE OFFLINE)
 // ============================================================================
 const modalWorkshop = document.getElementById("modal-workshop");
+let pendingAiGeneratedAnswers = null;
+
+function setWorkshopAiSealed(answers, modelUsed = "AI") {
+  const valid = Array.isArray(answers) && answers.length >= 4 ? answers : null;
+  pendingAiGeneratedAnswers = valid
+    ? valid.map((a) => ({
+        name: String(a.name || "").trim(),
+        aliases: Array.isArray(a.aliases) ? a.aliases : [],
+        score: Math.min(100, Math.max(10, Number(a.score) || 50)),
+        fact: String(a.fact || "Jawaban kategori komunitas Palung.io!").trim()
+      }))
+    : null;
+
+  const ansEl = document.getElementById("ws-answers");
+  const sealedBox = document.getElementById("ws-ai-sealed-box");
+  const sealedTitle = document.getElementById("ws-sealed-title");
+  if (pendingAiGeneratedAnswers) {
+    if (ansEl) {
+      ansEl.value = "";
+      ansEl.classList.add("hidden");
+    }
+    if (sealedTitle) {
+      sealedTitle.textContent = `${pendingAiGeneratedAnswers.length} Jawaban Rahasia (${modelUsed}) Siap Dimainkan!`;
+    }
+    if (sealedBox) sealedBox.classList.remove("hidden");
+  } else {
+    if (ansEl) ansEl.classList.remove("hidden");
+    if (sealedBox) sealedBox.classList.add("hidden");
+  }
+}
 
 function switchWorkshopTab(tabName = "create") {
   const showList = tabName === "list";
@@ -4534,6 +6026,7 @@ function openWorkshopModal(defaultTab = "create") {
   if (savePlayBtn) {
     savePlayBtn.textContent = inLobbyAsHost ? "📌 Simpan & Pasang di Room" : "🚀 Simpan & Pakai di Game";
   }
+  setWorkshopAiSealed(null);
   switchWorkshopTab(defaultTab);
   modalWorkshop.classList.remove("hidden");
   refreshWorkshopCategories();
@@ -4623,6 +6116,7 @@ async function useWorkshopCategoryInGame(cat) {
         isPublic: true,
         clientId: getClientId(),
         settings: {
+          lang: activeLang,
           pinnedCategoryIds: [targetId],
           themes: ["all"],
           roundsTotal: 5
@@ -4671,16 +6165,20 @@ async function handleWorkshopSubmit(mode = "play") {
   }
 
   const answers = [];
-  rawLines.forEach((line) => {
-    const parts = line.split("|").map((s) => s.trim());
-    if (parts[0]) {
-      answers.push({
-        name: parts[0],
-        score: Math.min(100, Math.max(10, Number(parts[1]) || 50)),
-        fact: parts[2] || "Jawaban kategori komunitas Palung.io!"
-      });
-    }
-  });
+  if (pendingAiGeneratedAnswers && pendingAiGeneratedAnswers.length >= 4) {
+    answers.push(...pendingAiGeneratedAnswers);
+  } else {
+    rawLines.forEach((line) => {
+      const parts = line.split("|").map((s) => s.trim());
+      if (parts[0]) {
+        answers.push({
+          name: parts[0],
+          score: Math.min(100, Math.max(10, Number(parts[1]) || 50)),
+          fact: parts[2] || "Jawaban kategori komunitas Palung.io!"
+        });
+      }
+    });
+  }
 
   if (answers.length < 4) {
     showToast("⚠️ Masukkan minimal 4 baris jawaban!");
@@ -4703,6 +6201,7 @@ async function handleWorkshopSubmit(mode = "play") {
         title,
         theme,
         hint,
+        lang: activeLang,
         createdBy: getIdentity().name,
         answers
       })
@@ -4749,6 +6248,7 @@ async function handleWorkshopSubmit(mode = "play") {
 
   playDiveLock();
   document.getElementById("form-workshop").reset();
+  setWorkshopAiSealed(null);
   loadHomeInfo();
   await refreshWorkshopCategories();
 
@@ -4840,7 +6340,7 @@ if (btnWsAiGenerate) {
       const res = await fetch(`${apiBaseUrl}/api/ai/generate-category`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ topic, theme })
+        body: JSON.stringify({ topic, theme, lang: activeLang })
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
@@ -4849,17 +6349,24 @@ if (btnWsAiGenerate) {
       }
       document.getElementById("ws-title").value = data.title || topic;
       if (data.hint) document.getElementById("ws-hint").value = data.hint;
-      document.getElementById("ws-answers").value = (data.answers || [])
-        .map((a) => `${a.name} | ${a.score} | ${a.fact}`)
-        .join("\n");
+      setWorkshopAiSealed(data.answers || [], data.modelUsed || "AI");
       playDiveLock();
-      showToast(`✨ ${data.answers.length} jawaban dibuat otomatis oleh ${data.modelUsed}!`);
+      showToast(`🔒✨ ${data.answers.length} jawaban rahasia diracik AI (disembunyikan tanpa spoiler)!`);
     } catch (err) {
       showToast("❌ Gagal menghubungi server AI.");
     } finally {
       btnWsAiGenerate.disabled = false;
       btnWsAiGenerate.textContent = origText;
     }
+  });
+}
+
+const btnWsClearAi = document.getElementById("btn-ws-clear-ai");
+if (btnWsClearAi) {
+  btnWsClearAi.addEventListener("click", () => {
+    setWorkshopAiSealed(null);
+    const ansEl = document.getElementById("ws-answers");
+    if (ansEl) ansEl.focus();
   });
 }
 

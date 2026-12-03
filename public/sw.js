@@ -1,4 +1,4 @@
-const CACHE_NAME = "palung-io-mobile-v12";
+const CACHE_NAME = "palung-io-mobile-v21";
 const ASSETS_TO_CACHE = [
   "/",
   "/index.html",
