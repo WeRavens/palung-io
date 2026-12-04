@@ -1019,6 +1019,128 @@ const CATEGORIES = [
       { name: "Ternate", aliases: [], score: 86, fact: "Kota pulau di Maluku Utara yang dahulu menjadi pusat perdagangan rempah pala dan cengkih." },
       { name: "Sawahlunto", aliases: [], score: 94, fact: "Kota tambang batu bara bersejarah di Sumatera Barat yang diakui sebagai Warisan Dunia UNESCO." }
     ]
+  },
+  {
+    id: "planet-katai-kuiper",
+    title: "Sebutkan nama planet katai atau objek Sabuk Kuiper!",
+    theme: "sains",
+    hint: "Dunia kecil di pinggiran Tata Surya maupun sabuk asteroid.",
+    answers: [
+      { name: "Pluto", aliases: [], score: 12, fact: "Memiliki dataran es nitrogen berbentuk hati raksasa bernama Tombaugh Regio." },
+      { name: "Ceres", aliases: [], score: 42, fact: "Satu-satunya planet katai yang terletak di sabuk asteroid antara Mars dan Jupiter." },
+      { name: "Eris", aliases: [], score: 56, fact: "Penemuannya pada 2005 memicu IAU mendefinisikan ulang arti kata 'planet'." },
+      { name: "Haumea", aliases: [], score: 74, fact: "Berbentuk lonjong seperti bola rugbi karena rotasinya sangat cepat (kurang dari 4 jam!)." },
+      { name: "Makemake", aliases: [], score: 78, fact: "Dinamai dari dewa pencipta dalam mitologi Pulau Paskah (Rapa Nui)." },
+      { name: "Sedna", aliases: [], score: 88, fact: "Satu kali mengelilingi Matahari membutuhkan waktu lebih dari 11.000 tahun!" },
+      { name: "Quaoar", aliases: [], score: 92, fact: "Memiliki sistem cincin yang letaknya jauh melampaui batas Roche yang selama ini diyakini ilmuwan." },
+      { name: "Gonggong", aliases: [], score: 95, fact: "Planet katai kemerahan di Sabuk Kuiper yang memiliki satu bulan bernama Xiangliu." },
+      { name: "Orcus", aliases: [], score: 90, fact: "Sering disebut 'anti-Pluto' karena orbitnya berlawanan fase dengan Pluto." },
+      { name: "Arrokoth", aliases: [], score: 96, fact: "Objek terjauh yang pernah dikunjungi wahana antariksa (New Horizons pada 2019)." }
+    ]
+  },
+  {
+    id: "sungai-terkenal-dunia",
+    title: "Sebutkan nama sungai terkenal di dunia!",
+    theme: "geografi",
+    hint: "Aliran sungai besar atau bersejarah di berbagai benua.",
+    answers: [
+      { name: "Sungai Nil", aliases: ["nil", "nile"], score: 12, fact: "Membentang sekitar 6.650 km melintasi 11 negara di Afrika." },
+      { name: "Sungai Amazon", aliases: ["amazon"], score: 14, fact: "Menyumbang sekitar seperlima dari seluruh aliran air tawar yang masuk ke lautan Bumi." },
+      { name: "Sungai Kapuas", aliases: ["kapuas"], score: 26, fact: "Sungai terpanjang di Indonesia dengan panjang sekitar 1.143 km di Kalimantan Barat." },
+      { name: "Sungai Musi", aliases: ["musi"], score: 30, fact: "Membelah Kota Palembang dan dilintasi Jembatan Ampera yang ikonik." },
+      { name: "Sungai Bengawan Solo", aliases: ["bengawan solo"], score: 28, fact: "Sungai terpanjang di Pulau Jawa yang menginspirasi lagu klasik Gesang." },
+      { name: "Sungai Gangga", aliases: ["gangga", "ganges"], score: 32, fact: "Sungai suci di India yang mengalir dari Pegunungan Himalaya ke Teluk Benggala." },
+      { name: "Sungai Mekong", aliases: ["mekong"], score: 48, fact: "Mengalir melewati enam negara di Asia dari Dataran Tinggi Tibet hingga Vietnam." },
+      { name: "Sungai Yangtze", aliases: ["yangtze"], score: 44, fact: "Sungai terpanjang di Asia yang menjadi lokasi Bendungan Tiga Ngarai." },
+      { name: "Sungai Mississippi", aliases: ["mississippi"], score: 38, fact: "Jalur transportasi air terpenting di Amerika Utara sejak abad ke-19." },
+      { name: "Sungai Danube", aliases: ["danube", "donau"], score: 62, fact: "Mengalir melewati 10 negara Eropa—lebih banyak daripada sungai mana pun di dunia." },
+      { name: "Sungai Rhein", aliases: ["rhein", "rhine"], score: 66, fact: "Sungai bersejarah di Eropa Barat yang dikelilingi puluhan kastel abad pertengahan." },
+      { name: "Sungai Orinoco", aliases: ["orinoco"], score: 88, fact: "Terhubung secara alami dengan Sungai Amazon melalui kanal alami Casiquiare." },
+      { name: "Sungai Yenisei", aliases: ["yenisei"], score: 92, fact: "Sistem sungai terbesar yang bermuara ke Samudra Arktik dari Siberia." }
+    ]
+  },
+  {
+    id: "dinosaurus-prasejarah",
+    title: "Sebutkan nama dinosaurus atau hewan prasejarah!",
+    theme: "sains",
+    hint: "Reptil purba darat, laut, maupun terbang dari era Mesozoikum.",
+    answers: [
+      { name: "T-Rex", aliases: ["tyrannosaurus rex", "tyrannosaurus", "trex"], score: 10, fact: "Memiliki kekuatan gigitan terbesar di antara hewan darat yang pernah hidup." },
+      { name: "Triceratops", aliases: [], score: 18, fact: "Bertanduk tiga dengan perisai tulang besar di lehernya untuk bertahan dari predator." },
+      { name: "Velociraptor", aliases: ["raptor"], score: 22, fact: "Ukuran aslinya hanya sebesar kalkun dan tubuhnya ditutupi bulu!" },
+      { name: "Brachiosaurus", aliases: ["brontosaurus"], score: 24, fact: "Dinosaurus berleher panjang yang kaki depannya lebih tinggi daripada kaki belakang." },
+      { name: "Stegosaurus", aliases: [], score: 28, fact: "Memiliki lempeng tulang di punggung untuk mengatur suhu tubuh dan ekor berduri." },
+      { name: "Pterodactyl", aliases: ["pteranodon", "pterosaur"], score: 26, fact: "Reptil terbang purba dengan rentang sayap hingga lebih dari 7 meter." },
+      { name: "Spinosaurus", aliases: [], score: 46, fact: "Predator raksasa semi-akuatik dengan layar tulang besar di punggungnya." },
+      { name: "Ankylosaurus", aliases: [], score: 56, fact: "Berlapis zirah tulang tebal dan memiliki gada keras di ujung ekornya." },
+      { name: "Mosasaurus", aliases: [], score: 60, fact: "Kadal laut raksasa penguasa samudra pada akhir Zaman Kapur." },
+      { name: "Parasaurolophus", aliases: [], score: 74, fact: "Jambul panjang di kepalanya berfungsi seperti trompet untuk menghasilkan suara keras." },
+      { name: "Allosaurus", aliases: [], score: 78, fact: "Predator puncak Zaman Jura yang hidup puluhan juta tahun sebelum T-Rex." },
+      { name: "Therizinosaurus", aliases: [], score: 88, fact: "Memiliki cakar depan terpanjang di dunia hewan—hingga hampir 1 meter!" },
+      { name: "Quetzalcoatlus", aliases: [], score: 93, fact: "Makhluk terbang terbesar yang pernah ada di Bumi, seukuran pesawat kecil." }
+    ]
+  },
+  {
+    id: "tarian-tradisional-indonesia",
+    title: "Sebutkan nama tarian tradisional Indonesia!",
+    theme: "nusantara",
+    hint: "Tarian daerah dari berbagai provinsi di Nusantara.",
+    answers: [
+      { name: "Tari Kecak", aliases: ["kecak"], score: 14, fact: "Dimainkan oleh puluhan penari laki-laki yang melantunkan suara 'cak' secara ritmis tanpa alat musik." },
+      { name: "Tari Saman", aliases: ["saman"], score: 16, fact: "Tarian asal Gayo, Aceh, yang diakui UNESCO karena kekompakan gerakan tangan super cepat." },
+      { name: "Tari Pendet", aliases: ["pendet"], score: 22, fact: "Tarian penyambutan khas Bali yang awalnya merupakan tari pemujaan di pura." },
+      { name: "Tari Jaipong", aliases: ["jaipong", "jaipongan"], score: 24, fact: "Tarian energik khas Jawa Barat yang memadukan pencak silat, ketuk tilu, dan wayang golek." },
+      { name: "Tari Piring", aliases: ["piring"], score: 20, fact: "Penari asal Minangkabau mengayunkan piring porselen dengan gerakan cepat tanpa jatuh." },
+      { name: "Tari Reog Ponorogo", aliases: ["reog", "reog ponorogo"], score: 32, fact: "Topeng Dadak Merak-nya memiliki berat hingga sekitar 50 kilogram yang ditahan dengan gigi!" },
+      { name: "Tari Tor-Tor", aliases: ["tortor", "tor tor"], score: 42, fact: "Tarian adat suku Batak yang diiringi tabuhan musik gondang." },
+      { name: "Tari Serimpi", aliases: ["serimpi"], score: 58, fact: "Tarian klasik keraton Jawa yang melambangkan keanggunan dan keselarasan empat unsur alam." },
+      { name: "Tari Legong", aliases: ["legong"], score: 56, fact: "Tarian klasik Bali yang terkenal dengan gerakan jari dan lirikan mata yang tajam." },
+      { name: "Tari Zapin", aliases: ["zapin"], score: 66, fact: "Tarian Melayu bernapaskan akulturasi budaya Arab dan Nusantara." },
+      { name: "Tari Cakalele", aliases: ["cakalele"], score: 78, fact: "Tarian perang tradisional khas Maluku dan Sulawesi Utara dengan perisai salawaku." },
+      { name: "Tari Hudoq", aliases: ["hudoq"], score: 90, fact: "Tari ritual suku Dayak di Kalimantan Timur menggunakan topeng kayu untuk memohon panen melimpah." },
+      { name: "Tari Pakarena", aliases: ["pakarena"], score: 84, fact: "Tarian kipas klasik khas Gowa, Sulawesi Selatan, yang gerakannya sangat lembut dan penuh filosofi." }
+    ]
+  },
+  {
+    id: "olahraga-olimpiade",
+    title: "Sebutkan nama cabang olahraga Olimpiade!",
+    theme: "umum",
+    hint: "Cabang resmi yang dipertandingkan di Olimpiade Musim Panas maupun Musim Dingin.",
+    answers: [
+      { name: "Sepak Bola", aliases: ["football", "soccer"], score: 10, fact: "Turnamen sepak bola Olimpiade pertama kali digelar pada tahun 1900." },
+      { name: "Bulu Tangkis", aliases: ["badminton"], score: 12, fact: "Menjadi cabang resmi Olimpiade sejak 1992 dan menjadi ladang emas bersejarah bagi Indonesia." },
+      { name: "Renang", aliases: ["swimming"], score: 14, fact: "Salah satu dari hanya empat cabang olahraga yang selalu ada di setiap Olimpiade modern sejak 1896." },
+      { name: "Bola Basket", aliases: ["basket", "basketball"], score: 16, fact: "Basket resmi masuk Olimpiade pada tahun 1936 di Berlin." },
+      { name: "Atletik", aliases: ["lari", "maraton", "sprint", "athletics"], score: 18, fact: "Cabang tertua dengan nomor lari, lompat, dan lempar yang berasal dari Yunani Kuno." },
+      { name: "Angkat Besi", aliases: ["weightlifting"], score: 34, fact: "Indonesia merupakan salah satu negara Asia Tenggara tersukses dalam sejarah angkat besi Olimpiade." },
+      { name: "Panjat Tebing", aliases: ["sport climbing", "wall climbing"], score: 42, fact: "Veddriq Leonardo meraih medali emas bersejarah Indonesia di nomor speed panjat tebing 2024." },
+      { name: "Panahan", aliases: ["archery"], score: 38, fact: "Mempersembahkan medali Olimpiade pertama sepanjang sejarah Indonesia pada Seoul 1988." },
+      { name: "Anggar", aliases: ["fencing"], score: 58, fact: "Menggunakan sensor elektronik untuk mendeteksi sentuhan ujung pedang dalam hitungan milidetik." },
+      { name: "Dayung", aliases: ["rowing", "kano", "canoe"], score: 62, fact: "Menuntut sinkronisasi daya tahan otot seluruh tubuh dan ritme tim yang presisi." },
+      { name: "Curling", aliases: [], score: 80, fact: "Olahraga Olimpiade Musim Dingin di mana pemain menyapu es untuk mengarahkan batu granit." },
+      { name: "Pentatlon Modern", aliases: ["modern pentathlon"], score: 92, fact: "Menggabungkan lima disiplin sekaligus: anggar, renang, halang rintang, menembak, dan lari." }
+    ]
+  },
+  {
+    id: "ilmuwan-penemu-dunia",
+    title: "Sebutkan nama ilmuwan atau penemu terkenal dunia!",
+    theme: "sains",
+    hint: "Tokoh yang mengubah sains, teknologi, atau kedokteran.",
+    answers: [
+      { name: "Albert Einstein", aliases: ["einstein"], score: 10, fact: "Merumuskan teori relativitas dan persamaan terkenal E = mc²." },
+      { name: "Isaac Newton", aliases: ["newton"], score: 14, fact: "Menjelaskan hukum gravitasi universal dan tiga hukum gerak mekanika klasik." },
+      { name: "Thomas Edison", aliases: ["edison"], score: 16, fact: "Memegang lebih dari 1.000 paten termasuk fonograf dan sistem lampu pijar praktis." },
+      { name: "Nikola Tesla", aliases: ["tesla"], score: 22, fact: "Pelopor sistem listrik arus bolak-balik (AC) yang menerangi dunia modern." },
+      { name: "Galileo Galilei", aliases: ["galileo"], score: 28, fact: "Menemukan empat bulan terbesar Jupiter menggunakan teleskop buatannya pada 1610." },
+      { name: "Marie Curie", aliases: ["curie"], score: 30, fact: "Orang pertama di dunia yang memenangkan dua Hadiah Nobel di dua bidang sains berbeda." },
+      { name: "Alexander Graham Bell", aliases: ["graham bell", "bell"], score: 26, fact: "Mematenkan telepon praktis pertama pada tahun 1876." },
+      { name: "B.J. Habibie", aliases: ["habibie", "bj habibie"], score: 34, fact: "Merumuskan teori crack propagation yang krusial bagi keselamatan struktur pesawat terbang." },
+      { name: "Alan Turing", aliases: ["turing"], score: 54, fact: "Bapak ilmu komputer modern yang memecahkan kode Enigma pada Perang Dunia II." },
+      { name: "Ada Lovelace", aliases: ["lovelace"], score: 66, fact: "Menulis algoritma pertama yang dirancang untuk dijalankan oleh mesin komputasi pada abad ke-19." },
+      { name: "Johannes Kepler", aliases: ["kepler"], score: 74, fact: "Menemukan tiga hukum gerak planet yang membuktikan orbit planet berbentuk elips." },
+      { name: "Rosalind Franklin", aliases: ["franklin"], score: 82, fact: "Foto difraksi sinar-X miliknya (Photo 51) menjadi kunci pengungkapan struktur heliks ganda DNA." },
+      { name: "Al-Khawarizmi", aliases: ["khawarizmi"], score: 70, fact: "Matematikawan abad ke-9 yang karyanya melahirkan istilah 'aljabar' dan 'algoritma'." }
+    ]
   }
 ];
 

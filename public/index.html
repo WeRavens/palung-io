@@ -91,6 +91,9 @@
       <button class="icon-btn btn-theme-switcher" id="btn-lang-switcher" title="Ganti Bahasa / Switch Language (ID / EN)">
         🇮🇩 ID
       </button>
+      <button class="icon-btn btn-theme-switcher" id="btn-ocean-engine" title="Ganti Mesin Grafis Samudra (3D Three.js / 2D PixiJS / Klasik)">
+        🌌 3D
+      </button>
       <button class="icon-btn btn-theme-switcher" id="btn-theme-switcher" title="Ganti Gaya Tampilan (Asli / Flat Clean / Pixel Art / Ringan)">
         🌊 Asli
       </button>
@@ -911,8 +914,12 @@ Anoa | 65 | Kerbau kerdil endemik hutan Sulawesi"></textarea>
   <div id="floating-reactions" class="floating-reactions"></div>
 
   <!-- Bundle Database Offline & Socket.IO -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pixi.js@7.4.2/dist/pixi.min.js"></script>
   <script src="/categories-bundle.js"></script>
   <script src="/socket.io/socket.io.js"></script>
+  <script src="/ocean-fx.js"></script>
+  <script src="/ocean-engines.js"></script>
   <script src="/app.js"></script>
 <script src="/progress.js"></script>
 <script src="/home-ux.js"></script>

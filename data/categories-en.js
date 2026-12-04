@@ -253,6 +253,124 @@ const CATEGORIES_EN = [
       { name: "Thimphu", aliases: [], score: 90, fact: "Bhutan's capital famously operates without a single traffic light." },
       { name: "Vaduz", aliases: [], score: 94, fact: "The tiny capital of Liechtenstein, with a population of around 5,700 people." }
     ]
+  },
+  {
+    id: "en-dwarf-planets",
+    title: "Name a dwarf planet or Kuiper Belt object!",
+    theme: "science",
+    hint: "Small worlds orbiting in the asteroid belt or beyond Neptune.",
+    answers: [
+      { name: "Pluto", aliases: [], score: 12, fact: "Features a giant heart-shaped nitrogen glacier called Tombaugh Regio." },
+      { name: "Ceres", aliases: [], score: 42, fact: "The only dwarf planet located inside the main asteroid belt between Mars and Jupiter." },
+      { name: "Eris", aliases: [], score: 56, fact: "Its discovery in 2005 prompted astronomers to redefine what counts as a planet." },
+      { name: "Haumea", aliases: [], score: 74, fact: "Spins so fast (under 4 hours) that it stretched into an egg-like oval." },
+      { name: "Makemake", aliases: [], score: 78, fact: "Named after the creator deity in Rapa Nui (Easter Island) mythology." },
+      { name: "Sedna", aliases: [], score: 88, fact: "Takes more than 11,000 Earth years to complete a single orbit around the Sun." },
+      { name: "Quaoar", aliases: [], score: 92, fact: "Possesses a planetary ring orbiting far outside the traditional Roche limit." },
+      { name: "Orcus", aliases: [], score: 90, fact: "Often nicknamed the 'anti-Pluto' because its orbit sits directly opposite Pluto's." },
+      { name: "Gonggong", aliases: [], score: 95, fact: "A reddish Kuiper Belt dwarf planet orbited by a moon named Xiangliu." },
+      { name: "Arrokoth", aliases: [], score: 96, fact: "The farthest world ever explored up close by a spacecraft (New Horizons in 2019)." }
+    ]
+  },
+  {
+    id: "en-famous-rivers",
+    title: "Name a famous river in the world!",
+    theme: "geography",
+    hint: "Major or historic waterways across any continent.",
+    answers: [
+      { name: "Nile", aliases: ["nile river"], score: 12, fact: "Flows roughly 6,650 kilometers northward through eleven African countries." },
+      { name: "Amazon", aliases: ["amazon river"], score: 14, fact: "Discharges about one-fifth of all river water entering Earth's oceans." },
+      { name: "Mississippi", aliases: ["mississippi river"], score: 20, fact: "Drains 31 U.S. states and two Canadian provinces into the Gulf of Mexico." },
+      { name: "Thames", aliases: ["river thames"], score: 26, fact: "Flows right through central London past Tower Bridge and Parliament." },
+      { name: "Ganges", aliases: ["ganga"], score: 34, fact: "Flows from the Himalayas across northern India to the Bay of Bengal." },
+      { name: "Yangtze", aliases: ["yangtze river"], score: 42, fact: "Asia's longest river and home to the Three Gorges Dam." },
+      { name: "Danube", aliases: ["danube river"], score: 48, fact: "Passes through 10 European countries—more nations than any other river." },
+      { name: "Mekong", aliases: ["mekong river"], score: 56, fact: "Runs through six Asian nations from the Tibetan Plateau to Vietnam." },
+      { name: "Rhine", aliases: ["rhine river"], score: 58, fact: "Lined with dozens of medieval castles through Germany and Western Europe." },
+      { name: "Zambezi", aliases: ["zambezi river"], score: 78, fact: "Home to Victoria Falls, known locally as Mosi-oa-Tunya ('The Smoke That Thunders')." },
+      { name: "Orinoco", aliases: ["orinoco river"], score: 88, fact: "Naturally linked to the Amazon basin via the Casiquiare canal." },
+      { name: "Yenisei", aliases: ["yenisei river"], score: 92, fact: "The largest river system flowing into the Arctic Ocean." }
+    ]
+  },
+  {
+    id: "en-dinosaurs",
+    title: "Name a dinosaur or prehistoric creature!",
+    theme: "science",
+    hint: "Ancient reptiles of land, sea, or sky from the Mesozoic era.",
+    answers: [
+      { name: "T-Rex", aliases: ["tyrannosaurus rex", "tyrannosaurus", "trex"], score: 10, fact: "Had the strongest bite force of any known terrestrial animal." },
+      { name: "Triceratops", aliases: [], score: 16, fact: "Sported three horns and a massive bony frill to defend against predators." },
+      { name: "Velociraptor", aliases: ["raptor"], score: 20, fact: "In reality, it was about the size of a turkey and covered in feathers." },
+      { name: "Stegosaurus", aliases: [], score: 24, fact: "Carried rows of bony back plates and four tail spikes called a thagomizer." },
+      { name: "Brachiosaurus", aliases: ["brontosaurus"], score: 24, fact: "Its front legs were longer than its hind legs, giving it a giraffe-like posture." },
+      { name: "Pterodactyl", aliases: ["pteranodon", "pterosaur"], score: 26, fact: "Flying reptiles with wingspans reaching over 7 meters." },
+      { name: "Spinosaurus", aliases: [], score: 48, fact: "A semi-aquatic giant predator with a towering sail along its spine." },
+      { name: "Ankylosaurus", aliases: [], score: 56, fact: "Armored like a living tank with a heavy bone club at the tip of its tail." },
+      { name: "Mosasaurus", aliases: [], score: 62, fact: "A colossal marine lizard that ruled Late Cretaceous oceans." },
+      { name: "Parasaurolophus", aliases: [], score: 74, fact: "Used its hollow head crest like a trombone to produce low-frequency calls." },
+      { name: "Therizinosaurus", aliases: [], score: 88, fact: "Grew the longest claws of any known animal—nearly one meter long!" },
+      { name: "Quetzalcoatlus", aliases: [], score: 93, fact: "Among the largest flying animals ever to live, as tall as a giraffe when standing." }
+    ]
+  },
+  {
+    id: "en-scientists",
+    title: "Name a famous scientist or inventor!",
+    theme: "science",
+    hint: "Pioneers who transformed physics, biology, computing, or engineering.",
+    answers: [
+      { name: "Albert Einstein", aliases: ["einstein"], score: 10, fact: "Developed general relativity and the iconic equation E = mc²." },
+      { name: "Isaac Newton", aliases: ["newton"], score: 12, fact: "Formulated the laws of motion and universal gravitation." },
+      { name: "Nikola Tesla", aliases: ["tesla"], score: 18, fact: "Championed alternating current (AC) power distribution." },
+      { name: "Thomas Edison", aliases: ["edison"], score: 16, fact: "Held over 1,000 U.S. patents including the phonograph." },
+      { name: "Marie Curie", aliases: ["curie"], score: 26, fact: "The first person to win two Nobel Prizes in two different sciences." },
+      { name: "Galileo Galilei", aliases: ["galileo"], score: 28, fact: "Observed Jupiter's four largest moons through a telescope in 1610." },
+      { name: "Charles Darwin", aliases: ["darwin"], score: 24, fact: "Proposed evolution by natural selection after his voyage on HMS Beagle." },
+      { name: "Alan Turing", aliases: ["turing"], score: 52, fact: "Laid the theoretical foundations of computer science and helped crack Enigma." },
+      { name: "Ada Lovelace", aliases: ["lovelace"], score: 64, fact: "Wrote the first published algorithm intended for a computing machine." },
+      { name: "Johannes Kepler", aliases: ["kepler"], score: 74, fact: "Discovered that planets follow elliptical rather than circular orbits." },
+      { name: "Rosalind Franklin", aliases: ["franklin"], score: 80, fact: "Her X-ray diffraction Photo 51 was crucial to revealing DNA's double helix." },
+      { name: "Al-Khwarizmi", aliases: ["khwarizmi"], score: 88, fact: "9th-century scholar whose name gave rise to the word 'algorithm'." }
+    ]
+  },
+  {
+    id: "en-olympic-sports",
+    title: "Name an Olympic sport!",
+    theme: "general",
+    hint: "Official events from the Summer or Winter Olympic Games.",
+    answers: [
+      { name: "Swimming", aliases: [], score: 10, fact: "One of only four sports featured at every modern Summer Olympics since 1896." },
+      { name: "Basketball", aliases: [], score: 12, fact: "Became an official Olympic medal sport in 1936." },
+      { name: "Gymnastics", aliases: ["artistic gymnastics"], score: 16, fact: "Has been part of the modern Olympic program since the inaugural 1896 Games." },
+      { name: "Athletics", aliases: ["track and field", "marathon", "sprint"], score: 18, fact: "Roots stretch directly back to the ancient Greek Olympic Games." },
+      { name: "Badminton", aliases: [], score: 24, fact: "Shuttlecocks can exceed 400 km/h off a professional smash." },
+      { name: "Archery", aliases: [], score: 34, fact: "Olympic archers shoot targets 70 meters away—roughly the length of 7 buses." },
+      { name: "Fencing", aliases: [], score: 48, fact: "Uses electronic scoring circuits to detect blade touches within milliseconds." },
+      { name: "Sport Climbing", aliases: ["climbing", "bouldering"], score: 54, fact: "Made its Olympic debut at Tokyo 2020." },
+      { name: "Rowing", aliases: [], score: 56, fact: "Standard Olympic rowing races cover a straight 2,000-meter course." },
+      { name: "Curling", aliases: [], score: 74, fact: "Sweepers polish the ice ahead of a 20 kg granite stone to control curl and speed." },
+      { name: "Biathlon", aliases: [], score: 84, fact: "Combines cross-country skiing endurance with precision rifle marksmanship." },
+      { name: "Modern Pentathlon", aliases: [], score: 92, fact: "Tests athletes across five distinct disciplines in one event." }
+    ]
+  },
+  {
+    id: "en-famous-mountains",
+    title: "Name a famous mountain or volcano!",
+    theme: "geography",
+    hint: "Iconic peaks, active volcanoes, or mountain ranges worldwide.",
+    answers: [
+      { name: "Mount Everest", aliases: ["everest"], score: 10, fact: "Earth's highest peak above sea level at 8,848.86 meters." },
+      { name: "Mount Fuji", aliases: ["fuji"], score: 14, fact: "Japan's iconic symmetrical stratovolcano and cultural symbol." },
+      { name: "Mount Kilimanjaro", aliases: ["kilimanjaro"], score: 24, fact: "Africa's tallest peak and the highest free-standing mountain in the world." },
+      { name: "Mount Vesuvius", aliases: ["vesuvius"], score: 32, fact: "Famous for its catastrophic 79 AD eruption that buried Pompeii." },
+      { name: "Matterhorn", aliases: [], score: 46, fact: "A sharp pyramid-shaped Alpine peak straddling Switzerland and Italy." },
+      { name: "Krakatoa", aliases: ["krakatau"], score: 52, fact: "Its 1883 eruption produced the loudest sound ever recorded in modern history." },
+      { name: "Mount Bromo", aliases: ["bromo"], score: 58, fact: "An active volcano rising out of the Tengger Caldera in East Java, Indonesia." },
+      { name: "K2", aliases: [], score: 64, fact: "The world's second-highest mountain, renowned among climbers as the 'Savage Mountain'." },
+      { name: "Denali", aliases: ["mount mckinley"], score: 66, fact: "North America's highest peak, rising over 6,190 meters in Alaska." },
+      { name: "Mount Etna", aliases: ["etna"], score: 70, fact: "Europe's tallest and one of the world's most continuously active volcanoes." },
+      { name: "Aconcagua", aliases: [], score: 82, fact: "The highest mountain outside Asia, towering 6,961 meters in the Andes." },
+      { name: "Mauna Kea", aliases: [], score: 86, fact: "Measured from its oceanic base, it is taller than Mount Everest at over 10,200 meters." }
+    ]
   }
 ];
 

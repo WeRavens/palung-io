@@ -75,15 +75,39 @@ function flushRuntimeData() {
 process.on("SIGTERM", () => { flushRuntimeData(); process.exit(0); });
 process.on("SIGINT", () => { flushRuntimeData(); process.exit(0); });
 
+function sanitizeCategoryPresentation(cat) {
+  if (!cat) return cat;
+  const isEn = cat.lang === "en";
+  const cleanTitle = String(cat.title || "")
+    .replace(/^(Sebutkan|Name)\s+\d+\s+/i, "$1 ")
+    .trim();
+  let cleanHint = String(cat.hint || "").trim();
+  if (cleanHint && Array.isArray(cat.answers)) {
+    const normHint = ` ${cleanHint.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim()} `;
+    const hasLeak = cat.answers.some((a) => {
+      const an = String((a && a.name) || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+      return an.length >= 4 && normHint.includes(` ${an} `);
+    });
+    if (hasLeak) {
+      cleanHint = isEn
+        ? "Pick the rarest valid answer you know!"
+        : "Cari jawaban paling unik & langka yang valid!";
+    }
+  }
+  return { ...cat, title: cleanTitle, hint: cleanHint };
+}
+
 function getAllCategories(lang = null) {
   const custom = runtimeData.customCategories || [];
+  let list;
   if (lang === "en") {
-    return [...CATEGORIES_EN, ...custom.filter((c) => c.lang === "en")];
+    list = [...CATEGORIES_EN, ...custom.filter((c) => c.lang === "en")];
+  } else if (lang === "id") {
+    list = [...CATEGORIES, ...custom.filter((c) => c.lang !== "en")];
+  } else {
+    list = [...CATEGORIES, ...CATEGORIES_EN, ...custom];
   }
-  if (lang === "id") {
-    return [...CATEGORIES, ...custom.filter((c) => c.lang !== "en")];
-  }
-  return [...CATEGORIES, ...CATEGORIES_EN, ...custom];
+  return list.map(sanitizeCategoryPresentation);
 }
 
 function isWorkshopCategory(c) {
@@ -698,14 +722,32 @@ function selectCategoriesForRoom(room) {
   const all = getAllCategories(roomLang);
   const catById = new Map(all.map((c) => [String(c.id), c]));
 
+  const TITLE_STOP_WORDS = new Set([
+    "sebutkan", "nama", "di", "yang", "atau", "dan", "dari", "dalam", "pada",
+    "terkenal", "dunia", "indonesia", "nusantara", "berbagai", "jenis", "macam",
+    "negara", "name", "a", "an", "the", "of", "in", "on", "or", "and", "famous",
+    "world", "popular", "kimia", "hasil", "minuman"
+  ]);
+  const extractTopicKeywords = (title) =>
+    new Set(normalizeText(title).split(" ").filter((w) => w.length >= 3 && !TITLE_STOP_WORDS.has(w)));
+
   // Pasang soal pilihan host (misalnya dari Workshop) terlebih dahulu mulai Ronde 1
   const pinnedCats = [];
   const pinnedIdSet = new Set();
   const seenTitles = new Set();
+  const seenKeywordSets = [];
   const tryAddUniqueTitle = (cat) => {
     const normTitle = normalizeText(cat.title || "");
     if (normTitle && seenTitles.has(normTitle)) return false;
+    const kwSet = extractTopicKeywords(cat.title || "");
+    for (const prev of seenKeywordSets) {
+      let overlap = 0;
+      for (const w of kwSet) if (prev.has(w)) overlap++;
+      const minLen = Math.min(kwSet.size, prev.size);
+      if (minLen > 0 && overlap / minLen >= 0.68) return false;
+    }
     if (normTitle) seenTitles.add(normTitle);
+    if (kwSet.size) seenKeywordSets.push(kwSet);
     return true;
   };
   for (const pid of room.settings.pinnedCategoryIds || []) {

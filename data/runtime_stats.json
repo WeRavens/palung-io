@@ -16,5 +16,362 @@
     "ibu-kota-provinsi::Jakarta": 1
   },
   "dailyLeaderboard": {},
-  "customCategories": []
+  "customCategories": [
+    {
+      "id": "ai-auto-mx92upk0-s9t",
+      "lang": "id",
+      "theme": "umum",
+      "title": "Sebutkan Atlet legendaris dunia yang pernah memecahkan rekor dunia?",
+      "hint": "Cek nama-nama yang pernah mencetak sejarah di arena internasional.",
+      "educationalNote": "Berikut daftar atlet dan legenda olahraga dunia yang telah menginspirasi generasi melalui prestasi luar biasa.",
+      "createdBy": "Sonar AI Auto",
+      "answers": [
+        {
+          "name": "Usain Bolt",
+          "score": 20,
+          "fact": "Pelari tercepat dunia, memegang rekor 100m dan 200m 9,58s dan 19,19s."
+        },
+        {
+          "name": "Serena Williams",
+          "score": 25,
+          "fact": "Peraih 23 gelar Grand Slam, menjadi salah satu pemain tenis wanita paling dominan."
+        },
+        {
+          "name": "Michael Phelps",
+          "score": 30,
+          "fact": "Peselancar air dengan 23 medali emas Olimpiade, rekor terbanyak dalam sejarah."
+        },
+        {
+          "name": "Pelé",
+          "score": 40,
+          "fact": "Bola dunia Brasil, mencetak 1.283 gol resmi dan memenangkan tiga Piala Dunia."
+        },
+        {
+          "name": "Nadia Comăneci",
+          "score": 50,
+          "fact": "Sang seniman senam, pertama kali meraih skor 10 sempurna di Olimpiade 1976."
+        },
+        {
+          "name": "Roger Federer",
+          "score": 60,
+          "fact": "Pemain tenis Swiss, memegang rekor 20 gelar Grand Slam terbuka."
+        },
+        {
+          "name": "Haile Gebrselassie",
+          "score": 70,
+          "fact": "Raja maraton Ethiopia, memegang rekor dunia 10k dan maraton 2008."
+        },
+        {
+          "name": "Björn Borg",
+          "score": 80,
+          "fact": "Legenda tenis Swedia, memenangkan 11 gelar Grand Slam termasuk 6 Wimbledon."
+        },
+        {
+          "name": "Martina Navratilova",
+          "score": 85,
+          "fact": "Pemain tenis AS, meraih 18 gelar Grand Slam tunggal dan 31 gelar ganda."
+        },
+        {
+          "name": "Jim Thorpe",
+          "score": 95,
+          "fact": "Atlet multi-sport Amerika, juara Olimpiade 1912 dan pemenang sepak bola profesional."
+        },
+        {
+          "name": "Babe Ruth",
+          "score": 97,
+          "fact": "Legenda baseball AS, memegang rekor 714 homerun sepanjang karir."
+        },
+        {
+          "name": "Jackie Joyner-Kersee",
+          "score": 99,
+          "fact": "Pelari lari jarak menengah, meraih 3 emas 400m lari dan 4x400m di Olimpiade."
+        }
+      ]
+    },
+    {
+      "id": "ai-auto-mx92urce-xiw",
+      "lang": "id",
+      "theme": "umum",
+      "title": "Sebutkan Festival budaya terkenal di dunia & Indonesia",
+      "hint": "Coba sebutkan nama festival dan asalnya.",
+      "educationalNote": "Festival budaya memperkaya pemahaman tentang tradisi dan identitas masyarakat.",
+      "createdBy": "Sonar AI Auto",
+      "answers": [
+        {
+          "name": "Holi",
+          "score": 12,
+          "fact": "Festival warna di mana orang menaburkan bubuk berwarna di udara."
+        },
+        {
+          "name": "Oktoberfest",
+          "score": 20,
+          "fact": "Festival bir terbesar di dunia, diselenggarakan di Munich."
+        },
+        {
+          "name": "Rio Carnival",
+          "score": 32,
+          "fact": "Perayaan samba terbesar di dunia, di Rio de Janeiro."
+        },
+        {
+          "name": "Gion Matsuri",
+          "score": 36,
+          "fact": "Festival tradisional Kyoto, menampilkan parade gondola."
+        },
+        {
+          "name": "La Tomatina",
+          "score": 48,
+          "fact": "Festival tomat terbesar di dunia, di Buñol, Spanyol."
+        },
+        {
+          "name": "Diwali",
+          "score": 62,
+          "fact": "Festival lampu di India, menandai kemenangan cahaya atas kegelapan."
+        },
+        {
+          "name": "Songkran",
+          "score": 66,
+          "fact": "Festival air Thailand, menandai tahun baru Buddha."
+        },
+        {
+          "name": "Harbin Ice Lantern Festival",
+          "score": 78,
+          "fact": "Festival lampu es di Harbin, China, menampilkan patung es raksasa."
+        },
+        {
+          "name": "Borneo Cultural Festival",
+          "score": 86,
+          "fact": "Festival budaya di Kalimantan, menampilkan tarian dan kerajinan suku Dayak."
+        },
+        {
+          "name": "Day of the Dead",
+          "score": 90,
+          "fact": "Festival menghormati orang mati di Meksiko, diadakan pada 1-2 November."
+        },
+        {
+          "name": "Yi Peng Lantern Festival",
+          "score": 94,
+          "fact": "Festival lampu terbang di Chiang Mai, Thailand, diadakan pada bulan November."
+        },
+        {
+          "name": "Jogja Gamelan Festival",
+          "score": 99,
+          "fact": "Festival gamelan di Yogyakarta, menampilkan pertunjukan musik tradisional."
+        }
+      ]
+    },
+    {
+      "id": "ai-auto-mx92usrm-lwg",
+      "lang": "id",
+      "theme": "sains",
+      "title": "Sebutkan Mikroorganisme penting dalam kehidupan sehari-hari",
+      "hint": "Pilih mikroorganisme yang memengaruhi kesehatan manusia",
+      "educationalNote": "Mikroorganisme memainkan peran vital dalam kesehatan, penyakit, dan ekosistem.",
+      "createdBy": "Sonar AI Auto",
+      "answers": [
+        {
+          "name": "Escherichia coli",
+          "score": 12,
+          "fact": "Bakteri gram-negatif yang hidup di usus manusia dan dapat menyebabkan diare bila terkontaminasi."
+        },
+        {
+          "name": "Staphylococcus aureus",
+          "score": 20,
+          "fact": "Bakteri gram-positif yang sering menyebabkan infeksi kulit dan luka bakar."
+        },
+        {
+          "name": "Lactobacillus acidophilus",
+          "score": 30,
+          "fact": "Bakteri probiotik yang membantu pencernaan dan menjaga keseimbangan flora usus."
+        },
+        {
+          "name": "Influenza A virus",
+          "score": 36,
+          "fact": "Virus RNA yang menyebabkan flu musiman dan dapat menular melalui tetesan udara."
+        },
+        {
+          "name": "Human papillomavirus (HPV)",
+          "score": 48,
+          "fact": "Virus DNA yang dapat menyebabkan kutil kulit dan kanker serviks bila tidak diobati."
+        },
+        {
+          "name": "Rotavirus",
+          "score": 60,
+          "fact": "Virus RNA yang paling umum menyebabkan diare berat pada bayi dan anak kecil."
+        },
+        {
+          "name": "Mycobacterium tuberculosis",
+          "score": 66,
+          "fact": "Bakteri spora yang menular melalui udara dan menyebabkan tuberkulosis pada paru-paru."
+        },
+        {
+          "name": "Clostridioides difficile",
+          "score": 78,
+          "fact": "Bakteri anaerob yang memproduksi toksin dan sering memicu diare setelah penggunaan antibiotik."
+        },
+        {
+          "name": "Bacillus anthracis",
+          "score": 84,
+          "fact": "Bakteri spora yang dapat menyebabkan anthrax, penyakit serius pada manusia dan hewan."
+        },
+        {
+          "name": "SARS-CoV-2",
+          "score": 90,
+          "fact": "Virus RNA yang memicu pandemi COVID-19 dan menular lewat droplet dan aerosol."
+        },
+        {
+          "name": "Zika virus",
+          "score": 94,
+          "fact": "Virus RNA yang ditularkan lewat nyamuk dan dapat menyebabkan cacat lahir pada janin."
+        },
+        {
+          "name": "Candida albicans",
+          "score": 98,
+          "fact": "Jamur koloid yang biasanya hidup di kulit dan mulut, namun dapat menyebabkan infeksi sistemik pada individu imun lemah."
+        }
+      ]
+    },
+    {
+      "id": "ai-auto-mx92uu4d-jjh",
+      "lang": "id",
+      "theme": "geografi",
+      "title": "Sebutkan Pelabuhan atau bandara tersibuk di dunia?",
+      "hint": "Cari yang menangani volume barang atau penumpang terbesar.",
+      "educationalNote": "Pelabuhan dan bandara memainkan peran penting dalam perdagangan global dan mobilitas manusia.",
+      "createdBy": "Sonar AI Auto",
+      "answers": [
+        {
+          "name": "Pelabuhan Shanghai",
+          "score": 15,
+          "fact": "Pelabuhan Shanghai di China adalah pelabuhan tersibuk di dunia berdasarkan volume kontainer (TEU)."
+        },
+        {
+          "name": "Bandara Hartsfield‑Jackson Atlanta",
+          "score": 20,
+          "fact": "Bandara Atlanta di AS menjadi bandara tersibuk berdasarkan jumlah penumpang tahunan sejak 2000-an."
+        },
+        {
+          "name": "Pelabuhan Singapore",
+          "score": 25,
+          "fact": "Pelabuhan Singapura adalah pelabuhan tersibuk di dunia berdasarkan nilai barang yang diproses, bukan volume kontainer."
+        },
+        {
+          "name": "Bandara Beijing Capital",
+          "score": 40,
+          "fact": "Bandara Beijing Capital di Tiongkok menempati posisi kedua terpadat di dunia berdasarkan penumpang."
+        },
+        {
+          "name": "Pelabuhan Rotterdam",
+          "score": 50,
+          "fact": "Pelabuhan Rotterdam di Belanda adalah pelabuhan tersibuk di Eropa dan salah satu yang paling produktif di dunia."
+        },
+        {
+          "name": "Bandara Dubai International",
+          "score": 60,
+          "fact": "Bandara Dubai International di Uni Emirat Arab adalah bandara tersibuk di dunia berdasarkan penumpang internasional."
+        },
+        {
+          "name": "Pelabuhan Los Angeles/Long Beach",
+          "score": 70,
+          "fact": "Kombinasi Pelabuhan Los Angeles dan Long Beach di AS merupakan sistem pelabuhan tersibuk di dunia berdasarkan volume kontainer."
+        },
+        {
+          "name": "Bandara Hong Kong International",
+          "score": 80,
+          "fact": "Bandara Hong Kong International di Hong Kong adalah bandara tersibuk di dunia berdasarkan penumpang internasional."
+        },
+        {
+          "name": "Pelabuhan Busan",
+          "score": 85,
+          "fact": "Pelabuhan Busan di Korea Selatan adalah pelabuhan tersibuk di Asia dan salah satu yang paling produktif di dunia."
+        },
+        {
+          "name": "Bandara Los Angeles International",
+          "score": 92,
+          "fact": "Bandara Los Angeles International di AS adalah bandara tersibuk di dunia berdasarkan jumlah penumpang domestik."
+        },
+        {
+          "name": "Pelabuhan Dubai",
+          "score": 95,
+          "fact": "Pelabuhan Dubai di Uni Emirat Arab adalah pelabuhan tersibuk di dunia berdasarkan nilai barang yang diproses."
+        },
+        {
+          "name": "Bandara Paris Charles de Gaulle",
+          "score": 98,
+          "fact": "Bandara Paris Charles de Gaulle di Prancis adalah bandara tersibuk di Eropa berdasarkan penumpang internasional."
+        }
+      ]
+    },
+    {
+      "id": "ai-auto-mx92uuyi-qza",
+      "lang": "id",
+      "theme": "sains",
+      "title": "Sebutkan Jamur yang dapat dimakan atau unik di alam",
+      "hint": "Coba pikirkan jamur yang sering dijumpai di pasar atau yang hanya tumbuh di tempat tertentu",
+      "educationalNote": "Jamur merupakan organisme penting dalam ekosistem dan juga sumber nutrisi bagi manusia.",
+      "createdBy": "Sonar AI Auto",
+      "answers": [
+        {
+          "name": "Jamur tiram",
+          "score": 15,
+          "fact": "Jamur tiram tumbuh di kayu dan sering dijual di pasar tradisional."
+        },
+        {
+          "name": "Jamur shiitake",
+          "score": 20,
+          "fact": "Shiitake berasal dari Jepang dan dikenal karena rasa umami yang kuat."
+        },
+        {
+          "name": "Jamur portobello",
+          "score": 25,
+          "fact": "Portobello adalah varietas jamur putih yang besar dan sering dipanggang."
+        },
+        {
+          "name": "Jamur lion's mane",
+          "score": 40,
+          "fact": "Lion's mane memiliki bentuk menyerupai ekor singa dan dipercaya menstimulasi saraf."
+        },
+        {
+          "name": "Jamur reishi",
+          "score": 50,
+          "fact": "Reishi dikenal sebagai jamur suci di Tiongkok dan digunakan dalam ramuan tradisional."
+        },
+        {
+          "name": "Jamur maitake",
+          "score": 60,
+          "fact": "Maitake tumbuh menyerupai bunga dan sering dikonsumsi untuk menurunkan tekanan darah."
+        },
+        {
+          "name": "Jamur truffle hitam",
+          "score": 70,
+          "fact": "Truffle hitam tumbuh di bawah tanah dan sangat berharga di dunia kuliner."
+        },
+        {
+          "name": "Jamur chanterelle",
+          "score": 80,
+          "fact": "Chanterelle memiliki bentuk kerucut dan rasa manis, populer di masakan Prancis."
+        },
+        {
+          "name": "Jamur enoki",
+          "score": 85,
+          "fact": "Enoki memiliki batang tipis dan buah kecil, sering digunakan dalam sup miso."
+        },
+        {
+          "name": "Jamur kelp",
+          "score": 92,
+          "fact": "Jamur kelp tumbuh di laut dan kaya akan yodium, baik untuk fungsi tiroid."
+        },
+        {
+          "name": "Jamur blue cheese",
+          "score": 95,
+          "fact": "Jamur blue cheese tumbuh di daging dan menghasilkan aroma khas keju biru."
+        },
+        {
+          "name": "Jamur fly agaric",
+          "score": 98,
+          "fact": "Fly agaric memiliki warna merah dengan bintik putih, namun tidak aman untuk dikonsumsi."
+        }
+      ]
+    }
+  ],
+  "aiLearnedAnswers": {}
 }

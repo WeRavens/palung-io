@@ -267,6 +267,9 @@ function applyVisualTheme(themeName, notify = false) {
   document.body.classList.toggle("theme-lite", activeVisualTheme === "lite");
   const btn = document.getElementById("btn-theme-switcher");
   if (btn) btn.textContent = VISUAL_THEME_META[activeVisualTheme].btn;
+  if (window.OceanFX && typeof window.OceanFX.refreshForTheme === "function") {
+    window.OceanFX.refreshForTheme();
+  }
   if (notify) {
     if (typeof playSonarPing === "function") playSonarPing(740, 0.16);
     showToast(VISUAL_THEME_META[activeVisualTheme].toast);
@@ -279,6 +282,22 @@ if (btnThemeSwitcher) {
   btnThemeSwitcher.addEventListener("click", () => {
     const nextIdx = (VISUAL_THEMES.indexOf(activeVisualTheme) + 1) % VISUAL_THEMES.length;
     applyVisualTheme(VISUAL_THEMES[nextIdx], true);
+  });
+}
+
+// Switcher Mesin Grafis Samudra (Three.js 3D / PixiJS 2D / Klasik Canvas)
+const btnOceanEngine = document.getElementById("btn-ocean-engine");
+function syncOceanEngineButton() {
+  if (!btnOceanEngine || !window.OceanFX || typeof window.OceanFX.getEngineMeta !== "function") return;
+  btnOceanEngine.textContent = window.OceanFX.getEngineMeta().btn;
+}
+syncOceanEngineButton();
+if (btnOceanEngine && window.OceanFX && typeof window.OceanFX.cycleEngine === "function") {
+  btnOceanEngine.addEventListener("click", () => {
+    window.OceanFX.cycleEngine();
+    syncOceanEngineButton();
+    if (typeof playSonarPing === "function") playSonarPing(820, 0.16);
+    showToast(window.OceanFX.getEngineMeta().toast);
   });
 }
 
@@ -2842,6 +2861,11 @@ if (socket) {
   socket.on("round:start", (payload) => {
     clearClientTimers();
     oceanWorld.rarestBanner = null;
+    if (window.OceanFX && payload) {
+      const ratio = (payload.roundNumber || 1) / Math.max(1, payload.roundsTotal || 10);
+      window.OceanFX.setDepth(ratio);
+      window.OceanFX.setUrgent(false);
+    }
     handleRoundStartUI(payload);
   });
   socket.on("puffer:state", (payload) => {
@@ -2862,12 +2886,19 @@ if (socket) {
     if (!oceanWorld.pufferBubbles) oceanWorld.pufferBubbles = {};
     oceanWorld.pufferBubbles[ev.playerId] = { word: ev.word, ts: performance.now() };
     playDiveLock();
+    if (window.OceanFX) {
+      window.OceanFX.spawnSonarBurst(window.innerWidth * 0.5, window.innerHeight * 0.45, "#38bdf8", false);
+    }
   });
   socket.on("puffer:explode", (payload) => {
     oceanWorld.pufferTyping = {};
     oceanWorld.pufferExplodeAt = performance.now();
     oceanWorld.pufferExplodeTarget = payload && payload.lastEvent ? payload.lastEvent.playerId : null;
     oceanWorld.shakeUntil = performance.now() + 550;
+    if (window.OceanFX) {
+      window.OceanFX.triggerShake();
+      window.OceanFX.spawnSonarBurst(window.innerWidth * 0.5, window.innerHeight * 0.45, "#ef4444", true);
+    }
     triggerHaptic([140, 60, 140]);
     playErrorBuzz();
     setTimeout(() => playErrorBuzz(), 120);
@@ -4080,9 +4111,15 @@ function ensurePersistentOceanRunning() {
     const pxPerMeter = 1.65;
     const anchorY = oceanWorld.diveActive || oceanWorld.showRevealTags ? H * 0.44 : H * 0.68;
 
-    // 1. Gradasi Air Samudra (16-Bit Banded Pixel / Flat 2-Tone / Modern Gradient)
+    // 1. Gradasi Air Samudra (atau transparan jika WebGL 3D/PixiJS aktif!)
+    if (window.OceanFX && typeof window.OceanFX.setDepth === "function") {
+      window.OceanFX.setDepth(Math.min(1, camD / 6500));
+    }
+    const useWebGLBg = document.body.classList.contains("ocean-webgl-active") && !isPixel && !isFlat;
     const cols = getOceanColorsAtDepth(camD);
-    if (isPixel) {
+    if (useWebGLBg) {
+      oCtx.clearRect(0, 0, W, H);
+    } else if (isPixel) {
       const bandCount = 14;
       const bandH = Math.ceil(H / bandCount);
       for (let b = 0; b < bandCount; b++) {
