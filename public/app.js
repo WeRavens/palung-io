@@ -258,6 +258,12 @@ function isPixelTheme() {
 function isFlatTheme() {
   return activeVisualTheme === "flat";
 }
+function isUltraLiteGraphics() {
+  return (
+    activeVisualTheme === "lite" ||
+    document.body.classList.contains("graphics-ultra-lite")
+  );
+}
 
 function applyVisualTheme(themeName, notify = false) {
   activeVisualTheme = VISUAL_THEMES.includes(themeName) ? themeName : "modern";
@@ -745,6 +751,84 @@ if (btnHudMenu) {
     document.getElementById("btn-home-logo").click();
   });
 }
+
+// ============================================================================
+// PENGATURAN CEPAT MOBILE (Bungkus status server & kontrol topbar ke ikon ⚙️)
+// ============================================================================
+(function initMobileSettingsModal() {
+  const modal = document.getElementById("modal-mobile-settings");
+  const btnOpen = document.getElementById("btn-mobile-settings");
+  const btnClose = document.getElementById("btn-close-mobile-settings");
+  if (!modal || !btnOpen) return;
+
+  const connDotSrc = document.getElementById("conn-dot");
+  const connTextSrc = document.getElementById("conn-text");
+  const miniDot = document.getElementById("mobile-settings-conn-dot");
+  const qsConnDot = document.getElementById("qs-conn-dot");
+  const qsConnText = document.getElementById("qs-conn-text");
+
+  const syncQuickSettings = () => {
+    const dotBg = connDotSrc?.style.background || "#38bdf8";
+    const statusText = connTextSrc?.textContent?.trim() || "Mode Mandiri";
+    if (miniDot) miniDot.style.background = dotBg;
+    if (qsConnDot) qsConnDot.style.background = dotBg;
+    if (qsConnText) qsConnText.textContent = statusText;
+
+    const btnLang = document.getElementById("btn-lang-switcher");
+    const btnOcean = document.getElementById("btn-ocean-engine");
+    const btnTheme = document.getElementById("btn-theme-switcher");
+    const valLang = document.getElementById("qs-val-lang");
+    const valOcean = document.getElementById("qs-val-ocean");
+    const valTheme = document.getElementById("qs-val-theme");
+    const valSound = document.getElementById("qs-val-sound");
+
+    if (valLang && btnLang) valLang.textContent = btnLang.textContent.trim();
+    if (valOcean && btnOcean) valOcean.textContent = btnOcean.textContent.trim();
+    if (valTheme && btnTheme) valTheme.textContent = btnTheme.textContent.trim();
+    if (valSound) valSound.textContent = soundEnabled ? "🔊 Aktif" : "🔇 Bisu";
+  };
+
+  if (connTextSrc && typeof MutationObserver !== "undefined") {
+    const obs = new MutationObserver(syncQuickSettings);
+    obs.observe(connTextSrc, { childList: true, characterData: true, subtree: true });
+    if (connDotSrc) obs.observe(connDotSrc, { attributes: true, attributeFilter: ["style"] });
+  }
+
+  btnOpen.addEventListener("click", () => {
+    syncQuickSettings();
+    modal.classList.remove("hidden");
+  });
+
+  if (btnClose) {
+    btnClose.addEventListener("click", () => modal.classList.add("hidden"));
+  }
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) modal.classList.add("hidden");
+  });
+
+  const bindDelegate = (qsId, targetId, closeAfter = false) => {
+    const el = document.getElementById(qsId);
+    if (!el) return;
+    el.addEventListener("click", () => {
+      const target = document.getElementById(targetId);
+      if (target) target.click();
+      if (closeAfter) {
+        modal.classList.add("hidden");
+      } else {
+        setTimeout(syncQuickSettings, 0);
+      }
+    });
+  };
+
+  bindDelegate("qs-btn-lang", "btn-lang-switcher");
+  bindDelegate("qs-btn-ocean", "btn-ocean-engine");
+  bindDelegate("qs-btn-theme", "btn-theme-switcher");
+  bindDelegate("qs-btn-sound", "btn-sound-toggle");
+  bindDelegate("qs-btn-mobile-hub", "btn-open-mobile-hub", true);
+  bindDelegate("qs-btn-workshop", "btn-open-workshop", true);
+
+  syncQuickSettings();
+})();
 
 // ============================================================================
 // SIMULATOR MODE LAYAR HP (DI DESKTOP) & BOTTOM NAV BAR
@@ -1428,6 +1512,15 @@ function drawAbyssalSilhouetteLayer(t, baseYRatio, amp, freq, fillStyle) {
 
 let oceanTick = 0;
 function animateOcean() {
+  if (isUltraLiteGraphics()) {
+    if (!canvas._clearedLite) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      canvas._clearedLite = true;
+    }
+    setTimeout(() => requestAnimationFrame(animateOcean), 450);
+    return;
+  }
+  canvas._clearedLite = false;
   if (screens.game && screens.game.classList.contains("active")) {
     requestAnimationFrame(animateOcean);
     return;
@@ -4026,10 +4119,17 @@ function ensurePersistentOceanRunning() {
     oceanWorld.rafId = requestAnimationFrame(tick);
     if (!screens.game || !screens.game.classList.contains("active")) return;
 
+    const isLiteGfx = isUltraLiteGraphics();
+    if (isLiteGfx) {
+      const minStep = oceanWorld.diveActive ? 33 : 66;
+      if (now - (oceanWorld._lastLiteFrame || 0) < minStep) return;
+      oceanWorld._lastLiteFrame = now;
+    }
+
     const pCanvas = document.getElementById("persistent-ocean-canvas");
     if (!pCanvas || !pCanvas.parentElement) return;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = isLiteGfx ? 1 : Math.min(window.devicePixelRatio || 1, 2);
     const rect = pCanvas.parentElement.getBoundingClientRect();
     const W = Math.max(300, Math.round(rect.width));
     const H = Math.max(340, Math.round(rect.height));
@@ -6009,29 +6109,25 @@ document.querySelectorAll(".react-btn").forEach((btn) => {
 // WORKSHOP KATEGORI KUSTOM KOMUNITAS (ONLINE + LOCALSTORAGE OFFLINE)
 // ============================================================================
 const modalWorkshop = document.getElementById("modal-workshop");
-let pendingAiGeneratedAnswers = null;
+let pendingAiSealed = null; // { token, count }
 
-function setWorkshopAiSealed(answers, modelUsed = "AI") {
-  const valid = Array.isArray(answers) && answers.length >= 4 ? answers : null;
-  pendingAiGeneratedAnswers = valid
-    ? valid.map((a) => ({
-        name: String(a.name || "").trim(),
-        aliases: Array.isArray(a.aliases) ? a.aliases : [],
-        score: Math.min(100, Math.max(10, Number(a.score) || 50)),
-        fact: String(a.fact || "Jawaban kategori komunitas Palung.io!").trim()
-      }))
-    : null;
+function setWorkshopAiSealed(sealedInfo, modelUsed = "AI") {
+  const valid =
+    sealedInfo && sealedInfo.token && Number(sealedInfo.count) >= 4
+      ? { token: String(sealedInfo.token), count: Number(sealedInfo.count) }
+      : null;
+  pendingAiSealed = valid;
 
   const ansEl = document.getElementById("ws-answers");
   const sealedBox = document.getElementById("ws-ai-sealed-box");
   const sealedTitle = document.getElementById("ws-sealed-title");
-  if (pendingAiGeneratedAnswers) {
+  if (pendingAiSealed) {
     if (ansEl) {
       ansEl.value = "";
       ansEl.classList.add("hidden");
     }
     if (sealedTitle) {
-      sealedTitle.textContent = `${pendingAiGeneratedAnswers.length} Jawaban Rahasia (${modelUsed}) Siap Dimainkan!`;
+      sealedTitle.textContent = `${pendingAiSealed.count} Jawaban Rahasia (${modelUsed}) Siap Dimainkan!`;
     }
     if (sealedBox) sealedBox.classList.remove("hidden");
   } else {
@@ -6202,9 +6298,8 @@ async function handleWorkshopSubmit(mode = "play") {
   }
 
   const answers = [];
-  if (pendingAiGeneratedAnswers && pendingAiGeneratedAnswers.length >= 4) {
-    answers.push(...pendingAiGeneratedAnswers);
-  } else {
+  const sealedToken = pendingAiSealed ? pendingAiSealed.token : null;
+  if (!sealedToken) {
     rawLines.forEach((line) => {
       const parts = line.split("|").map((s) => s.trim());
       if (parts[0]) {
@@ -6215,11 +6310,10 @@ async function handleWorkshopSubmit(mode = "play") {
         });
       }
     });
-  }
-
-  if (answers.length < 4) {
-    showToast("⚠️ Masukkan minimal 4 baris jawaban!");
-    return;
+    if (answers.length < 4) {
+      showToast("⚠️ Masukkan minimal 4 baris jawaban!");
+      return;
+    }
   }
 
   const btnPlay = document.getElementById("btn-workshop-save-play");
@@ -6240,7 +6334,8 @@ async function handleWorkshopSubmit(mode = "play") {
         hint,
         lang: activeLang,
         createdBy: getIdentity().name,
-        answers
+        sealedToken,
+        answers: sealedToken ? undefined : answers
       })
     });
     const data = await res.json().catch(() => ({}));
@@ -6386,9 +6481,9 @@ if (btnWsAiGenerate) {
       }
       document.getElementById("ws-title").value = data.title || topic;
       if (data.hint) document.getElementById("ws-hint").value = data.hint;
-      setWorkshopAiSealed(data.answers || [], data.modelUsed || "AI");
+      setWorkshopAiSealed({ token: data.sealedToken, count: data.answerCount || 0 }, data.modelUsed || "AI");
       playDiveLock();
-      showToast(`🔒✨ ${data.answers.length} jawaban rahasia diracik AI (disembunyikan tanpa spoiler)!`);
+      showToast(`🔒✨ ${data.answerCount || 0} jawaban rahasia diracik AI di server (0 spoiler)!`);
     } catch (err) {
       showToast("❌ Gagal menghubungi server AI.");
     } finally {

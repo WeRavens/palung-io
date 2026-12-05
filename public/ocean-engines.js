@@ -3,13 +3,14 @@
  * Keeps all UI themes (Asli / Flat / Pixel / Ringan) intact & pauses in theme-lite.
  * ============================================================================ */
 (function () {
-  const ENGINES = ["three", "pixi", "classic"];
+  const ENGINES = ["three", "pixi", "classic", "lite"];
   const STORAGE_KEY = "palung_ocean_engine";
 
   const ENGINE_META = {
     three: { btn: "🌌 3D", toast: "🌌 Mesin Samudra: Three.js 3D Palung Mariana" },
     pixi: { btn: "✨ 2D", toast: "✨ Mesin Samudra: PixiJS 2D WebGL" },
-    classic: { btn: "🌊 Klasik", toast: "🌊 Mesin Samudra: Canvas Klasik Ringan" }
+    classic: { btn: "🌊 Klasik", toast: "🌊 Mesin Samudra: Canvas Klasik" },
+    lite: { btn: "⚡ Ringan", toast: "⚡ Grafik Paling Ringan: Tanpa Animasi Latar (Hemat Baterai)" }
   };
 
   function detectDefaultEngine() {
@@ -592,12 +593,15 @@
       instance = null;
     }
 
-    const useWebGL = !isLiteThemeActive() && activeEngine !== "classic";
+    const isUltraLite = isLiteThemeActive() || activeEngine === "lite";
+    const useWebGL = !isUltraLite && activeEngine !== "classic";
     document.body.classList.toggle("ocean-webgl-active", useWebGL);
+    document.body.classList.toggle("graphics-ultra-lite", isUltraLite);
     document.body.dataset.oceanEngine = activeEngine;
 
     const fxCanvas = document.getElementById("ocean-fx-canvas");
-    if (fxCanvas) fxCanvas.style.display = useWebGL ? "none" : "";
+    if (fxCanvas) fxCanvas.style.display = (useWebGL || isUltraLite) ? "none" : "";
+    if (stageEl) stageEl.style.display = useWebGL ? "" : "none";
 
     if (!useWebGL) return;
 
@@ -649,7 +653,7 @@
       if (typeof baseOceanFX.setUrgent === "function") baseOceanFX.setUrgent(urgentActive);
     },
     spawnSonarBurst(x, y, color = "#38bdf8", isRare = false) {
-      if (isLiteThemeActive()) return;
+      if (isLiteThemeActive() || activeEngine === "lite") return;
       if (instance) instance.spawnSonarBurst(x, y, color, isRare);
       else if (typeof baseOceanFX.spawnSonarBurst === "function") baseOceanFX.spawnSonarBurst(x, y, color, isRare);
     },
@@ -657,7 +661,7 @@
       if (typeof baseOceanFX.spawnFloatingPopup === "function") baseOceanFX.spawnFloatingPopup(text, x, y, color);
     },
     triggerShake() {
-      if (isLiteThemeActive()) return;
+      if (isLiteThemeActive() || activeEngine === "lite") return;
       if (instance) instance.triggerShake();
       else if (typeof baseOceanFX.triggerShake === "function") baseOceanFX.triggerShake();
     }

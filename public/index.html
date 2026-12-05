@@ -72,7 +72,7 @@
     </div>
 
     <div class="topbar-Right">
-      <div class="depth-zone-pill" id="connection-mode-pill" title="Status Mesin Game (Online Multiplayer / Offline Mandiri)">
+      <div class="depth-zone-pill hide-on-small" id="connection-mode-pill" title="Status Mesin Game (Online Multiplayer / Offline Mandiri)">
         <span class="zone-dot" id="conn-dot"></span>
         <span id="conn-text">Mode Mandiri</span>
       </div>
@@ -88,17 +88,21 @@
       <button class="icon-btn hide-on-small" id="btn-open-workshop" title="Buat Kategori Baru (Workshop)">
         ➕ Buat Kuis
       </button>
-      <button class="icon-btn btn-theme-switcher" id="btn-lang-switcher" title="Ganti Bahasa / Switch Language (ID / EN)">
+      <button class="icon-btn btn-theme-switcher hide-on-small" id="btn-lang-switcher" title="Ganti Bahasa / Switch Language (ID / EN)">
         🇮🇩 ID
       </button>
-      <button class="icon-btn btn-theme-switcher" id="btn-ocean-engine" title="Ganti Mesin Grafis Samudra (3D Three.js / 2D PixiJS / Klasik)">
+      <button class="icon-btn btn-theme-switcher hide-on-small" id="btn-ocean-engine" title="Ganti Mesin Grafis Samudra (3D Three.js / 2D PixiJS / Klasik)">
         🌌 3D
       </button>
-      <button class="icon-btn btn-theme-switcher" id="btn-theme-switcher" title="Ganti Gaya Tampilan (Asli / Flat Clean / Pixel Art / Ringan)">
+      <button class="icon-btn btn-theme-switcher hide-on-small" id="btn-theme-switcher" title="Ganti Gaya Tampilan (Asli / Flat Clean / Pixel Art / Ringan)">
         🌊 Asli
       </button>
       <button class="icon-btn" id="btn-sound-toggle" title="Backsound Samudra, Suara Sonar & Getar Haptic On/Off">
         🔊
+      </button>
+      <button class="icon-btn btn-mobile-settings show-on-small-only" id="btn-mobile-settings" title="Pengaturan & Status Server" aria-label="Pengaturan">
+        ⚙️
+        <span class="settings-conn-dot" id="mobile-settings-conn-dot"></span>
       </button>
     </div>
   </header>
@@ -905,6 +909,49 @@ Anoa | 65 | Kerbau kerdil endemik hutan Sulawesi"></textarea>
           <button type="button" class="btn-secondary" id="btn-ws-close-from-list">Tutup</button>
           <button type="button" class="btn-primary" id="btn-ws-new-from-list">+ Buat Kategori Baru</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: PENGATURAN CEPAT MOBILE ==================== -->
+  <div id="modal-mobile-settings" class="modal-overlay hidden">
+    <div class="modal-card glass-card mobile-settings-card">
+      <div class="modal-header">
+        <h2>⚙️ Pengaturan Palung.io</h2>
+        <button class="icon-btn" id="btn-close-mobile-settings" aria-label="Tutup">✕</button>
+      </div>
+
+      <div class="qs-status-banner">
+        <span class="zone-dot" id="qs-conn-dot"></span>
+        <span class="qs-status-label">Status Koneksi:</span>
+        <strong id="qs-conn-text">Mode Mandiri</strong>
+      </div>
+
+      <div class="qs-grid">
+        <button type="button" class="qs-item-btn" id="qs-btn-lang">
+          <span class="qs-item-label">Bahasa / Language</span>
+          <span class="qs-item-val" id="qs-val-lang">🇮🇩 ID</span>
+        </button>
+        <button type="button" class="qs-item-btn" id="qs-btn-ocean">
+          <span class="qs-item-label">Mesin Samudra</span>
+          <span class="qs-item-val" id="qs-val-ocean">🌌 3D</span>
+        </button>
+        <button type="button" class="qs-item-btn" id="qs-btn-theme">
+          <span class="qs-item-label">Gaya Tampilan</span>
+          <span class="qs-item-val" id="qs-val-theme">🌊 Asli</span>
+        </button>
+        <button type="button" class="qs-item-btn" id="qs-btn-sound">
+          <span class="qs-item-label">Suara &amp; Sonar</span>
+          <span class="qs-item-val" id="qs-val-sound">🔊 Aktif</span>
+        </button>
+        <button type="button" class="qs-item-btn" id="qs-btn-mobile-hub">
+          <span class="qs-item-label">Server / QR / APK</span>
+          <span class="qs-item-val">📲 Buka</span>
+        </button>
+        <button type="button" class="qs-item-btn" id="qs-btn-workshop">
+          <span class="qs-item-label">Workshop Kuis</span>
+          <span class="qs-item-val">➕ Buat</span>
+        </button>
       </div>
     </div>
   </div>

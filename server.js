@@ -1613,6 +1613,8 @@ app.get("/api/ai/status", (req, res) => {
   res.json(ai.getAiStatus());
 });
 
+const sealedAiDrafts = new Map();
+
 app.post("/api/ai/generate-category", async (req, res) => {
   const { topic, theme, lang } = req.body || {};
   if (!topic || String(topic).trim().length < 2) {
@@ -1629,7 +1631,25 @@ app.post("/api/ai/generate-category", async (req, res) => {
       theme || "umum",
       lang === "en" ? "en" : "id"
     );
-    res.json({ success: true, ...generated });
+    const sealedToken = "seal-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+    sealedAiDrafts.set(sealedToken, {
+      answers: generated.answers || [],
+      createdAt: Date.now()
+    });
+    if (sealedAiDrafts.size > 100) {
+      const oldestKey = sealedAiDrafts.keys().next().value;
+      if (oldestKey) sealedAiDrafts.delete(oldestKey);
+    }
+    // SPOILER-FREE: Never send generated.answers back to the creator!
+    res.json({
+      success: true,
+      sealedToken,
+      title: generated.title,
+      hint: generated.hint,
+      educationalNote: generated.educationalNote,
+      answerCount: Array.isArray(generated.answers) ? generated.answers.length : 0,
+      modelUsed: generated.modelUsed
+    });
   } catch (err) {
     res.status(502).json({ error: `Gagal generate kategori via Groq AI: ${err.message}` });
   }
@@ -1677,8 +1697,18 @@ app.post("/api/categories/custom", (req, res) => {
   if (hits.length >= 25) {
     return res.status(429).json({ error: "Terlalu banyak kategori dibuat. Coba lagi dalam satu jam." });
   }
-  const { title, theme, hint, educationalNote, answers, createdBy } = req.body || {};
-  if (!title || !Array.isArray(answers) || answers.length < 4) {
+  const { title, theme, hint, educationalNote, answers, sealedToken, createdBy } = req.body || {};
+  let sourceAnswers = Array.isArray(answers) ? answers : null;
+  let isSealedAi = false;
+  if (sealedToken && sealedAiDrafts.has(String(sealedToken))) {
+    const draft = sealedAiDrafts.get(String(sealedToken));
+    sealedAiDrafts.delete(String(sealedToken));
+    if (draft && Array.isArray(draft.answers)) {
+      sourceAnswers = draft.answers;
+      isSealedAi = true;
+    }
+  }
+  if (!title || !Array.isArray(sourceAnswers) || sourceAnswers.length < 4) {
     return res.status(400).json({
       error: "Masukkan judul kategori dan minimal 4 jawaban beserta skor kelangkaannya."
     });
@@ -1689,7 +1719,7 @@ app.post("/api/categories/custom", (req, res) => {
   }
 
   const id = "custom-" + now + "-" + Math.random().toString(36).slice(2, 6);
-  const cleanAnswers = answers
+  const cleanAnswers = sourceAnswers
     .slice(0, 100)
     .filter((a) => a && a.name && String(a.name).trim())
     .map((a) => ({
@@ -1733,7 +1763,22 @@ app.post("/api/categories/custom", (req, res) => {
     }
   });
 
-  res.json({ success: true, category: newCat });
+  const safeCategory = isSealedAi
+    ? {
+        id: newCat.id,
+        lang: newCat.lang,
+        title: newCat.title,
+        theme: newCat.theme,
+        hint: newCat.hint,
+        answerCount: newCat.answers.length,
+        source: "workshop",
+        createdBy: newCat.createdBy,
+        createdAt: newCat.createdAt,
+        isSealed: true
+      }
+    : newCat;
+
+  res.json({ success: true, category: safeCategory });
 });
 
 // ============================================================================

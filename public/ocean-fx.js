@@ -25,7 +25,10 @@
   const shockwaves = [];
 
   function isLiteMode() {
-    return document.body.classList.contains("theme-lite");
+    return (
+      document.body.classList.contains("theme-lite") ||
+      document.body.classList.contains("graphics-ultra-lite")
+    );
   }
 
   function resize() {
