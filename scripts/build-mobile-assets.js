@@ -28,7 +28,7 @@ if (!fs.existsSync(iconsDir)) {
   fs.mkdirSync(iconsDir, { recursive: true });
 }
 
-const detectedLanServer = "https://palung-io.onrender.com";
+const detectedLanServer = "https://palung.weravens.com";
 
 // 1. Tulis public/categories-bundle.js agar aplikasi mobile bekerja 100% Offline di HP
 // sekaligus otomatis tersambung ke server online Render untuk Multiplayer di APK!

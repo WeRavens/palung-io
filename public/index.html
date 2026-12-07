@@ -13,22 +13,22 @@
   <link rel="apple-touch-icon" href="/icons/icon-192.png" />
 
   <title>PALUNG.IO — Game Kuis Kelangkaan Multiplayer & Selam Wawasan Indonesia</title>
-  <link rel="canonical" href="https://palung-io.onrender.com/" />
+  <link rel="canonical" href="https://palung.weravens.com/" />
   <meta name="description" content="Mainkan PALUNG.IO gratis! Game palung / gim palung trivia kelangkaan multiplayer khas Indonesia. Semakin langka jawabanmu, semakin dalam kapal selammu menembus Palung Mariana 7.000m!" />
   <meta name="keywords" content="palung.io, palung io, game palung, gim palung, main palung io, game kuis multiplayer, game edukasi seru, tebak kata langka, game kapal selam" />
   <meta name="robots" content="index, follow" />
 
   <!-- OpenGraph / Preview Kartu Saat Dibagikan di WhatsApp, Telegram, Discord & Sosmed -->
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://palung-io.onrender.com/" />
+  <meta property="og:url" content="https://palung.weravens.com/" />
   <meta property="og:site_name" content="PALUNG.IO" />
   <meta property="og:title" content="PALUNG.IO — Selam Wawasan, Cari Jawaban Paling Langka!" />
   <meta property="og:description" content="Semakin langka jawabanmu, semakin dalam kapal selammu! Main bareng teman secara online maupun offline di HP & Browser." />
-  <meta property="og:image" content="https://palung-io.onrender.com/icons/icon-512.png" />
+  <meta property="og:image" content="https://palung.weravens.com/icons/icon-512.png" />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="PALUNG.IO — Game Trivia Kelangkaan Multiplayer" />
   <meta name="twitter:description" content="Adu wawasan anti-mainstream dan selam hingga 7.000m ke dasar Palung Mariana!" />
-  <meta name="twitter:image" content="https://palung-io.onrender.com/icons/icon-512.png" />
+  <meta name="twitter:image" content="https://palung.weravens.com/icons/icon-512.png" />
 
   <!-- Schema.org JSON-LD Agar Mudah Muncul di Peringkat Atas Pencarian Google -->
   <script type="application/ld+json">
@@ -36,7 +36,7 @@
     "@context": "https://schema.org",
     "@type": "VideoGame",
     "name": "PALUNG.IO",
-    "url": "https://palung-io.onrender.com/",
+    "url": "https://palung.weravens.com/",
     "alternateName": ["Palung io", "Game Palung", "Gim Palung", "Palung.io Game Selam Wawasan"],
     "description": "Game trivia kelangkaan multiplayer & edukasi khas Indonesia di mana jawaban yang semakin langka membawa kapal selam menyelam semakin dalam.",
     "genre": ["Trivia", "Educational", "Multiplayer", "Word Game"],
@@ -54,7 +54,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Pixelify+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -91,11 +91,11 @@
       <button class="icon-btn btn-theme-switcher hide-on-small" id="btn-lang-switcher" title="Ganti Bahasa / Switch Language (ID / EN)">
         🇮🇩 ID
       </button>
-      <button class="icon-btn btn-theme-switcher hide-on-small" id="btn-ocean-engine" title="Ganti Mesin Grafis Samudra (3D Three.js / 2D PixiJS / Klasik)">
-        🌌 3D
-      </button>
       <button class="icon-btn btn-theme-switcher hide-on-small" id="btn-theme-switcher" title="Ganti Gaya Tampilan (Asli / Flat Clean / Pixel Art / Ringan)">
         🌊 Asli
+      </button>
+      <button class="icon-btn btn-theme-switcher hide-on-small" id="btn-perf" title="Pengaturan Grafis (Preset, FPS, Resolusi, Partikel & Efek)">
+        ⚡ Grafis
       </button>
       <button class="icon-btn" id="btn-sound-toggle" title="Backsound Samudra, Suara Sonar & Getar Haptic On/Off">
         🔊
@@ -263,31 +263,6 @@
                   </div>
                 </div>
               </div>
-
-              <!-- Secondary 2-Column Solo/Daily Modes -->
-              <div class="solo-modes-grid">
-                <button class="mode-btn mode-daily mode-compact-tile" id="btn-daily-challenge">
-                  <div class="mode-icon">🏆</div>
-                  <div class="mode-info">
-                    <div class="mode-head">
-                      <strong>Tantangan Harian</strong>
-                      <span class="badge-daily" id="badge-today-date">Hari Ini</span>
-                    </div>
-                    <p>7 soal serentak hari ini untuk adu skor global.</p>
-                  </div>
-                </button>
-
-                <button class="mode-btn mode-offline mode-compact-tile" id="btn-offline-solo">
-                  <div class="mode-icon">📱</div>
-                  <div class="mode-info">
-                    <div class="mode-head">
-                      <strong>Latihan Offline</strong>
-                      <span class="badge-offline">TANPA KUOTA</span>
-                    </div>
-                    <p>Lawan 3 bot kapan saja di perangkat ini.</p>
-                  </div>
-                </button>
-              </div>
             </div>
           </div>
 
@@ -399,19 +374,39 @@
             </div>
 
             <div class="setting-item">
+              <label>Akses Room</label>
+              <div class="room-vis-grid" id="setting-room-visibility" role="radiogroup" aria-label="Akses Room">
+                <button type="button" class="room-vis-option active" id="vis-opt-public" data-vis="public">
+                  <span class="vis-radio-dot"></span>
+                  <span class="vis-text">
+                    <strong>🌐 Publik</strong>
+                    <small>Tampil di Room Terbuka</small>
+                  </span>
+                </button>
+                <button type="button" class="room-vis-option" id="vis-opt-private" data-vis="private">
+                  <span class="vis-radio-dot"></span>
+                  <span class="vis-text">
+                    <strong>🔒 Private</strong>
+                    <small>Hanya via Kode / QR</small>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div class="setting-item">
               <label>Mode Permainan</label>
               <select id="setting-gamemode">
                 <option value="competitive">⚔️ Kompetitif (Adu Kedalaman Pribadi)</option>
                 <option value="tide">🌊 Arus Pasang (Cocokkan Jawaban Paling Umum!)</option>
                 <option value="coop">🤝 Ekspedisi Co-op (Gabungkan Kedalaman Tim!)</option>
-                <option value="puffer">🐡 Teror Megalodon — Estafet Palung (Survival Nyawa!)</option>
+                <option value="puffer">🦈 Teror Megalodon — Estafet Palung (Survival Nyawa!)</option>
               </select>
             </div>
 
             <!-- Pengaturan Khusus Mode Estafet Palung (Puffer Party) -->
             <div id="puffer-settings-box" class="puffer-settings-box hidden">
               <div class="setting-label-row">
-                <label>🐡 Aturan Estafet Palung (Survival)</label>
+                <label>🦈 Aturan Teror Megalodon (Survival)</label>
                 <small class="theme-summary-hint">Jawab bergantian sebelum meledak!</small>
               </div>
               <div class="setting-row-2">
@@ -761,26 +756,6 @@
       </section>
 
     </main>
-
-    <!-- ==================== BOTTOM NAVIGATION BAR (KHUSUS MOBILE / PORTRAIT) ==================== -->
-    <nav class="mobile-bottom-nav" id="mobile-bottom-nav">
-      <button class="mnav-item active" data-action="home">
-        <span class="mnav-icon">🏠</span>
-        <span class="mnav-label">Beranda</span>
-      </button>
-      <button class="mnav-item" data-action="rooms">
-        <span class="mnav-icon">🌐</span>
-        <span class="mnav-label">Room &amp; Top</span>
-      </button>
-      <button class="mnav-item" data-action="workshop">
-        <span class="mnav-icon">🛠️</span>
-        <span class="mnav-label">Buat Soal</span>
-      </button>
-      <button class="mnav-item" data-action="mobilehub">
-        <span class="mnav-icon">📲</span>
-        <span class="mnav-label">QR &amp; APK</span>
-      </button>
-    </nav>
   </div>
 
   <!-- ==================== MODAL 1: MOBILE HUB, QR CODE WI-FI & PLAY STORE APK INFO ==================== -->
@@ -932,9 +907,9 @@ Anoa | 65 | Kerbau kerdil endemik hutan Sulawesi"></textarea>
           <span class="qs-item-label">Bahasa / Language</span>
           <span class="qs-item-val" id="qs-val-lang">🇮🇩 ID</span>
         </button>
-        <button type="button" class="qs-item-btn" id="qs-btn-ocean">
-          <span class="qs-item-label">Mesin Samudra</span>
-          <span class="qs-item-val" id="qs-val-ocean">🌌 3D</span>
+        <button type="button" class="qs-item-btn" id="qs-btn-perf">
+          <span class="qs-item-label">Pengaturan Grafis</span>
+          <span class="qs-item-val" id="qs-val-perf">⚡ Auto</span>
         </button>
         <button type="button" class="qs-item-btn" id="qs-btn-theme">
           <span class="qs-item-label">Gaya Tampilan</span>
@@ -956,17 +931,100 @@ Anoa | 65 | Kerbau kerdil endemik hutan Sulawesi"></textarea>
     </div>
   </div>
 
+  <!-- Modal Pengaturan Grafis (Manual / Advanced) -->
+  <div id="modal-graphics-settings" class="modal-overlay hidden">
+    <div class="modal-card glass-card gfx-settings-card">
+      <div class="modal-header">
+        <h2>⚡ Pengaturan Grafis</h2>
+        <button class="icon-btn" id="btn-close-graphics" aria-label="Tutup">✕</button>
+      </div>
+
+      <div class="gfx-live-bar">
+        <span>Mesin: <strong>🌊 Klasik Canvas 2D</strong></span>
+        <span id="gfx-live-fps-pill">FPS: <strong>--</strong></span>
+      </div>
+
+      <div class="gfx-section">
+        <label class="gfx-label">Preset Kualitas</label>
+        <div class="gfx-preset-row" id="gfx-preset-row">
+          <button type="button" class="gfx-preset-btn" data-preset="auto">Auto</button>
+          <button type="button" class="gfx-preset-btn" data-preset="high">Tinggi</button>
+          <button type="button" class="gfx-preset-btn" data-preset="med">Sedang</button>
+          <button type="button" class="gfx-preset-btn" data-preset="low">Rendah</button>
+          <button type="button" class="gfx-preset-btn" data-preset="custom">Kustom</button>
+        </div>
+      </div>
+
+      <div class="gfx-adv-grid">
+        <label class="gfx-field">
+          <span>Batas FPS</span>
+          <select id="gfx-fps">
+            <option value="0">Tanpa Batas (60+ FPS)</option>
+            <option value="60">60 FPS</option>
+            <option value="45">45 FPS (Seimbang)</option>
+            <option value="30">30 FPS (Hemat Baterai)</option>
+            <option value="24">24 FPS (Ultra Ringan)</option>
+          </select>
+        </label>
+
+        <label class="gfx-field">
+          <span>Resolusi Kanvas (DPR)</span>
+          <select id="gfx-dpr">
+            <option value="2">Ultra (maks 2×)</option>
+            <option value="1.25">Tajam (1.25×)</option>
+            <option value="1">Standar (1×)</option>
+            <option value="0.75">Hemat (0.75×)</option>
+          </select>
+        </label>
+
+        <label class="gfx-field">
+          <span>Partikel &amp; Biota Laut</span>
+          <select id="gfx-particles">
+            <option value="1">Penuh (100%)</option>
+            <option value="0.7">Sedang (70%)</option>
+            <option value="0.4">Rendah (40%)</option>
+            <option value="0">Mati (0%)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="gfx-toggles">
+        <label class="gfx-toggle-row">
+          <span>💡 Pencahayaan, Senter &amp; Glow</span>
+          <input type="checkbox" id="gfx-lighting" checked />
+        </label>
+        <label class="gfx-toggle-row">
+          <span>🪟 Efek Kaca (Blur / Glassmorphism)</span>
+          <input type="checkbox" id="gfx-blur" checked />
+        </label>
+        <label class="gfx-toggle-row">
+          <span>✨ Animasi UI &amp; Getar Layar</span>
+          <input type="checkbox" id="gfx-anim" checked />
+        </label>
+        <label class="gfx-toggle-row">
+          <span>📊 Tampilkan FPS Counter di Layar</span>
+          <input type="checkbox" id="gfx-fps-hud" />
+        </label>
+      </div>
+
+      <div class="gfx-actions">
+        <button type="button" class="btn-secondary" id="btn-gfx-reset">🔄 Reset ke Auto</button>
+        <button type="button" class="btn-primary" id="btn-gfx-done">✅ Selesai</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notifikasi & Container Gelembung Reaksi -->
   <div id="toast-container" class="toast-container"></div>
   <div id="floating-reactions" class="floating-reactions"></div>
 
   <!-- Bundle Database Offline & Socket.IO -->
-  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/pixi.js@7.4.2/dist/pixi.min.js"></script>
+  
   <script src="/categories-bundle.js"></script>
   <script src="/socket.io/socket.io.js"></script>
+  <script src="/perf.js"></script>
   <script src="/ocean-fx.js"></script>
-  <script src="/ocean-engines.js"></script>
+  <script src="/gameplay-fx.js"></script>
   <script src="/app.js"></script>
 <script src="/progress.js"></script>
 <script src="/home-ux.js"></script>

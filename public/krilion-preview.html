@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Krillion Visual Replica — Single File Proof</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy-card: rgba(12, 23, 41, 0.94);
+      --navy-border: rgba(125, 165, 210, 0.2);
+      --cyan: #22d3ee;
+      --coral: #e14263;
+      --coral-bright: #ff4d6d;
+      --text-main: #f1f5f9;
+      --text-muted: #7b93ad;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #040a14;
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      color: var(--text-main);
+      user-select: none;
+    }
+
+    /* Fullscreen procedural 2D canvas */
+    #scene {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      z-index: 1;
+      image-rendering: pixelated;
+    }
+
+    /* Global subtle CRT horizontal scanlines */
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.11) 0px,
+        rgba(0, 0, 0, 0.11) 1px,
+        transparent 1px,
+        transparent 2px
+      );
+    }
+
+    /* Chamfered pixel-corner card helper */
+    .chamfer {
+      background: var(--navy-card);
+      border: 1px solid var(--navy-border);
+      clip-path: polygon(
+        6px 0%, calc(100% - 6px) 0%,
+        100% 6px, 100% calc(100% - 6px),
+        calc(100% - 6px) 100%, 6px 100%,
+        0% calc(100% - 6px), 0% 6px
+      );
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Top HUD */
+    .hud-top {
+      position: fixed;
+      top: 10px;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 0 clamp(16px, 8vw, 140px);
+      pointer-events: none;
+    }
+
+    .hud-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      pointer-events: auto;
+    }
+
+    .hud-col.left {
+      align-items: flex-start;
+    }
+
+    .hud-col.right {
+      align-items: flex-end;
+    }
+
+    .stat-box {
+      min-width: 112px;
+      padding: 8px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-box.right-align {
+      align-items: flex-end;
+    }
+
+    .stat-label {
+      font-size: 9px;
+      letter-spacing: 1.4px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .stat-val {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .stat-val.cyan {
+      color: var(--cyan);
+    }
+
+    .stat-val.coral {
+      color: var(--coral);
+    }
+
+    .mini-icon-btn {
+      width: 28px;
+      height: 24px;
+      background: rgba(51, 68, 92, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 2px;
+      color: #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 12px;
+      transition: background 0.15s ease;
+    }
+
+    .mini-icon-btn:hover {
+      background: rgba(71, 94, 126, 0.95);
+    }
+
+    /* Center round progress squares */
+    .round-tracker {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      pointer-events: none;
+    }
+
+    .squares-row {
+      display: flex;
+      gap: 4px;
+    }
+
+    .sq {
+      width: 12px;
+      height: 12px;
+      background: #142033;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .sq.active {
+      background: var(--coral);
+      border-color: #fda4af;
+      box-shadow: 0 0 8px rgba(225, 66, 99, 0.55);
+    }
+
+    .sq.done {
+      background: var(--cyan);
+      border-color: #a5f3fc;
+    }
+
+    .round-caption {
+      font-size: 9px;
+      letter-spacing: 1.8px;
+      color: #475f7b;
+      font-weight: 700;
+    }
+
+    /* Center Prompt Card */
+    .prompt-wrap {
+      position: fixed;
+      top: 24%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(460px, calc(100vw - 36px));
+      z-index: 20;
+    }
+
+    .prompt-card {
+      padding: 20px 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .prompt-kicker {
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--coral);
+      font-weight: 700;
+    }
+
+    .prompt-title {
+      font-size: clamp(18px, 2.5vw, 22px);
+      line-height: 1.38;
+      font-weight: 800;
+      color: #f8fafc;
+      letter-spacing: -0.2px;
+    }
+
+    .prompt-sub {
+      margin-top: 4px;
+      text-align: center;
+      font-size: 9.5px;
+      letter-spacing: 1.5px;
+      color: var(--text-muted);
+    }
+
+    .dive-feedback {
+      margin-top: 8px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--cyan);
+      min-height: 18px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Bottom Input Dock */
+    .bottom-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 82px;
+      background: linear-gradient(180deg, rgba(4, 10, 20, 0.86) 0%, #030711 100%);
+      border-top: 1px solid rgba(56, 189, 248, 0.14);
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 16px;
+    }
+
+    .input-row {
+      width: min(520px, 100%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .timer-ring {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: radial-gradient(circle, #0b1a2e 58%, transparent 60%),
+                  conic-gradient(var(--cyan) calc(var(--pct, 100) * 1%), rgba(34, 211, 238, 0.14) 0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #93c5fd;
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.22);
+    }
+
+    .answer-box {
+      flex: 1;
+      height: 42px;
+      background: rgba(9, 19, 34, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-bottom: 2px solid var(--cyan);
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 13px;
+      padding: 0 14px;
+      outline: none;
+    }
+
+    .answer-box::placeholder {
+      color: #4f6785;
+    }
+
+    .answer-box:focus {
+      border-color: rgba(56, 189, 248, 0.6);
+      border-bottom-color: #67e8f9;
+      box-shadow: 0 4px 18px rgba(34, 211, 238, 0.14);
+    }
+
+    .dive-btn {
+      height: 42px;
+      padding: 0 20px;
+      background: #8f2d47;
+      border: 1px solid #be4161;
+      color: #0b1320;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .dive-btn:hover {
+      background: var(--coral);
+      color: #fff;
+    }
+
+    .dive-btn:active {
+      transform: translateY(1px);
+    }
+
+    @media (max-width: 600px) {
+      .hud-top {
+        padding: 0 12px;
+      }
+      .stat-box {
+        min-width: 86px;
+        padding: 6px 10px;
+      }
+      .prompt-wrap {
+        top: 23%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <!-- Top HUD -->
+  <header class="hud-top">
+    <div class="hud-col left">
+      <div class="stat-box chamfer">
+        <span class="stat-label">DEPTH</span>
+        <span class="stat-val cyan" id="hud-depth">0m</span>
+      </div>
+      <button class="mini-icon-btn" id="btn-reset" title="Reset Surface">☰</button>
+    </div>
+
+    <div class="round-tracker">
+      <div class="squares-row" id="squares-row">
+        <span class="sq active"></span>
+        <span class="sq"></span>
+        <span class="sq"></span>
+        <span class="sq"></span>
+        <span class="sq"></span>
+        <span class="sq"></span>
+        <span class="sq"></span>
+      </div>
+      <div class="round-caption" id="round-caption">PROMPT 1 OF 7</div>
+    </div>
+
+    <div class="hud-col right">
+      <div class="stat-box chamfer right-align">
+        <span class="stat-label">SCORE</span>
+        <span class="stat-val coral" id="hud-score">0</span>
+      </div>
+      <button class="mini-icon-btn" id="btn-sound" title="Toggle Sound">🔊</button>
+    </div>
+  </header>
+
+  <!-- Center Prompt Card -->
+  <main class="prompt-wrap">
+    <div class="prompt-card chamfer">
+      <div class="prompt-kicker" id="prompt-kicker">PROMPT 1 OF 7</div>
+      <div class="prompt-title" id="prompt-title">Name a type of coffee or tea</div>
+      <div class="prompt-sub">▼ rarer answers sink deeper ▼</div>
+    </div>
+    <div class="dive-feedback" id="dive-feedback"></div>
+  </main>
+
+  <!-- Bottom Input Dock -->
+  <form class="bottom-dock" id="dive-form" autocomplete="off">
+    <div class="input-row">
+      <div class="timer-ring" id="timer-ring" style="--pct: 100;">24</div>
+      <input
+        type="text"
+        class="answer-box"
+        id="answer-input"
+        placeholder="type one answer..."
+      />
+      <button type="submit" class="dive-btn">DIVE</button>
+    </div>
+  </form>
+
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <script>
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+
+    const PROMPTS = [
+      "Name a type of coffee or tea",
+      "Name a country with a red and white flag",
+      "Name a nocturnal animal",
+      "Name a musical instrument with strings",
+      "Name a spice commonly found in a kitchen",
+      "Name a planet or moon in our solar system",
+      "Name something you find at the bottom of the ocean"
+    ];
+
+    let roundIdx = 0;
+    let totalScore = 0;
+    let camDepth = 0;
+    let targetDepth = 0;
+    let timerSec = 24;
+    let soundOn = true;
+
+    const hudDepth = document.getElementById("hud-depth");
+    const hudScore = document.getElementById("hud-score");
+    const roundCaption = document.getElementById("round-caption");
+    const promptKicker = document.getElementById("prompt-kicker");
+    const promptTitle = document.getElementById("prompt-title");
+    const diveFeedback = document.getElementById("dive-feedback");
+    const timerRing = document.getElementById("timer-ring");
+    const answerInput = document.getElementById("answer-input");
+    const squares = Array.from(document.querySelectorAll("#squares-row .sq"));
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    // Pre-generate deterministic fish and plankton
+    const fishList = Array.from({ length: 11 }, (_, i) => ({
+      x: Math.random() * 1400,
+      depth: 65 + i * 38,
+      speed: (i % 2 === 0 ? 1 : -1) * (0.28 + (i % 4) * 0.12),
+      size: i % 3 === 0 ? 2 : 1.5
+    }));
+
+    const specks = Array.from({ length: 42 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      alpha: 0.16 + Math.random() * 0.35
+    }));
+
+    function drawBoat(bx, by, now) {
+      const p = 4; // crisp pixel block size
+      const x = Math.round(bx / p) * p;
+      const y = Math.round(by / p) * p;
+
+      ctx.fillStyle = "#0b1624";
+      // Hull
+      ctx.fillRect(x - 10 * p, y - 2 * p, 19 * p, 2 * p);
+      ctx.fillRect(x - 9 * p, y, 16 * p, p);
+      ctx.fillRect(x + 8 * p, y - 3 * p, 4 * p, p);
+      ctx.fillRect(x + 10 * p, y - 4 * p, 2 * p, p);
+      // Cabin & wheelhouse
+      ctx.fillRect(x - 2 * p, y - 5 * p, 6 * p, 3 * p);
+      ctx.fillRect(x, y - 7 * p, 3 * p, 2 * p);
+      ctx.fillRect(x + 3 * p, y - 6 * p, p, p);
+      // Mast
+      ctx.fillRect(x - 2 * p, y - 12 * p, p, 7 * p);
+
+      // Coral-red waving flag
+      const wave = Math.sin(now * 0.006) > 0 ? 0 : 1;
+      ctx.fillStyle = "#f44369";
+      ctx.fillRect(x - 7 * p, y - 12 * p + wave, 5 * p, 3 * p);
+      ctx.fillRect(x - 8 * p, y - 11 * p + wave, p, p);
+    }
+
+    function drawKrill(kx, ky, now) {
+      const glow = ctx.createRadialGradient(kx, ky, 1, kx, ky, 22);
+      glow.addColorStop(0, "rgba(255, 42, 85, 0.55)");
+      glow.addColorStop(0.5, "rgba(255, 42, 85, 0.16)");
+      glow.addColorStop(1, "rgba(255, 42, 85, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(kx, ky, 22, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pixel shrimp silhouette
+      ctx.fillStyle = "#ff2e58";
+      ctx.fillRect(kx - 4, ky - 5, 6, 4);
+      ctx.fillRect(kx - 2, ky - 1, 7, 4);
+      ctx.fillRect(kx, ky + 3, 5, 3);
+      ctx.fillRect(kx + 2, ky + 6, 4, 2);
+      ctx.fillStyle = "#ff9cb0";
+      ctx.fillRect(kx - 7, ky - 7, 4, 2);
+      ctx.fillRect(kx - 9, ky - 5, 3, 2);
+    }
+
+    function render(now) {
+      const W = canvas.width;
+      const H = canvas.height;
+      const pxPerMeter = 1.65;
+
+      // Smoothly ease camera depth
+      camDepth += (targetDepth - camDepth) * 0.07;
+      hudDepth.textContent = `${Math.round(camDepth)}m`;
+
+      const horizonBase = Math.round(H * 0.24);
+      const surfaceY = horizonBase - camDepth * pxPerMeter;
+      const waterTop = Math.max(0, surfaceY);
+
+      ctx.imageSmoothingEnabled = false;
+
+      // 1. Pale misty sky
+      if (waterTop > 0) {
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, Math.max(40, waterTop + 14));
+        skyGrad.addColorStop(0, "#eef4f7");
+        skyGrad.addColorStop(0.6, "#dae7ee");
+        skyGrad.addColorStop(1, "#c2d6e2");
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, W, waterTop + 16);
+      }
+
+      // 2. Deep layered ocean
+      const oceanGrad = ctx.createLinearGradient(0, waterTop, 0, H - 82);
+      oceanGrad.addColorStop(0, "#103a5e");
+      oceanGrad.addColorStop(0.45, "#092540");
+      oceanGrad.addColorStop(0.85, "#051527");
+      oceanGrad.addColorStop(1, "#030b16");
+      ctx.fillStyle = oceanGrad;
+      ctx.fillRect(0, waterTop, W, H - waterTop);
+
+      // 3. Diagonal sunbeams (god rays)
+      if (camDepth < 850) {
+        const rayAlpha = Math.max(0, (1 - camDepth / 850) * 0.05);
+        ctx.fillStyle = `rgba(186, 230, 253, ${rayAlpha})`;
+        for (let i = 0; i < 4; i++) {
+          const rx = W * (0.25 + i * 0.14) + Math.sin(now * 0.0005 + i) * 8;
+          ctx.beginPath();
+          ctx.moveTo(rx - 22, waterTop);
+          ctx.lineTo(rx + 28, waterTop);
+          ctx.lineTo(rx + 100, H - 82);
+          ctx.lineTo(rx + 26, H - 82);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+
+      // 4. Rolling ocean surface wave + pixel trawler boat
+      if (surfaceY > -70 && surfaceY < H - 50) {
+        ctx.fillStyle = "#0e3658";
+        ctx.beginPath();
+        ctx.moveTo(0, surfaceY + 30);
+        for (let x = 0; x <= W + 24; x += 24) {
+          const wy = surfaceY + Math.sin(x * 0.011 + now * 0.0014) * 5 + Math.cos(x * 0.023 - now * 0.001) * 2;
+          ctx.lineTo(x, wy);
+        }
+        ctx.lineTo(W, surfaceY + 38);
+        ctx.lineTo(0, surfaceY + 38);
+        ctx.closePath();
+        ctx.fill();
+
+        const boatX = Math.round(W * 0.29);
+        const boatY = surfaceY + Math.sin(boatX * 0.011 + now * 0.0014) * 5 - 1;
+        drawBoat(boatX, boatY, now);
+      }
+
+      // 5. Tiny slow random-drifting marine snow specks
+      specks.forEach((s, idx) => {
+        const sx = Math.round((s.x * W + Math.sin(now * 0.00026 + idx * 2.1) * 12 + W) % W);
+        const sy = Math.round((s.y * (H - 84) + camDepth * 0.65 + Math.cos(now * 0.00022 + idx * 1.7) * 10 + (H - 84)) % (H - 84));
+        if (sy > waterTop + 10) {
+          ctx.fillStyle = `rgba(226, 232, 240, ${s.alpha})`;
+          ctx.fillRect(sx, sy, 1, 1);
+        }
+      });
+
+      // 6. Small dark silhouette fish
+      ctx.fillStyle = "#06111f";
+      fishList.forEach((f) => {
+        f.x = (f.x + f.speed + W + 60) % (W + 60);
+        const fx = Math.round((f.x - 30) / 2) * 2;
+        const fy = Math.round((surfaceY + f.depth * pxPerMeter) / 2) * 2;
+        if (fy > waterTop + 16 && fy < H - 92) {
+          const w = Math.round(8 * f.size);
+          const h = Math.round(3 * f.size);
+          ctx.fillRect(fx, fy, w, h);
+          const tailX = f.speed > 0 ? fx - 4 : fx + w;
+          ctx.fillRect(tailX, fy - 2, 4, 2);
+          ctx.fillRect(tailX, fy + h, 4, 2);
+        }
+      });
+
+      // 7. Glowing red bioluminescent krill
+      const krillX = Math.round(W * 0.145 + Math.sin(now * 0.0012) * 10);
+      const krillY = Math.round(Math.max(waterTop + 80, H * 0.73 + Math.cos(now * 0.0015) * 8));
+      if (krillY < H - 96) {
+        drawKrill(krillX, krillY, now);
+      }
+
+      // 8. Right-side vertical depth ruler (0m, -100m, -200m...)
+      const rulerX = Math.round(W * 0.88);
+      ctx.strokeStyle = "rgba(203, 213, 225, 0.36)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(rulerX, waterTop);
+      ctx.lineTo(rulerX, H - 84);
+      ctx.stroke();
+
+      ctx.font = "600 10px 'JetBrains Mono', Consolas, monospace";
+      ctx.textAlign = "right";
+      const startM = Math.max(0, Math.floor((camDepth - 120) / 10) * 10);
+      const endM = startM + 500;
+      for (let m = startM; m <= endM; m += 10) {
+        const ty = surfaceY + m * pxPerMeter;
+        if (ty < waterTop - 1 || ty > H - 86) continue;
+        const isMajor = m % 100 === 0;
+        const isMid = m % 50 === 0;
+        const tickLen = isMajor ? 10 : isMid ? 6 : 3;
+        ctx.fillStyle = isMajor ? "rgba(226, 232, 240, 0.72)" : "rgba(203, 213, 225, 0.34)";
+        ctx.fillRect(rulerX - tickLen, Math.round(ty), tickLen, 1);
+        if (isMajor) {
+          ctx.fillText(m === 0 ? "0m" : `-${m}m`, rulerX - 14, Math.round(ty) + 3);
+        }
+      }
+
+      requestAnimationFrame(render);
+    }
+    requestAnimationFrame(render);
+
+    // Interactive dive simulation
+    setInterval(() => {
+      if (timerSec > 1) {
+        timerSec--;
+      } else {
+        timerSec = 24;
+      }
+      timerRing.textContent = timerSec;
+      timerRing.style.setProperty("--pct", Math.round((timerSec / 24) * 100));
+    }, 1000);
+
+    document.getElementById("dive-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = answerInput.value.trim();
+      if (!val) return;
+      answerInput.value = "";
+
+      // Longer / rarer-looking words sink deeper for demo fun
+      const gain = Math.min(260, 55 + val.length * 14 + Math.floor(Math.random() * 45));
+      targetDepth += gain;
+      totalScore += gain;
+      hudScore.textContent = totalScore;
+      diveFeedback.textContent = `"${val}" sunk -${gain}m!`;
+
+      squares[roundIdx].classList.remove("active");
+      squares[roundIdx].classList.add("done");
+      roundIdx = (roundIdx + 1) % PROMPTS.length;
+      if (roundIdx === 0) {
+        squares.forEach((s) => s.classList.remove("done", "active"));
+      }
+      squares[roundIdx].classList.add("active");
+      const label = `PROMPT ${roundIdx + 1} OF ${PROMPTS.length}`;
+      roundCaption.textContent = label;
+      promptKicker.textContent = label;
+      promptTitle.textContent = PROMPTS[roundIdx];
+      timerSec = 24;
+      timerRing.textContent = "24";
+      timerRing.style.setProperty("--pct", "100");
+    });
+
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      targetDepth = 0;
+      totalScore = 0;
+      roundIdx = 0;
+      hudScore.textContent = "0";
+      diveFeedback.textContent = "";
+      squares.forEach((s, idx) => {
+        s.classList.remove("done", "active");
+        if (idx === 0) s.classList.add("active");
+      });
+      roundCaption.textContent = "PROMPT 1 OF 7";
+      promptKicker.textContent = "PROMPT 1 OF 7";
+      promptTitle.textContent = PROMPTS[0];
+    });
+
+    document.getElementById("btn-sound").addEventListener("click", (e) => {
+      soundOn = !soundOn;
+      e.currentTarget.textContent = soundOn ? "🔊" : "🔇";
+    });
+  </script>
+</body>
+</html>

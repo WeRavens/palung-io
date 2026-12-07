@@ -32,7 +32,7 @@
   }
 
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = window.Perf ? window.Perf.dprCap() : Math.min(window.devicePixelRatio || 1, 2);
     width = window.innerWidth;
     height = window.innerHeight;
     canvas.width = Math.floor(width * dpr);
@@ -42,7 +42,10 @@
 
   function initPlankton() {
     plankton.length = 0;
-    const count = Math.min(55, Math.max(24, Math.floor((window.innerWidth * window.innerHeight) / 26000)));
+    const perfScale = window.Perf && typeof window.Perf.particleScale === "function"
+      ? window.Perf.particleScale()
+      : window.Perf ? (window.Perf.isLow() ? 0.35 : window.Perf.isMed() ? 0.65 : 1) : 1;
+    const count = Math.round(Math.min(55, Math.max(24, Math.floor((window.innerWidth * window.innerHeight) / 26000))) * perfScale);
     for (let i = 0; i < count; i++) {
       plankton.push({
         x: Math.random() * window.innerWidth,
@@ -56,7 +59,10 @@
     }
   }
 
+  if (window.Perf) window.Perf.onChange(() => { resize(); initPlankton(); });
+
   function drawGodRays(t) {
+    if (window.Perf && typeof window.Perf.lightingEnabled === "function" && !window.Perf.lightingEnabled()) return;
     const rayAlpha = Math.max(0.015, 0.085 * (1 - depthRatio * 0.85));
     ctx.save();
     for (let i = 0; i < 4; i++) {
@@ -104,6 +110,7 @@
   function frame(now) {
     rafId = requestAnimationFrame(frame);
     if (isLiteMode() || document.hidden) return;
+    if (window.Perf && window.Perf.skipFrame(now, "fx")) return;
 
     const dt = Math.min(48, now - (lastTime || now));
     lastTime = now;

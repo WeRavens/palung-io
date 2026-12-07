@@ -9,7 +9,7 @@ const isCapacitorNative =
   (window.location.hostname === "localhost" && window.location.port !== "3000");
 
 const apiBaseUrl = isCapacitorNative
-  ? localStorage.getItem("palung_server_url") || window.PALUNG_DEFAULT_SERVER || "https://palung-io.onrender.com"
+  ? localStorage.getItem("palung_server_url") || window.PALUNG_DEFAULT_SERVER || "https://palung.weravens.com"
   : "";
 
 const socket =
@@ -122,6 +122,10 @@ function showScreen(screenName) {
     screens[screenName].classList.add("active");
   }
   document.body.classList.toggle("in-gameplay", screenName === "game");
+  document.body.classList.toggle(
+    "mode-megalodon",
+    screenName === "game" && Boolean(currentRoom && currentRoom.settings && currentRoom.settings.gameMode === "puffer")
+  );
   if (screenName !== "game" && typeof setBgmMood === "function") {
     setBgmMood("calm");
   }
@@ -242,35 +246,51 @@ if (btnLangSwitcher) {
 // ============================================================================
 // PENGATUR GAYA TAMPILAN (THEME SWITCHER: FLAT CLEAN / PIXEL ART / MODERN)
 // ============================================================================
-const VISUAL_THEMES = ["modern", "flat", "pixel", "lite"];
+const VISUAL_THEMES = ["modern", "flat", "krilion", "abyss", "coral", "gold"];
 const VISUAL_THEME_META = {
-  modern: { btn: "🌊 Asli", toast: "🌊 Tema: Asli (Bawaan Palung.io)" },
+  modern: { btn: "🤿 Palung", toast: "🤿 Tema: Palung Signature (Khas WeRavens)" },
   flat: { btn: "✨ Flat", toast: "✨ Tema: Minimalis Flat Clean" },
-  pixel: { btn: "👾 Pixel", toast: "👾 Tema: Pixel Art 8-Bit" },
-  lite: { btn: "⚡ Ringan", toast: "⚡ Tema: Mode Ringan (Super Cepat & Bersih)" }
+  krilion: { btn: "🦐 Krilion", toast: "🦐 Tema: Krilion (Pixel Retro Samudra)" },
+  abyss: { btn: "🌌 Abyss", toast: "🌌 Tema: Abyss Bioluminescent" },
+  coral: { btn: "🪸 Coral", toast: "🪸 Tema: Tropical Coral" },
+  gold: { btn: "🏆 Gold", toast: "🏆 Tema: Deep Gold" }
 };
+if (!localStorage.getItem("palung_signature_default_v1")) {
+  localStorage.setItem("palung_signature_default_v1", "1");
+  localStorage.setItem("palung_visual_theme", "modern");
+}
 let activeVisualTheme = localStorage.getItem("palung_visual_theme") || "modern";
 if (!VISUAL_THEMES.includes(activeVisualTheme)) activeVisualTheme = "modern";
 
+function isPalungSignatureTheme() {
+  return ["modern", "abyss", "coral", "gold"].includes(activeVisualTheme);
+}
+function isKrilionTheme() {
+  return activeVisualTheme === "krilion";
+}
 function isPixelTheme() {
-  return activeVisualTheme === "pixel";
+  return activeVisualTheme === "krilion";
 }
 function isFlatTheme() {
   return activeVisualTheme === "flat";
-}
-function isUltraLiteGraphics() {
-  return (
-    activeVisualTheme === "lite" ||
-    document.body.classList.contains("graphics-ultra-lite")
-  );
 }
 
 function applyVisualTheme(themeName, notify = false) {
   activeVisualTheme = VISUAL_THEMES.includes(themeName) ? themeName : "modern";
   localStorage.setItem("palung_visual_theme", activeVisualTheme);
-  document.body.classList.toggle("theme-pixel", activeVisualTheme === "pixel");
+  document.body.classList.toggle("theme-palung", activeVisualTheme === "modern");
+  document.body.classList.toggle("theme-krilion", activeVisualTheme === "krilion");
+  if (activeVisualTheme === "krilion" && !document.getElementById("pixel-fonts-link")) {
+    const fl = document.createElement("link");
+    fl.id = "pixel-fonts-link";
+    fl.rel = "stylesheet";
+    fl.href = "https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap";
+    document.head.appendChild(fl);
+  }
+  document.body.classList.remove("theme-pixel");
   document.body.classList.toggle("theme-flat", activeVisualTheme === "flat");
-  document.body.classList.toggle("theme-lite", activeVisualTheme === "lite");
+  ["abyss", "coral", "gold"].forEach((n) => document.body.classList.toggle("theme-" + n, activeVisualTheme === n));
+  document.body.classList.remove("theme-lite");
   const btn = document.getElementById("btn-theme-switcher");
   if (btn) btn.textContent = VISUAL_THEME_META[activeVisualTheme].btn;
   if (window.OceanFX && typeof window.OceanFX.refreshForTheme === "function") {
@@ -291,21 +311,7 @@ if (btnThemeSwitcher) {
   });
 }
 
-// Switcher Mesin Grafis Samudra (Three.js 3D / PixiJS 2D / Klasik Canvas)
-const btnOceanEngine = document.getElementById("btn-ocean-engine");
-function syncOceanEngineButton() {
-  if (!btnOceanEngine || !window.OceanFX || typeof window.OceanFX.getEngineMeta !== "function") return;
-  btnOceanEngine.textContent = window.OceanFX.getEngineMeta().btn;
-}
-syncOceanEngineButton();
-if (btnOceanEngine && window.OceanFX && typeof window.OceanFX.cycleEngine === "function") {
-  btnOceanEngine.addEventListener("click", () => {
-    window.OceanFX.cycleEngine();
-    syncOceanEngineButton();
-    if (typeof playSonarPing === "function") playSonarPing(820, 0.16);
-    showToast(window.OceanFX.getEngineMeta().toast);
-  });
-}
+// Mesin grafis menggunakan Canvas 2D Klasik (ringan & stabil di semua perangkat)
 
 // ============================================================================
 // WEB AUDIO API SYNTHESIZER & PROCEDURAL DEEP-OCEAN BACKSOUND (BGM + SFX)
@@ -775,15 +781,12 @@ if (btnHudMenu) {
     if (qsConnText) qsConnText.textContent = statusText;
 
     const btnLang = document.getElementById("btn-lang-switcher");
-    const btnOcean = document.getElementById("btn-ocean-engine");
     const btnTheme = document.getElementById("btn-theme-switcher");
     const valLang = document.getElementById("qs-val-lang");
-    const valOcean = document.getElementById("qs-val-ocean");
     const valTheme = document.getElementById("qs-val-theme");
     const valSound = document.getElementById("qs-val-sound");
 
     if (valLang && btnLang) valLang.textContent = btnLang.textContent.trim();
-    if (valOcean && btnOcean) valOcean.textContent = btnOcean.textContent.trim();
     if (valTheme && btnTheme) valTheme.textContent = btnTheme.textContent.trim();
     if (valSound) valSound.textContent = soundEnabled ? "🔊 Aktif" : "🔇 Bisu";
   };
@@ -821,7 +824,6 @@ if (btnHudMenu) {
   };
 
   bindDelegate("qs-btn-lang", "btn-lang-switcher");
-  bindDelegate("qs-btn-ocean", "btn-ocean-engine");
   bindDelegate("qs-btn-theme", "btn-theme-switcher");
   bindDelegate("qs-btn-sound", "btn-sound-toggle");
   bindDelegate("qs-btn-mobile-hub", "btn-open-mobile-hub", true);
@@ -1510,18 +1512,446 @@ function drawAbyssalSilhouetteLayer(t, baseYRatio, amp, freq, fillStyle) {
   ctx.fill();
 }
 
-let oceanTick = 0;
-function animateOcean() {
-  if (isUltraLiteGraphics()) {
-    if (!canvas._clearedLite) {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      canvas._clearedLite = true;
+const SCENE_PALETTES = {
+  modern: { poster: ["#0369a1", "#081c3a", "#020617"], sky: ["#14355c", "#1d4e7d", "#29699e"], sea1: ["#0a3b4e", "#062133", "#020c14"], sea2: ["#062030", "#03121e", "#01070d"], wave: "#0b465c", accent: "#22d3ee", accent2: "#fbbf24", snow: "rgba(34, 211, 238, 0.35)", ruler: "rgba(34, 211, 238, 0.28)", rulerMajor: "rgba(251, 191, 36, 0.78)" },
+  abyss: { poster: ["#4c1d95", "#0b1736", "#01030c"], sky: ["#0e1a42", "#1e2e6b", "#3d2682"], sea1: ["#0b2a5e", "#071a45", "#02061a"], sea2: ["#061436", "#030a22", "#010310"], wave: "#1b3f8a", accent: "#22d3ee", accent2: "#e879f9", snow: "rgba(232, 121, 249, 0.45)", ruler: "rgba(34, 211, 238, 0.35)", rulerMajor: "rgba(232, 121, 249, 0.85)" },
+  coral: { poster: ["#ff7a59", "#07566a", "#021d26"], sky: ["#8c415d", "#e36d4f", "#ffbe78"], sea1: ["#0f8296", "#066478", "#032f3c"], sea2: ["#064a5c", "#032f3c", "#011a22"], wave: "#14a3a8", accent: "#ff7a59", accent2: "#ffd166", snow: "rgba(255, 209, 102, 0.45)", ruler: "rgba(255, 122, 89, 0.4)", rulerMajor: "rgba(255, 209, 102, 0.9)" },
+  gold: { poster: ["#8a6a14", "#0a1224", "#030509"], sky: ["#142040", "#263357", "#594b2a"], sea1: ["#0e1d3a", "#09132a", "#030611"], sea2: ["#080f21", "#040813", "#010208"], wave: "#1c2d52", accent: "#bae6fd", accent2: "#f5c542", snow: "rgba(245, 197, 66, 0.4)", ruler: "rgba(245, 197, 66, 0.28)", rulerMajor: "rgba(245, 197, 66, 0.9)" }
+};
+function getScenePalette() {
+  return SCENE_PALETTES[activeVisualTheme] || SCENE_PALETTES.modern;
+}
+function drawPalungKrillionTextureScene(targetCtx, W, H, camD, now, pxPerMeter, surfaceBaseY) {
+  targetCtx.save();
+  const baseY = surfaceBaseY || Math.round(H * 0.27);
+  const surfaceY = baseY - camD * pxPerMeter;
+  const waterTopY = Math.max(0, surfaceY);
+
+  // 1. Langit cerah berkabut + Matahari Pixel Besar + Awan Pixel Berundak (gaya Krillion kuat)
+  if (waterTopY > 0) {
+    const skyGrad = targetCtx.createLinearGradient(0, 0, 0, Math.max(40, waterTopY + 10));
+    skyGrad.addColorStop(0, "#7eb3cc");
+    skyGrad.addColorStop(0.5, "#bedce9");
+    skyGrad.addColorStop(1, "#eaf5f9");
+    targetCtx.fillStyle = skyGrad;
+    targetCtx.fillRect(0, 0, W, waterTopY + 12);
+
+    // Matahari pixel besar & aura hangat di kanan atas
+    const sunX = Math.round(W * 0.84);
+    const sunY = Math.round(Math.min(waterTopY * 0.26, 36));
+    const sunGlow = targetCtx.createRadialGradient(sunX, sunY, 14, sunX, sunY, 150);
+    sunGlow.addColorStop(0, "rgba(254, 226, 128, 0.88)");
+    sunGlow.addColorStop(0.4, "rgba(253, 224, 130, 0.38)");
+    sunGlow.addColorStop(1, "rgba(253, 224, 130, 0)");
+    targetCtx.fillStyle = sunGlow;
+    targetCtx.fillRect(sunX - 155, 0, 310, Math.min(waterTopY, 210));
+
+    const sp = 7;
+    targetCtx.fillStyle = "#fde082";
+    [
+      [-3, -5, 6, 1], [-4, -4, 8, 1], [-5, -3, 10, 6], [-4, 3, 8, 1], [-3, 4, 6, 1]
+    ].forEach(([gx, gy, gw, gh]) => {
+      const sy = sunY + gy * sp;
+      if (sy + gh * sp < waterTopY) {
+        targetCtx.fillRect(sunX + gx * sp, sy, gw * sp, gh * sp);
+      }
+    });
+
+    // Awan pixel besar berlapis khas Krillion
+    const drawPixelCloud = (cx, cy, scale) => {
+      if (cy > waterTopY - 6) return;
+      const u = Math.max(6, Math.round(8 * scale));
+      // Bayangan biru-abu bawah awan
+      targetCtx.fillStyle = "rgba(164, 198, 216, 0.85)";
+      targetCtx.fillRect(cx - 8 * u, cy + u, 17 * u, u);
+      targetCtx.fillRect(cx - 6 * u, cy, 14 * u, u);
+      // Badan awan putih solid
+      targetCtx.fillStyle = "rgba(255, 255, 255, 0.96)";
+      targetCtx.fillRect(cx - 7 * u, cy, 15 * u, u);
+      targetCtx.fillRect(cx - 6 * u, cy - u, 12 * u, u);
+      targetCtx.fillRect(cx - 4 * u, cy - 2 * u, 8 * u, u);
+      targetCtx.fillRect(cx - 2 * u, cy - 3 * u, 4 * u, u);
+    };
+    const drift = (now * 0.0045) % (W + 320);
+    drawPixelCloud(Math.round(((W * 0.24 + drift * 0.5) % (W + 300)) - 150), Math.round(waterTopY * 0.26), 1.35);
+    drawPixelCloud(Math.round(((W * 0.62 + drift * 0.35) % (W + 300)) - 150), Math.round(waterTopY * 0.2), 1.15);
+    drawPixelCloud(Math.round(((W * 0.92 + drift * 0.45) % (W + 300)) - 150), Math.round(waterTopY * 0.66), 1.05);
+    drawPixelCloud(Math.round(((W * 0.06 + drift * 0.3) % (W + 300)) - 150), Math.round(waterTopY * 0.68), 0.9);
+  }
+
+  // 2. Laut dalam kontras tinggi khas Krillion (biru baja -> drop cepat ke palung hitam pekat)
+  const depthNorm = Math.min(1, camD / 1400);
+  const oceanGrad = targetCtx.createLinearGradient(0, waterTopY, 0, H);
+  if (depthNorm < 0.3) {
+    oceanGrad.addColorStop(0, "#1c5686");
+    oceanGrad.addColorStop(0.14, "#133f66");
+    oceanGrad.addColorStop(0.28, "#051022");
+    oceanGrad.addColorStop(1, "#020610");
+  } else {
+    oceanGrad.addColorStop(0, "#09213a");
+    oceanGrad.addColorStop(0.35, "#030b18");
+    oceanGrad.addColorStop(1, "#01040b");
+  }
+  targetCtx.fillStyle = oceanGrad;
+  targetCtx.fillRect(0, waterTopY, W, H - waterTopY);
+
+  // 3. Ombak halus permukaan + riak air horizontal + Kapal siluet pixel & bendera koral
+  if (surfaceY > -60 && surfaceY < H + 40) {
+    targetCtx.fillStyle = "#1b5584";
+    targetCtx.beginPath();
+    targetCtx.moveTo(0, surfaceY + 28);
+    for (let x = 0; x <= W + 24; x += 24) {
+      const wy = surfaceY + Math.sin(x * 0.011 + now * 0.0014) * 4 + Math.cos(x * 0.022 - now * 0.0009) * 1.6;
+      targetCtx.lineTo(x, wy);
     }
-    setTimeout(() => requestAnimationFrame(animateOcean), 450);
+    targetCtx.lineTo(W, surfaceY + 38);
+    targetCtx.lineTo(0, surfaceY + 38);
+    targetCtx.closePath();
+    targetCtx.fill();
+
+    // Garis kilau air horizontal halus tepat di bawah permukaan
+    targetCtx.fillStyle = "rgba(186, 230, 253, 0.16)";
+    for (let wi = 0; wi < 6; wi++) {
+      const wy = Math.round(surfaceY + 12 + wi * 7);
+      const wx = Math.round(((wi * 190 + now * 0.012 * (wi % 2 === 0 ? 1 : -1)) % (W + 120) + W + 120) % (W + 120) - 60);
+      targetCtx.fillRect(wx, wy, 56 + (wi % 3) * 24, 2);
+    }
+
+    // Kapal pixel siluet lebih besar & tegas ala Krillion
+    const boatX = Math.round(W * 0.28);
+    const boatY = surfaceY + Math.sin(boatX * 0.011 + now * 0.0014) * 4 - 1;
+    const p = 4;
+    const bx = Math.round(boatX / p) * p;
+    const by = Math.round(boatY / p) * p;
+    targetCtx.fillStyle = "#081220";
+    targetCtx.fillRect(bx - 7 * p, by - 2 * p, 14 * p, 2 * p);
+    targetCtx.fillRect(bx - 6 * p, by, 12 * p, p);
+    targetCtx.fillRect(bx + 7 * p, by - 3 * p, 2 * p, p);
+    targetCtx.fillRect(bx - 2 * p, by - 5 * p, 5 * p, 3 * p);
+    targetCtx.fillRect(bx, by - 6 * p, 2 * p, p);
+    targetCtx.fillStyle = "#94a3b8";
+    targetCtx.fillRect(bx - p, by - 4 * p, p, p);
+    targetCtx.fillRect(bx + p, by - 4 * p, p, p);
+    targetCtx.fillStyle = "#081220";
+    targetCtx.fillRect(bx - 2 * p, by - 11 * p, p, 6 * p);
+    const wave = Math.sin(now * 0.005) > 0 ? 0 : 1;
+    targetCtx.fillStyle = "#f43f5e";
+    targetCtx.fillRect(bx - 6 * p, by - 11 * p + wave, 4 * p, 2 * p);
+    targetCtx.fillRect(bx - 5 * p, by - 10 * p, 3 * p, p);
+  }
+
+  // 4. Tekstur scanline CRT ditangani tajam oleh CSS layer (tepat di atas canvas, di bawah tombol & HUD)
+  targetCtx.restore();
+}
+
+function drawPalungSignatureScene(targetCtx, W, H, camD, now, pxPerMeter, surfaceBaseY) {
+  if (activeVisualTheme === "modern") {
+    drawPalungKrillionTextureScene(targetCtx, W, H, camD, now, pxPerMeter, surfaceBaseY);
     return;
   }
-  canvas._clearedLite = false;
+  targetCtx.save();
+  const P = getScenePalette();
+
+  const surfaceY = surfaceBaseY - camD * pxPerMeter;
+  const waterTopY = Math.max(0, surfaceY);
+
+  // 1. Langit senja tropis khas Palung.io + siluet pulau karang jauh
+  if (waterTopY > 0) {
+    const skyGrad = targetCtx.createLinearGradient(0, 0, 0, Math.max(40, waterTopY + 12));
+    skyGrad.addColorStop(0, P.sky[0]);
+    skyGrad.addColorStop(0.65, P.sky[1]);
+    skyGrad.addColorStop(1, P.sky[2]);
+    targetCtx.fillStyle = skyGrad;
+    targetCtx.fillRect(0, 0, W, waterTopY + 14);
+
+    // Siluet pulau karang Nusantara di cakrawala
+    targetCtx.fillStyle = "rgba(8, 22, 40, 0.55)";
+    targetCtx.beginPath();
+    targetCtx.moveTo(0, waterTopY + 4);
+    targetCtx.lineTo(W * 0.12, waterTopY - 14);
+    targetCtx.lineTo(W * 0.24, waterTopY - 4);
+    targetCtx.lineTo(W * 0.36, waterTopY + 4);
+    targetCtx.moveTo(W * 0.68, waterTopY + 4);
+    targetCtx.lineTo(W * 0.8, waterTopY - 18);
+    targetCtx.lineTo(W * 0.92, waterTopY - 6);
+    targetCtx.lineTo(W, waterTopY + 4);
+    targetCtx.fill();
+  }
+
+  // 2. Laut zamrud-abyssal khas Palung.io
+  const depthNorm = Math.min(1, camD / 1600);
+  const oceanGrad = targetCtx.createLinearGradient(0, waterTopY, 0, H);
+  if (depthNorm < 0.35) {
+    oceanGrad.addColorStop(0, P.sea1[0]);
+    oceanGrad.addColorStop(0.55, P.sea1[1]);
+    oceanGrad.addColorStop(1, P.sea1[2]);
+  } else {
+    oceanGrad.addColorStop(0, P.sea2[0]);
+    oceanGrad.addColorStop(0.55, P.sea2[1]);
+    oceanGrad.addColorStop(1, P.sea2[2]);
+  }
+  targetCtx.fillStyle = oceanGrad;
+  targetCtx.fillRect(0, waterTopY, W, H - waterTopY);
+
+  // 3. Ombak permukaan + Kapal Riset Kuning-Cyan Palung.io
+  if (surfaceY > -60 && surfaceY < H + 40) {
+    targetCtx.fillStyle = P.wave;
+    targetCtx.beginPath();
+    targetCtx.moveTo(0, surfaceY + 26);
+    for (let x = 0; x <= W + 24; x += 24) {
+      const wy = surfaceY + Math.sin(x * 0.011 + now * 0.0015) * 4 + Math.cos(x * 0.022 - now * 0.001) * 1.8;
+      targetCtx.lineTo(x, wy);
+    }
+    targetCtx.lineTo(W, surfaceY + 34);
+    targetCtx.lineTo(0, surfaceY + 34);
+    targetCtx.closePath();
+    targetCtx.fill();
+
+    // Kapal riset Palung.io (lambung gelap + aksen emas & lampu sonar cyan)
+    const boatX = Math.round(W * 0.25);
+    const boatY = surfaceY + Math.sin(boatX * 0.011 + now * 0.0015) * 4 - 1;
+    targetCtx.fillStyle = "#091828";
+    targetCtx.fillRect(boatX - 30, boatY - 8, 60, 10);
+    targetCtx.fillRect(boatX - 10, boatY - 20, 22, 12);
+    // Garis aksen emas WeRavens/Palung
+    targetCtx.fillStyle = P.accent2;
+    targetCtx.fillRect(boatX - 28, boatY - 5, 56, 2);
+    // Lampu suar cyan di atas kabin
+    targetCtx.fillStyle = P.accent;
+    targetCtx.fillRect(boatX - 1, boatY - 24, 4, 4);
+  }
+
+  // 4. Partikel marine snow 1x1px melayang acak pelan
+  for (let i = 0; i < 12; i++) {
+    const baseX = (Math.sin(i * 47.13) * 0.5 + 0.5) * W;
+    const baseY = (((i * 83 + camD * 0.65) % H) + H) % H;
+    const px = Math.round((baseX + Math.sin(now * 0.00028 + i * 2.1) * 14 + W) % W);
+    const py = Math.round((baseY + Math.cos(now * 0.00024 + i * 1.7) * 12 + H) % H);
+    if (py > waterTopY + 8) {
+      targetCtx.fillStyle = i % 3 === 0 ? P.snow : "rgba(226, 232, 240, 0.24)";
+      targetCtx.fillRect(px, py, 1, 1);
+    }
+  }
+
+  // 5. Penggaris Kedalaman Vertikal Cyan-Amber di Sisi Kanan
+  const rulerX = W - 24;
+  targetCtx.strokeStyle = P.ruler;
+  targetCtx.lineWidth = 1;
+  targetCtx.beginPath();
+  targetCtx.moveTo(rulerX, waterTopY);
+  targetCtx.lineTo(rulerX, H - 18);
+  targetCtx.stroke();
+
+  targetCtx.font = "600 10px Outfit, Consolas, monospace";
+  targetCtx.textAlign = "right";
+  const startM = Math.max(0, Math.floor((camD - 180) / 20) * 20);
+  const endM = startM + 600;
+  for (let m = startM; m <= endM; m += 20) {
+    const ty = surfaceY + m * pxPerMeter;
+    if (ty < waterTopY - 2 || ty > H - 22) continue;
+    const isMajor = m % 100 === 0;
+    targetCtx.fillStyle = isMajor ? P.rulerMajor : P.ruler;
+    targetCtx.fillRect(rulerX - (isMajor ? 8 : 4), Math.round(ty), isMajor ? 8 : 4, 1);
+    if (isMajor) {
+      targetCtx.fillText(m === 0 ? "0m" : `-${m}m`, rulerX - 11, Math.round(ty) + 3);
+    }
+  }
+
+  targetCtx.restore();
+}
+
+function drawKrilionOceanScene(targetCtx, W, H, camD, now, pxPerMeter, surfaceBaseY) {
+  targetCtx.save();
+  targetCtx.imageSmoothingEnabled = false;
+
+  const surfaceY = surfaceBaseY - camD * pxPerMeter;
+  const waterTopY = Math.max(0, surfaceY);
+
+  // 1. Langit kabut perak-cyan (terlihat saat dekat permukaan)
+  if (waterTopY > 0) {
+    const skyGrad = targetCtx.createLinearGradient(0, 0, 0, Math.max(40, waterTopY + 12));
+    skyGrad.addColorStop(0, "#edf3f6");
+    skyGrad.addColorStop(0.65, "#d8e6ed");
+    skyGrad.addColorStop(1, "#bdd2de");
+    targetCtx.fillStyle = skyGrad;
+    targetCtx.fillRect(0, 0, W, waterTopY + 14);
+  }
+
+  // 2. Lautan biru gelap bertingkat ke palung abyssal
+  const depthNorm = Math.min(1, camD / 1600);
+  const oceanGrad = targetCtx.createLinearGradient(0, waterTopY, 0, H);
+  if (depthNorm < 0.35) {
+    oceanGrad.addColorStop(0, "#103b60");
+    oceanGrad.addColorStop(0.55, "#092540");
+    oceanGrad.addColorStop(1, "#030c18");
+  } else {
+    oceanGrad.addColorStop(0, "#082038");
+    oceanGrad.addColorStop(0.55, "#051426");
+    oceanGrad.addColorStop(1, "#020812");
+  }
+  targetCtx.fillStyle = oceanGrad;
+  targetCtx.fillRect(0, waterTopY, W, H - waterTopY);
+
+  // 3. Ombak permukaan + Kapal pukat pixel + Bendera merah koral
+  if (surfaceY > -60 && surfaceY < H + 40) {
+    targetCtx.fillStyle = "#0f385a";
+    targetCtx.beginPath();
+    targetCtx.moveTo(0, surfaceY + 26);
+    for (let x = 0; x <= W + 24; x += 24) {
+      const wy = surfaceY + Math.sin(x * 0.012 + now * 0.0016) * 4.5 + Math.cos(x * 0.025 - now * 0.001) * 2;
+      targetCtx.lineTo(x, wy);
+    }
+    targetCtx.lineTo(W, surfaceY + 34);
+    targetCtx.lineTo(0, surfaceY + 34);
+    targetCtx.closePath();
+    targetCtx.fill();
+
+    // Kapal pixel-art di sebelah kiri
+    const boatX = Math.round(W * 0.24);
+    const boatWaveY = surfaceY + Math.sin(boatX * 0.012 + now * 0.0016) * 4.5 - 2;
+    const p = 4; // ukuran piksel
+    const bx = Math.round(boatX / p) * p;
+    const by = Math.round(boatWaveY / p) * p;
+
+    targetCtx.fillStyle = "#0a1524";
+    // Lambung kapal
+    targetCtx.fillRect(bx - 6 * p, by - 2 * p, 14 * p, 2 * p);
+    targetCtx.fillRect(bx - 5 * p, by, 11 * p, p);
+    targetCtx.fillRect(bx + 7 * p, by - 3 * p, 2 * p, p); // haluan naik
+    // Kabin
+    targetCtx.fillRect(bx - 2 * p, by - 5 * p, 5 * p, 3 * p);
+    targetCtx.fillRect(bx, by - 7 * p, 2 * p, 2 * p);
+    // Tiang & Bendera merah koral berkibar
+    targetCtx.fillRect(bx - 2 * p, by - 10 * p, p, 5 * p);
+    const flagWave = Math.sin(now * 0.006) > 0 ? 0 : 1;
+    targetCtx.fillStyle = "#f43f5e";
+    targetCtx.fillRect(bx - 6 * p, by - 10 * p + flagWave, 4 * p, 2 * p);
+    targetCtx.fillRect(bx - 5 * p, by - 9 * p, 3 * p, p);
+  }
+
+  // 4. Sinar matahari diagonal halus dari permukaan
+  if (camD < 900) {
+    const rayAlpha = Math.max(0, (1 - camD / 900) * 0.055);
+    targetCtx.fillStyle = `rgba(186, 230, 253, ${rayAlpha})`;
+    for (let i = 0; i < 4; i++) {
+      const rx = W * (0.22 + i * 0.17) + Math.sin(now * 0.0005 + i) * 10;
+      targetCtx.beginPath();
+      targetCtx.moveTo(rx - 18, waterTopY);
+      targetCtx.lineTo(rx + 26, waterTopY);
+      targetCtx.lineTo(rx + 95, H);
+      targetCtx.lineTo(rx + 22, H);
+      targetCtx.closePath();
+      targetCtx.fill();
+    }
+  }
+
+  // 5. Partikel marine snow kecil & melayang acak pelan (ala Krilion)
+  for (let i = 0; i < 14; i++) {
+    const baseX = ((Math.sin(i * 47.13) * 0.5 + 0.5) * W);
+    const baseY = (((i * 83 + camD * 0.65) % H) + H) % H;
+    const px = Math.round((baseX + Math.sin(now * 0.00028 + i * 2.1) * 14 + W) % W);
+    const py = Math.round((baseY + Math.cos(now * 0.00024 + i * 1.7) * 12 + H) % H);
+    if (py > waterTopY + 8) {
+      targetCtx.fillStyle = `rgba(226, 232, 240, ${0.18 + (i % 4) * 0.07})`;
+      targetCtx.fillRect(px, py, 1, 1);
+    }
+  }
+
+  // 6. Ikan siluet gelap kecil berenang santai (hemat)
+  targetCtx.fillStyle = "rgba(5, 14, 28, 0.78)";
+  for (let f = 0; f < 4; f++) {
+    const dir = f % 2 === 0 ? 1 : -1;
+    const fx = ((((f * 197 + now * 0.018 * dir) % (W + 80)) + (W + 80)) % (W + 80)) - 40;
+    const fy = waterTopY + 55 + ((f * 73 - camD * 0.55) % Math.max(180, H - waterTopY - 90) + Math.max(180, H - waterTopY - 90)) % Math.max(180, H - waterTopY - 90);
+    if (fy > waterTopY + 20 && fy < H - 40) {
+      const rx = Math.round(fx / 2) * 2;
+      const ry = Math.round(fy / 2) * 2;
+      targetCtx.fillRect(rx, ry, 10, 4);
+      targetCtx.fillRect(rx + (dir > 0 ? -4 : 10), ry - 2, 4, 2);
+      targetCtx.fillRect(rx + (dir > 0 ? -4 : 10), ry + 4, 4, 2);
+    }
+  }
+
+  // 7. Krill bioluminescent merah menyala (ikon khas Krilion!)
+  const krillX = Math.round(W * 0.14 + Math.sin(now * 0.0013) * 14);
+  const krillY = Math.round(Math.max(waterTopY + 90, H * 0.72 + Math.cos(now * 0.0017) * 10));
+  if (krillY < H - 36) {
+    const glow = targetCtx.createRadialGradient(krillX, krillY, 1, krillX, krillY, 18);
+    glow.addColorStop(0, "rgba(255, 46, 85, 0.55)");
+    glow.addColorStop(1, "rgba(255, 46, 85, 0)");
+    targetCtx.fillStyle = glow;
+    targetCtx.beginPath();
+    targetCtx.arc(krillX, krillY, 18, 0, Math.PI * 2);
+    targetCtx.fill();
+
+    targetCtx.fillStyle = "#ff3b63";
+    targetCtx.fillRect(krillX - 4, krillY - 4, 6, 4);
+    targetCtx.fillRect(krillX - 2, krillY, 6, 4);
+    targetCtx.fillRect(krillX, krillY + 4, 4, 2);
+    targetCtx.fillStyle = "#ff9ebb";
+    targetCtx.fillRect(krillX - 6, krillY - 6, 4, 2);
+  }
+
+  // 8. Penggaris Kedalaman Vertikal di Sisi Kanan (0m, -100m, -200m...)
+  const rulerX = W - 24;
+  targetCtx.strokeStyle = "rgba(203, 213, 225, 0.35)";
+  targetCtx.lineWidth = 1;
+  targetCtx.beginPath();
+  targetCtx.moveTo(rulerX, waterTopY);
+  targetCtx.lineTo(rulerX, H - 18);
+  targetCtx.stroke();
+
+  targetCtx.font = "600 10px 'JetBrains Mono', Consolas, monospace";
+  targetCtx.fillStyle = "rgba(226, 232, 240, 0.65)";
+  targetCtx.textAlign = "right";
+  const startM = Math.max(0, Math.floor((camD - 180) / 20) * 20);
+  const endM = startM + 600;
+  for (let m = startM; m <= endM; m += 20) {
+    const ty = surfaceY + m * pxPerMeter;
+    if (ty < waterTopY - 2 || ty > H - 22) continue;
+    const isMajor = m % 100 === 0;
+    targetCtx.fillStyle = isMajor ? "rgba(226, 232, 240, 0.65)" : "rgba(203, 213, 225, 0.32)";
+    targetCtx.fillRect(rulerX - (isMajor ? 8 : 4), Math.round(ty), isMajor ? 8 : 4, 1);
+    if (isMajor) {
+      targetCtx.fillText(m === 0 ? "0m" : `-${m}m`, rulerX - 11, Math.round(ty) + 3);
+    }
+  }
+
+  targetCtx.restore();
+}
+
+function getHomeSurfaceBaseY(canvasH) {
+  const hero = document.querySelector("#screen-home.active .home-hero-compact");
+  const card = document.querySelector("#screen-home.active .home-col-main .glass-card");
+  if (hero && card) {
+    const hRect = hero.getBoundingClientRect();
+    const cRect = card.getBoundingClientRect();
+    if (cRect.top > hRect.bottom + 36) {
+      // Letakkan garis air + lambung kapal + ombak biru utuh tepat di atas kartu Nama Kapten
+      return Math.round(Math.max(hRect.bottom + 48, cRect.top - 28));
+    }
+  }
+  return Math.round(canvasH * 0.27);
+}
+
+let oceanTick = 0;
+function animateOcean() {
+  if (window.Perf && window.Perf.skipFrame(performance.now(), "home")) {
+    requestAnimationFrame(animateOcean);
+    return;
+  }
   if (screens.game && screens.game.classList.contains("active")) {
+    requestAnimationFrame(animateOcean);
+    return;
+  }
+  const homeSurfY = getHomeSurfaceBaseY(canvas.height);
+  if (isPalungSignatureTheme()) {
+    drawPalungSignatureScene(ctx, canvas.width, canvas.height, 0, performance.now(), 1.65, homeSurfY);
+    requestAnimationFrame(animateOcean);
+    return;
+  }
+  if (isKrilionTheme()) {
+    drawKrilionOceanScene(ctx, canvas.width, canvas.height, 0, performance.now(), 1.65, homeSurfY);
     requestAnimationFrame(animateOcean);
     return;
   }
@@ -1969,31 +2399,37 @@ document.getElementById("btn-quick-match").addEventListener("click", () => {
   });
 });
 
-document.getElementById("btn-daily-challenge").addEventListener("click", () => {
-  const { name, avatar } = getIdentity();
-  playDiveLock();
+const btnDailyEl = document.getElementById("btn-daily-challenge");
+if (btnDailyEl) {
+  btnDailyEl.addEventListener("click", () => {
+    const { name, avatar } = getIdentity();
+    playDiveLock();
 
-  if (!socket || !socket.connected) {
-    startLocalOfflineMatch({ isDaily: true });
-    showToast("🏆 Tantangan Harian dimulai (Mode Mandiri HP)!");
-    return;
-  }
-
-  isLocalOfflineGame = false;
-  socket.emit("room:daily", { name, avatar, withBots: true }, (res) => {
-    if (res && res.success) {
-      currentRoom = res.room;
-      showScreen("game");
-      showToast("🏆 Tantangan Harian dimulai! Bersaing dengan 2 AI Bot Pembanding.");
+    if (!socket || !socket.connected) {
+      startLocalOfflineMatch({ isDaily: true });
+      showToast("🏆 Tantangan Harian dimulai (Mode Mandiri HP)!");
+      return;
     }
-  });
-});
 
-document.getElementById("btn-offline-solo").addEventListener("click", () => {
-  playDiveLock();
-  startLocalOfflineMatch({ isDaily: false });
-  showToast("📱 Mode Mandiri HP dimulai! 100% berjalan di perangkatmu melawan 3 AI Bot.");
-});
+    isLocalOfflineGame = false;
+    socket.emit("room:daily", { name, avatar, withBots: true }, (res) => {
+      if (res && res.success) {
+        currentRoom = res.room;
+        showScreen("game");
+        showToast("🏆 Tantangan Harian dimulai! Bersaing dengan 2 AI Bot Pembanding.");
+      }
+    });
+  });
+}
+
+const btnOfflineEl = document.getElementById("btn-offline-solo");
+if (btnOfflineEl) {
+  btnOfflineEl.addEventListener("click", () => {
+    playDiveLock();
+    startLocalOfflineMatch({ isDaily: false });
+    showToast("📱 Mode Mandiri HP dimulai! 100% berjalan di perangkatmu melawan 3 AI Bot.");
+  });
+}
 
 document.getElementById("btn-create-room").addEventListener("click", () => {
   const { name, avatar } = getIdentity();
@@ -2304,9 +2740,11 @@ function emitRoomSettingsUpdate(overridePinnedIds = null) {
   const pRotateEl = document.getElementById("setting-puffer-rotate-cat");
 
   const langEl = document.getElementById("setting-lang");
+  const optPrivEl = document.getElementById("vis-opt-private");
   const selectedThemes = getSelectedThemesList();
   const pinnedCategoryIds = Array.isArray(overridePinnedIds) ? overridePinnedIds : getLobbyPinnedIds();
   socket.emit("room:settings", {
+    isPublic: optPrivEl ? !optPrivEl.classList.contains("active") : true,
     lang: langEl ? langEl.value : activeLang,
     gameMode: document.getElementById("setting-gamemode").value,
     themes: selectedThemes,
@@ -2332,6 +2770,17 @@ function renderLobby(room) {
 
   const myId = socket ? socket.id : "me";
   const isHost = room.hostId === myId;
+  const isPriv = room.isPublic === false;
+  const optPub = document.getElementById("vis-opt-public");
+  const optPriv = document.getElementById("vis-opt-private");
+  if (optPub) {
+    optPub.classList.toggle("active", !isPriv);
+    optPub.disabled = !isHost;
+  }
+  if (optPriv) {
+    optPriv.classList.toggle("active", isPriv);
+    optPriv.disabled = !isHost;
+  }
   const btnAddBot = document.getElementById("btn-add-bot");
   if (btnAddBot) btnAddBot.disabled = !isHost || room.players.length >= maxP;
   const mePlayer = room.players.find((p) => p.id === myId);
@@ -2388,6 +2837,8 @@ function renderLobby(room) {
         ${
           p.isBot && isHost
             ? `<button class="btn-remove-bot" onclick="removeBot('${p.id}')" title="Hapus Bot">✕</button>`
+            : !p.isBot && isHost && p.id !== room.hostId
+            ? `<button class="btn-remove-bot" onclick="kickPlayer('${p.id}')" title="Keluarkan dari Room">Kick ✕</button>`
             : ""
         }
       </div>
@@ -2477,6 +2928,34 @@ document.getElementById("btn-qr-room").addEventListener("click", () => {
   if (!currentRoom) return;
   openMobileHubModal(currentRoom.code);
 });
+
+["vis-opt-public", "vis-opt-private"].forEach((id) => {
+  const btn = document.getElementById(id);
+  if (!btn) return;
+  btn.addEventListener("click", () => {
+    if (btn.disabled) return;
+    const isPriv = id === "vis-opt-private";
+    const optPub = document.getElementById("vis-opt-public");
+    const optPriv = document.getElementById("vis-opt-private");
+    if (optPub) optPub.classList.toggle("active", !isPriv);
+    if (optPriv) optPriv.classList.toggle("active", isPriv);
+    emitRoomSettingsUpdate();
+  });
+});
+
+window.kickPlayer = function (playerId) {
+  if (!socket || !currentRoom || !playerId) return;
+  socket.emit("room:kick", { playerId });
+};
+
+if (socket) {
+  socket.on("room:kicked", ({ reason }) => {
+    clearClientTimers();
+    currentRoom = null;
+    showScreen("home");
+    showToast(`🚫 ${reason || "Kamu dikeluarkan dari room oleh Host."}`);
+  });
+}
 
 [
   "setting-lang",
@@ -2841,6 +3320,18 @@ function handleRoundStartUI(payload) {
   triggerSonarRipple("rgba(56, 189, 248, 0.5)");
   playSonarPing(784, 0.2);
 
+  if (window.GameFX) {
+    if (payload.round === 1) window.GameFX.resetCombo();
+    window.GameFX.setPressure(99);
+    const _rn = payload.round || payload.roundNumber || 1;
+    const _rt = payload.roundsTotal || (currentRoom && currentRoom.settings && currentRoom.settings.rounds) || "?";
+    const _zd = typeof oceanWorld !== "undefined" ? oceanWorld.targetCameraDepth || 0 : 0;
+    const _z = getZoneLabelAtDepth(_zd);
+    window.GameFX.roundIntro(_rn, _rt, _z.text, _z.color, payload.category && payload.category.title ? escapeHtml(payload.category.title) : "");
+  }
+  if (currentRoom && payload && typeof payload.round === "number") {
+    currentRoom.currentRound = payload.round;
+  }
   if (payload.round === 1 && typeof oceanWorld !== "undefined") {
     oceanWorld.cameraDepth = 0;
     oceanWorld.targetCameraDepth = 0;
@@ -2870,7 +3361,10 @@ function handleRoundStartUI(payload) {
   const usedStrip = document.getElementById("puffer-used-strip");
   if (usedStrip) usedStrip.classList.add("hidden");
   const sonarWrap = document.getElementById("input-sonar-wrapper");
-  if (sonarWrap) sonarWrap.classList.remove("puffer-turn-active");
+  if (sonarWrap) {
+    sonarWrap.classList.remove("puffer-turn-active");
+    sonarWrap.classList.remove("hidden");
+  }
   const btnSubmitAns = document.getElementById("btn-submit-answer");
   if (btnSubmitAns) btnSubmitAns.textContent = "SELAM!";
   const depthLbl = document.querySelector(".ohud-depth .ohud-label");
@@ -2908,6 +3402,7 @@ function handleRoundStartUI(payload) {
     document.getElementById("game-timer-bar").style.width = `${pct}%`;
 
     const timerBox = document.getElementById("timer-box");
+    if (window.GameFX) window.GameFX.setPressure(remainingSec);
     if (remainingSec <= 7 && remainingSec > 0) {
       if (bgmMood !== "urgent") setBgmMood("urgent");
     }
@@ -2922,6 +3417,7 @@ function handleRoundStartUI(payload) {
     }
 
     if (remainingMs <= 0) {
+      if (window.GameFX) window.GameFX.setPressure(99);
       clearInterval(roundTimerInterval);
       roundTimerInterval = null;
       setBgmMood("calm");
@@ -2992,6 +3488,9 @@ if (socket) {
       window.OceanFX.triggerShake();
       window.OceanFX.spawnSonarBurst(window.innerWidth * 0.5, window.innerHeight * 0.45, "#ef4444", true);
     }
+    if (window.GameFX && typeof window.GameFX.megalodonStrike === "function") {
+      window.GameFX.megalodonStrike(payload && payload.lastEvent && payload.lastEvent.type === "eliminated" ? "🦈 TERELIMINASI!" : "🦈 GIGITAN MEGALODON!");
+    }
     triggerHaptic([140, 60, 140]);
     playErrorBuzz();
     setTimeout(() => playErrorBuzz(), 120);
@@ -3000,7 +3499,7 @@ if (socket) {
       showToast(
         ev.type === "eliminated"
           ? `💀 ${ev.playerName} tenggelam & tereliminasi dari Palung!`
-          : `💥 Buntal meledak di kapal ${ev.playerName}! Sisa ${ev.livesLeft} nyawa.`
+          : `🦈 Megalodon menerkam kapal ${ev.playerName}! Sisa ${ev.livesLeft} nyawa.`
       );
     }
     handlePufferStateUI(payload);
@@ -3012,6 +3511,9 @@ if (socket) {
     const myId = socket.id;
     if (Array.isArray(bittenIds) && bittenIds.includes(myId)) {
       if (typeof oceanWorld !== "undefined") oceanWorld.shakeUntil = performance.now() + 450;
+      if (window.GameFX && typeof window.GameFX.megalodonStrike === "function") {
+        window.GameFX.megalodonStrike("🦈 MEGALODON MELINTAS!");
+      }
       triggerHaptic([80, 40, 100]);
       playSonarPing(130, 0.25);
       showToast("🦈 MEGALODON MELINTAS! Belum mengunci jawaban (-10% O₂)");
@@ -3122,6 +3624,7 @@ function handlePufferStateUI(payload) {
   if (sonarWrap) sonarWrap.classList.toggle("puffer-turn-active", isMyTurn);
 
   if (isMyTurn) {
+    if (sonarWrap) sonarWrap.classList.remove("hidden");
     if (inputAnswer) {
       inputAnswer.disabled = false;
       inputAnswer.readOnly = false;
@@ -3134,14 +3637,18 @@ function handlePufferStateUI(payload) {
       btnSubmit.textContent = "KIRIM!";
     }
     if (feedback) {
-      feedback.textContent = "⚡ GILIRANMU! Jawab sebelum Ikan Buntal meledak!";
+      feedback.textContent = "⚡ GILIRANMU! Jawab sebelum Megalodon menerkam!";
       feedback.className = "sonar-feedback checking";
     }
   } else {
+    // Sembunyikan input text & matikan denyut tekanan saat yang ditarget hiu adalah pemain lain
+    if (window.GameFX) window.GameFX.setPressure(99);
+    if (window.OceanFX) window.OceanFX.setUrgent(false);
+    if (sonarWrap) sonarWrap.classList.add("hidden");
     if (inputAnswer) {
       inputAnswer.value = "";
       inputAnswer.disabled = true;
-      inputAnswer.placeholder = me && me.eliminated ? "💀 Mode Penonton..." : `⏳ Giliran ${activePlayer ? activePlayer.name : "..."}`;
+      inputAnswer.blur();
     }
     if (btnSubmit) {
       btnSubmit.disabled = true;
@@ -3186,9 +3693,13 @@ function handlePufferStateUI(payload) {
 // Submit Jawaban (Mendukung Online Server & Offline Mandiri HP)
 let isSubmittingAnswer = false;
 let submitSafetyTimer = null;
+let activeSubmitToken = 0;
 
 function setAnswerSubmitting(pending, waitingForAi = false) {
   isSubmittingAnswer = pending;
+  if (!pending) {
+    activeSubmitToken += 1;
+  }
   if (submitSafetyTimer) {
     clearTimeout(submitSafetyTimer);
     submitSafetyTimer = null;
@@ -3201,7 +3712,7 @@ function setAnswerSubmitting(pending, waitingForAi = false) {
       currentRoom && currentRoom.settings && currentRoom.settings.gameMode === "puffer"
     );
     btnSubmit.disabled = pending;
-    btnSubmit.textContent = pending ? "⏳ AI..." : isPuffer ? "KIRIM!" : "SELAM!";
+    btnSubmit.textContent = pending ? "⏳ KIRIM..." : isPuffer ? "KIRIM!" : "SELAM!";
   }
   if (inputAnswer) {
     inputAnswer.readOnly = pending;
@@ -3211,9 +3722,17 @@ function setAnswerSubmitting(pending, waitingForAi = false) {
     feedback.className = "sonar-feedback checking";
   }
   if (pending) {
+    const tokenAtStart = activeSubmitToken;
     submitSafetyTimer = setTimeout(() => {
-      setAnswerSubmitting(false);
-    }, 9000);
+      if (isSubmittingAnswer && activeSubmitToken === tokenAtStart) {
+        setAnswerSubmitting(false);
+        const fb = document.getElementById("sonar-feedback");
+        if (fb) {
+          fb.textContent = "⚠️ Server lambat merespons. Silakan tekan SELAM / Enter lagi!";
+          fb.className = "sonar-feedback error";
+        }
+      }
+    }, 6500);
   }
 }
 
@@ -3255,72 +3774,112 @@ if (inputAnswerEl) {
   });
 }
 
-document.getElementById("form-answer").addEventListener("submit", (e) => {
-  e.preventDefault();
+function handleAnswerSubmit(e) {
+  if (e && typeof e.preventDefault === "function") e.preventDefault();
   if (isSubmittingAnswer) return;
   const inputAnswer = document.getElementById("input-answer");
+  if (!inputAnswer || inputAnswer.disabled) return;
   const raw = inputAnswer.value.trim();
   if (!raw) return;
 
   const feedback = document.getElementById("sonar-feedback");
   const wrapper = document.getElementById("input-sonar-wrapper");
 
-  if (isLocalOfflineGame) {
-    const cat = currentRoom.selectedCategories[currentRoom.currentRound - 1];
-    const match = matchLocalAnswer(cat, raw);
-    if (!match) {
-      playErrorBuzz();
-      wrapper.classList.remove("shake");
-      void wrapper.offsetWidth;
-      wrapper.classList.add("shake");
-      feedback.textContent = `❌ Sonar tidak mendeteksi "${raw}" di kategori ini. Coba istilah lain!`;
-      feedback.className = "sonar-feedback error";
-      inputAnswer.select();
-      return;
-    }
-
-    const me = currentRoom.players.find((p) => p.id === "me");
-    currentRoom.roundSubmissions["me"] = { rawInput: raw, match };
-    me.readyInRound = true;
-    lockAnswerUI(match.canonicalName, match.tier.name, me.rerollsLeft);
-    renderGameScreen(currentRoom);
-    checkLocalAllReady();
-    return;
-  }
-
-  const isPufferTurn = Boolean(
-    currentRoom && currentRoom.settings && currentRoom.settings.gameMode === "puffer"
-  );
-  const localCat = isPufferTurn
-    ? oceanWorld.pufferState && oceanWorld.pufferState.category
-      ? getLocalCategories().find((c) => c.id === oceanWorld.pufferState.category.id)
-      : null
-    : currentRoom && currentRoom.category
-    ? getLocalCategories().find((c) => c.id === currentRoom.category.id)
-    : null;
-  const knownLocally = Boolean(localCat && matchLocalAnswer(localCat, raw));
-  const submittedRound = currentRoom ? currentRoom.currentRound : 0;
-  const turnKey =
-    isPufferTurn && oceanWorld.pufferState
-      ? `${oceanWorld.pufferState.categoryNumber}:${oceanWorld.pufferState.turnCount}`
-      : "";
-  setAnswerSubmitting(true, !knownLocally);
-
-  socket.emit("round:submit", { answer: raw }, (res) => {
-    setAnswerSubmitting(false);
-    const playingEl = document.getElementById("phase-playing");
-    if (!res || !currentRoom || (playingEl && playingEl.classList.contains("hidden"))) {
-      return;
-    }
-    if (isPufferTurn) {
-      const curKey = oceanWorld.pufferState
-        ? `${oceanWorld.pufferState.categoryNumber}:${oceanWorld.pufferState.turnCount}`
-        : "";
-      if (res.valid) {
-        inputAnswer.value = "";
+  try {
+    if (isLocalOfflineGame) {
+      const cat =
+        currentRoom && currentRoom.selectedCategories
+          ? currentRoom.selectedCategories[currentRoom.currentRound - 1]
+          : null;
+      if (!cat) {
+        feedback.textContent = "⚠️ Kategori ronde belum siap. Coba lagi sebentar.";
+        feedback.className = "sonar-feedback error";
         return;
       }
-      if (curKey === turnKey) {
+      const match = matchLocalAnswer(cat, raw);
+      if (!match) {
+        playErrorBuzz();
+        wrapper.classList.remove("shake");
+        void wrapper.offsetWidth;
+        wrapper.classList.add("shake");
+        feedback.textContent = `❌ Sonar tidak mendeteksi "${raw}" di kategori ini. Coba istilah lain!`;
+        feedback.className = "sonar-feedback error";
+        inputAnswer.select();
+        return;
+      }
+
+      const me = currentRoom.players.find((p) => p.id === "me");
+      currentRoom.roundSubmissions["me"] = { rawInput: raw, match };
+      if (me) me.readyInRound = true;
+      lockAnswerUI(match.canonicalName, match.tier.name, me ? me.rerollsLeft : 0);
+      renderGameScreen(currentRoom);
+      checkLocalAllReady();
+      return;
+    }
+
+    if (!socket || !socket.connected) {
+      playErrorBuzz();
+      feedback.textContent = "⚠️ Koneksi ke server terputus — mencoba menyambung ulang...";
+      feedback.className = "sonar-feedback error";
+      if (socket && typeof socket.connect === "function") socket.connect();
+      return;
+    }
+
+    const isPufferTurn = Boolean(
+      currentRoom && currentRoom.settings && currentRoom.settings.gameMode === "puffer"
+    );
+    const localCat = isPufferTurn
+      ? oceanWorld.pufferState && oceanWorld.pufferState.category
+        ? getLocalCategories().find((c) => c.id === oceanWorld.pufferState.category.id)
+        : null
+      : currentRoom && currentRoom.category
+      ? getLocalCategories().find((c) => c.id === currentRoom.category.id)
+      : null;
+    const knownLocally = Boolean(localCat && matchLocalAnswer(localCat, raw));
+    const submittedRound = currentRoom ? currentRoom.currentRound : 0;
+    const turnKey =
+      isPufferTurn && oceanWorld.pufferState
+        ? `${oceanWorld.pufferState.categoryNumber}:${oceanWorld.pufferState.turnCount}`
+        : "";
+
+    activeSubmitToken += 1;
+    const mySubmitToken = activeSubmitToken;
+    setAnswerSubmitting(true, !knownLocally);
+
+    socket.emit("round:submit", { answer: raw }, (res) => {
+      if (mySubmitToken !== activeSubmitToken) return;
+      setAnswerSubmitting(false);
+      const playingEl = document.getElementById("phase-playing");
+      if (!res || !currentRoom || (playingEl && playingEl.classList.contains("hidden"))) {
+        return;
+      }
+      if (isPufferTurn) {
+        const curKey = oceanWorld.pufferState
+          ? `${oceanWorld.pufferState.categoryNumber}:${oceanWorld.pufferState.turnCount}`
+          : "";
+        if (res.valid) {
+          inputAnswer.value = "";
+          return;
+        }
+        if (curKey === turnKey) {
+          playErrorBuzz();
+          wrapper.classList.remove("shake");
+          void wrapper.offsetWidth;
+          wrapper.classList.add("shake");
+          feedback.textContent = `❌ ${res.message}`;
+          feedback.className = "sonar-feedback error";
+          inputAnswer.disabled = false;
+          inputAnswer.readOnly = false;
+          inputAnswer.focus();
+          inputAnswer.select();
+        }
+        return;
+      }
+
+      if (submittedRound > 0 && currentRoom.currentRound > 0 && currentRoom.currentRound !== submittedRound && !res.valid) {
+        return;
+      }
+      if (!res.valid) {
         playErrorBuzz();
         wrapper.classList.remove("shake");
         void wrapper.offsetWidth;
@@ -3331,30 +3890,33 @@ document.getElementById("form-answer").addEventListener("submit", (e) => {
         inputAnswer.readOnly = false;
         inputAnswer.focus();
         inputAnswer.select();
+        return;
       }
-      return;
-    }
-
-    if (currentRoom.currentRound !== submittedRound) {
-      return;
-    }
-    if (!res.valid) {
-      playErrorBuzz();
-      wrapper.classList.remove("shake");
-      void wrapper.offsetWidth;
-      wrapper.classList.add("shake");
-      feedback.textContent = `❌ ${res.message}`;
+      lockAnswerUI(res.canonicalName, res.tierHint, res.rerollsLeft);
+    });
+  } catch (err) {
+    console.error("[Submit] Gagal mengirim jawaban:", err);
+    setAnswerSubmitting(false);
+    if (feedback) {
+      feedback.textContent = "⚠️ Terjadi kendala saat mengirim jawaban. Coba lagi!";
       feedback.className = "sonar-feedback error";
-      inputAnswer.focus();
-      inputAnswer.select();
-      return;
     }
-    lockAnswerUI(res.canonicalName, res.tierHint, res.rerollsLeft);
+  }
+}
+
+document.getElementById("form-answer").addEventListener("submit", handleAnswerSubmit);
+if (inputAnswerEl) {
+  inputAnswerEl.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.keyCode === 13) {
+      e.preventDefault();
+      handleAnswerSubmit(e);
+    }
   });
-});
+}
 
 function lockAnswerUI(canonicalName, tierHint, rerollsLeft) {
   playDiveLock();
+  if (window.GameFX) window.GameFX.answerLocked(getScenePalette().accent);
   triggerSonarRipple("rgba(16, 185, 129, 0.55)");
   const feedback = document.getElementById("sonar-feedback");
   feedback.textContent = "";
@@ -3451,7 +4013,7 @@ const oceanWorld = {
   diveFinishTimer: null,
   lastTierSound: 0,
   lastBubbleTime: 0,
-  creatures: Array.from({ length: 48 }, (_, i) => {
+  creatures: Array.from({ length: 18 }, (_, i) => {
     const bank = [
       { minD: 20, maxD: 900, emoji: "🐠", size: 20, speed: 0.45 },
       { minD: 50, maxD: 1200, emoji: "🐢", size: 24, speed: 0.35 },
@@ -3850,9 +4412,30 @@ function drawPufferTrenchArena(oCtx, W, H, now, isPixel, isFlat) {
   const count = Math.max(1, players.length);
 
   const cx = Math.round(W * 0.5);
-  const cy = Math.round(H * 0.6);
   const rx = Math.round(Math.min(W * 0.35, 235));
-  const ry = Math.round(Math.min(H * 0.17, 114));
+  let ry = Math.round(Math.min(H * 0.17, 114));
+  let cy = Math.round(H * 0.54);
+  // Ukur tinggi aktual dock bawah (Sudah dipakai + status + timer) agar pemain terbawah tidak pernah tertutup!
+  const pCanvasEl = document.getElementById("persistent-ocean-canvas");
+  const dockEl = document.querySelector(".ocean-dock-bottom");
+  let dockTopInCanvas = (oceanWorld.visibleBottomY || H) - 175;
+  if (pCanvasEl && dockEl) {
+    const cRect = pCanvasEl.getBoundingClientRect();
+    const dRect = dockEl.getBoundingClientRect();
+    if (dRect.height > 0 && dRect.top > cRect.top + 80) {
+      dockTopInCanvas = Math.min(dockTopInCanvas, dRect.top - cRect.top);
+    }
+  }
+  const safeTop = (oceanWorld.promptBottomY ? oceanWorld.promptBottomY + 42 : 96);
+  const safeBot = dockTopInCanvas - 54; // ruang untuk nama + hati + bar timer pemain paling bawah
+  const availH = safeBot - safeTop;
+  if (availH > 72) {
+    ry = Math.round(Math.min(ry, Math.max(42, availH * 0.38)));
+    cy = Math.round(safeTop + availH * 0.5);
+  } else {
+    ry = Math.round(Math.min(ry, 48));
+    cy = Math.round(Math.max(safeTop + 34, safeBot - 44));
+  }
 
   const clockOffset = pf._clockOffset || 0;
   const dur = Math.max(1000, pf.turnDurationMs || 12000);
@@ -3870,16 +4453,57 @@ function drawPufferTrenchArena(oCtx, W, H, now, isPixel, isFlat) {
     };
   });
 
-  // Garis bidik Sonar dari Ikan Buntal ke pemain yang sedang mendapat giliran
+  // 1. Cincin Radar Palung & Sapuan Sonar (berubah merah saat bahaya)
+  const lowPerf = Boolean(window.Perf && window.Perf.isLow());
+  oCtx.save();
+  oCtx.strokeStyle = isDanger ? "rgba(244, 63, 94, 0.34)" : "rgba(56, 189, 248, 0.2)";
+  oCtx.lineWidth = isPixel ? 2 : 1.5;
+  oCtx.beginPath();
+  oCtx.ellipse(cx, cy, rx + 26, ry + 18, 0, 0, Math.PI * 2);
+  oCtx.stroke();
+  if (!lowPerf) {
+    oCtx.strokeStyle = isDanger ? "rgba(244, 63, 94, 0.18)" : "rgba(56, 189, 248, 0.1)";
+    oCtx.setLineDash([4, 8]);
+    oCtx.beginPath();
+    oCtx.ellipse(cx, cy, rx * 0.62, ry * 0.62, 0, 0, Math.PI * 2);
+    oCtx.stroke();
+    oCtx.setLineDash([]);
+    // Sapuan radar berputar
+    const swAng = (now * (isDanger ? 0.0028 : 0.0012)) % (Math.PI * 2);
+    oCtx.strokeStyle = isDanger ? "rgba(244, 63, 94, 0.42)" : "rgba(34, 211, 238, 0.25)";
+    oCtx.lineWidth = 2;
+    oCtx.beginPath();
+    oCtx.moveTo(cx, cy);
+    oCtx.lineTo(cx + Math.cos(swAng) * (rx + 24), cy + Math.sin(swAng) * (ry + 16));
+    oCtx.stroke();
+  }
+  oCtx.restore();
+
+  // Garis bidik Sonar dari Suar Palung ke pemain yang sedang mendapat giliran
   const activeCoord = coords.find((c) => c.player.id === pf.turnPlayerId && !c.player.eliminated);
   if (activeCoord) {
     oCtx.save();
-    oCtx.strokeStyle = isDanger ? "rgba(244, 63, 94, 0.72)" : "rgba(250, 204, 21, 0.58)";
-    oCtx.lineWidth = isPixel ? 3 : 2;
-    oCtx.setLineDash([6, 6]);
+    oCtx.strokeStyle = isDanger ? "rgba(244, 63, 94, 0.84)" : "rgba(250, 204, 21, 0.65)";
+    oCtx.lineWidth = isPixel ? 3 : 2.2;
+    oCtx.setLineDash([7, 6]);
+    oCtx.lineDashOffset = -(now * (isDanger ? 0.08 : 0.035));
     oCtx.beginPath();
     oCtx.moveTo(cx, cy);
     oCtx.lineTo(activeCoord.x, activeCoord.y);
+    oCtx.stroke();
+    oCtx.restore();
+  }
+
+  // Aura gelombang tekanan dari Suar Palung hanya berdenyut jika KITA yang sedang ditarget hiu
+  const myIdNow = isLocalOfflineGame ? "me" : socket ? socket.id : "me";
+  const isMeTargeted = pf.turnPlayerId === myIdNow;
+  if (isDanger && isMeTargeted && !lowPerf) {
+    const pWave = (now * 0.0022) % 1;
+    oCtx.save();
+    oCtx.strokeStyle = `rgba(244, 63, 94, ${(1 - pWave) * 0.65})`;
+    oCtx.lineWidth = 2.5;
+    oCtx.beginPath();
+    oCtx.arc(cx, cy, 22 + pWave * 58, 0, Math.PI * 2);
     oCtx.stroke();
     oCtx.restore();
   }
@@ -4019,97 +4643,251 @@ function drawPufferTrenchArena(oCtx, W, H, now, isPixel, isFlat) {
     oCtx.restore();
   });
 
-  // Ikan Buntal Palung Menggembung di Tengah Arena
+  // Suar Sonar & Pusaran Palung Megalodon di Tengah Arena (menggantikan Ikan Buntal)
   oCtx.save();
-  const shakeX = isDanger ? Math.sin(now * 0.06) * 3 : 0;
-  const shakeY = isDanger ? Math.cos(now * 0.08) * 2 : Math.sin(now * 0.004) * 3;
-  const puffScale = 0.95 + usedRatio * 0.52;
-  oCtx.translate(Math.round(cx + shakeX), Math.round(cy + shakeY));
-  oCtx.scale(puffScale, puffScale);
-
-  const puffColor = usedRatio > 0.72 ? "#f43f5e" : usedRatio > 0.45 ? "#fb923c" : "#facc15";
-  const puffBelly = usedRatio > 0.72 ? "#fecdd3" : "#fef08a";
+  const coreShakeX = isDanger ? Math.sin(now * 0.06) * 2.5 : 0;
+  const coreShakeY = isDanger ? Math.cos(now * 0.08) * 2 : Math.sin(now * 0.003) * 2;
+  const coreColor = usedRatio > 0.72 ? "#f43f5e" : usedRatio > 0.45 ? "#fb923c" : "#38bdf8";
+  const corePulse = 1 + Math.sin(now * (isDanger ? 0.014 : 0.005)) * 0.08;
+  oCtx.translate(Math.round(cx + coreShakeX), Math.round(cy + coreShakeY));
 
   if (isPixel) {
     const p = 3;
-    const ppx = (gx, gy, gw, gh, c) => {
-      oCtx.fillStyle = c;
-      oCtx.fillRect(gx * p, gy * p, gw * p, gh * p);
-    };
-    // Duri pixel Ikan Buntal
-    ppx(-1, -9, 2, 2, "#fbbf24");
-    ppx(-1, 7, 2, 2, "#fbbf24");
-    ppx(-9, -1, 2, 2, "#fbbf24");
-    ppx(7, -1, 2, 2, "#fbbf24");
-    ppx(-7, -7, 2, 2, "#fbbf24");
-    ppx(5, -7, 2, 2, "#fbbf24");
-    ppx(-7, 5, 2, 2, "#fbbf24");
-    ppx(5, 5, 2, 2, "#fbbf24");
-    // Badan Pixel
-    ppx(-6, -6, 12, 12, "#020813");
-    ppx(-5, -5, 10, 10, puffColor);
-    ppx(-3, 0, 6, 4, puffBelly);
-    // Sirip samping
-    ppx(-8, -2, 2, 4, "#fb923c");
-    ppx(6, -2, 2, 4, "#fb923c");
-    // Mata hitam besar & mulut kaget
-    ppx(-4, -3, 2, 2, "#020813");
-    ppx(2, -3, 2, 2, "#020813");
-    ppx(-1, 1, 2, 2, "#020813");
+    oCtx.fillStyle = "#020813";
+    oCtx.fillRect(-7 * p, -7 * p, 14 * p, 14 * p);
+    oCtx.strokeStyle = coreColor;
+    oCtx.lineWidth = 3;
+    oCtx.strokeRect(-7 * p, -7 * p, 14 * p, 14 * p);
+    oCtx.fillStyle = coreColor;
+    oCtx.fillRect(-3 * p, -3 * p, 6 * p, 6 * p);
+    oCtx.fillStyle = "#fff";
+    oCtx.fillRect(-p, -p, 2 * p, 2 * p);
   } else {
-    // Duri vektor
-    oCtx.fillStyle = "#fde047";
-    for (let s = 0; s < 10; s++) {
-      const sa = (s / 10) * Math.PI * 2 + now * 0.0005;
-      oCtx.beginPath();
-      oCtx.moveTo(Math.cos(sa - 0.14) * 20, Math.sin(sa - 0.14) * 20);
-      oCtx.lineTo(Math.cos(sa) * 30, Math.sin(sa) * 30);
-      oCtx.lineTo(Math.cos(sa + 0.14) * 20, Math.sin(sa + 0.14) * 20);
-      oCtx.closePath();
-      oCtx.fill();
-    }
-    if (!isFlat) {
-      oCtx.shadowColor = puffColor;
-      oCtx.shadowBlur = 16;
-    }
-    oCtx.fillStyle = puffColor;
+    // Pusaran palung gelap
+    oCtx.fillStyle = "rgba(2, 8, 20, 0.88)";
     oCtx.beginPath();
-    oCtx.arc(0, 0, 22, 0, Math.PI * 2);
+    oCtx.arc(0, 0, 26, 0, Math.PI * 2);
+    oCtx.fill();
+
+    // Cincin luar + busur pengukur bahaya
+    oCtx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+    oCtx.lineWidth = 3;
+    oCtx.beginPath();
+    oCtx.arc(0, 0, 26, 0, Math.PI * 2);
+    oCtx.stroke();
+
+    oCtx.strokeStyle = coreColor;
+    oCtx.lineWidth = 3.5;
+    oCtx.beginPath();
+    oCtx.arc(0, 0, 26, -Math.PI * 0.5, -Math.PI * 0.5 + usedRatio * Math.PI * 2);
+    oCtx.stroke();
+
+    // Inti Suar Sonar (berdenyut makin merah saat Megalodon siap menerkam)
+    if (!isFlat && !lowPerf) {
+      oCtx.shadowColor = coreColor;
+      oCtx.shadowBlur = isDanger ? 22 : 12;
+    }
+    oCtx.fillStyle = coreColor;
+    oCtx.beginPath();
+    oCtx.arc(0, 0, 10 * corePulse, 0, Math.PI * 2);
     oCtx.fill();
     oCtx.shadowBlur = 0;
-    oCtx.fillStyle = puffBelly;
-    oCtx.beginPath();
-    oCtx.ellipse(0, 8, 13, 8, 0, 0, Math.PI * 2);
-    oCtx.fill();
+
+    // Siluet sirip kecil di tengah suar
     oCtx.fillStyle = "#020813";
     oCtx.beginPath();
-    oCtx.arc(-8, -5, 3.2, 0, Math.PI * 2);
-    oCtx.arc(8, -5, 3.2, 0, Math.PI * 2);
-    oCtx.fill();
-    oCtx.beginPath();
-    oCtx.arc(0, 4, 3, 0, Math.PI * 2);
+    oCtx.moveTo(-5, 4);
+    oCtx.quadraticCurveTo(-2, -7, 5, -6);
+    oCtx.quadraticCurveTo(2, 0, 5, 4);
+    oCtx.closePath();
     oCtx.fill();
   }
   oCtx.restore();
 
-  // Animasi Ledakan saat waktu habis
-  if (oceanWorld.pufferExplodeAt && now - oceanWorld.pufferExplodeAt < 1300) {
-    const expProg = (now - oceanWorld.pufferExplodeAt) / 1300;
-    const victimCoord = coords.find((c) => c.player.id === oceanWorld.pufferExplodeTarget);
-    const tx = victimCoord ? victimCoord.x : cx;
-    const ty = victimCoord ? victimCoord.y : cy;
-    oCtx.save();
-    oCtx.strokeStyle = `rgba(244, 63, 94, ${1 - expProg})`;
-    oCtx.lineWidth = 4;
-    oCtx.beginPath();
-    oCtx.arc(tx, ty, 18 + expProg * 54, 0, Math.PI * 2);
-    oCtx.stroke();
-    oCtx.font = "28px sans-serif";
-    oCtx.textAlign = "center";
-    oCtx.textBaseline = "middle";
-    oCtx.fillText("💥", tx, ty - 14);
-    oCtx.restore();
+  // SATU Megalodon Berkelanjutan: Mengitari Arena -> Menerjang Korban -> Kembali ke Orbit
+  if (!oceanWorld.arenaShark) {
+    oceanWorld.arenaShark = {
+      ang: 0,
+      lastNow: now,
+      x: cx + rx + 40,
+      y: cy,
+      heading: Math.PI * 0.5,
+      strikeAt: 0,
+      sx: cx + rx + 40,
+      sy: cy,
+      tx: cx,
+      ty: cy
+    };
   }
+  const sh = oceanWorld.arenaShark;
+  const dtSec = Math.min(0.08, Math.max(0.001, (now - sh.lastNow) / 1000));
+  sh.lastNow = now;
+
+  const isStriking = Boolean(oceanWorld.pufferExplodeAt && now - oceanWorld.pufferExplodeAt < 1350);
+  const orbitRx = rx + (isDanger ? 20 : 42);
+  const orbitRy = ry + (isDanger ? 16 : 30);
+  let sharkScale = isDanger ? 0.78 : 0.68;
+  let sharkAlpha = isDanger ? 0.94 : 0.82;
+  let showTeeth = isDanger;
+  let tailSpeed = isDanger ? 0.022 : 0.011;
+
+  if (isStriking) {
+    const expProg = (now - oceanWorld.pufferExplodeAt) / 1350;
+    const victimCoord = coords.find((c) => c.player.id === oceanWorld.pufferExplodeTarget);
+    const vtx = victimCoord ? victimCoord.x : cx;
+    const vty = victimCoord ? victimCoord.y : cy;
+
+    // Snapshot posisi orbit saat ini sekali saat serangan dimulai
+    if (sh.strikeAt !== oceanWorld.pufferExplodeAt) {
+      sh.strikeAt = oceanWorld.pufferExplodeAt;
+      sh.sx = sh.x;
+      sh.sy = sh.y;
+      sh.tx = vtx;
+      sh.ty = vty;
+    }
+
+    const exitAng = Math.atan2(sh.ty - cy, sh.tx - cx) + 0.9;
+    const ex = cx + Math.cos(exitAng) * (rx + 42);
+    const ey = cy + Math.sin(exitAng) * (ry + 30);
+
+    let nx = sh.x;
+    let ny = sh.y;
+    if (expProg < 0.42) {
+      // Fase 1: Hiu yang sedang berputar langsung belok & melesat menerkam korban!
+      const p = expProg / 0.42;
+      const ease = p * p * (3 - 2 * p);
+      nx = lerpNum(sh.sx, sh.tx, ease);
+      ny = lerpNum(sh.sy, sh.ty, ease);
+      sharkScale = lerpNum(0.76, 1.04, ease);
+      sharkAlpha = 0.96;
+    } else {
+      // Fase 2: Setelah menggigit, meluncur kembali keluar ke lintasan orbit
+      const p = (expProg - 0.42) / 0.58;
+      const ease = 1 - Math.pow(1 - p, 2);
+      nx = lerpNum(sh.tx, ex, ease);
+      ny = lerpNum(sh.ty, ey, ease);
+      sh.ang = exitAng;
+      sharkScale = lerpNum(1.04, 0.68, ease);
+      sharkAlpha = lerpNum(0.96, 0.55, ease);
+    }
+
+    const dx = nx - sh.x;
+    const dy = ny - sh.y;
+    if (dx * dx + dy * dy > 0.25) {
+      sh.heading = Math.atan2(dy, dx);
+    }
+    sh.x = nx;
+    sh.y = ny;
+    showTeeth = true;
+    tailSpeed = 0.032;
+
+    // Efek benturan gigitan tepat saat rahang menyentuh korban
+    if (expProg >= 0.34) {
+      const imp = Math.min(1, (expProg - 0.34) / 0.66);
+      oCtx.save();
+      oCtx.strokeStyle = `rgba(244, 63, 94, ${1 - imp})`;
+      oCtx.lineWidth = 4;
+      oCtx.beginPath();
+      oCtx.arc(sh.tx, sh.ty, 16 + imp * 66, 0, Math.PI * 2);
+      oCtx.stroke();
+      oCtx.strokeStyle = `rgba(250, 204, 21, ${(1 - imp) * 0.85})`;
+      oCtx.lineWidth = 2;
+      oCtx.beginPath();
+      oCtx.arc(sh.tx, sh.ty, 8 + imp * 40, 0, Math.PI * 2);
+      oCtx.stroke();
+      if (imp < 0.7) {
+        oCtx.globalAlpha = 1 - imp / 0.7;
+        oCtx.font = "28px sans-serif";
+        oCtx.textAlign = "center";
+        oCtx.textBaseline = "middle";
+        oCtx.fillText("💥", sh.tx, sh.ty - 14);
+      }
+      oCtx.restore();
+    }
+  } else {
+    // Orbit berkelanjutan mengelilingi lingkaran pemain
+    sh.ang = (sh.ang + dtSec * (isDanger ? 1.55 : 0.72)) % (Math.PI * 2);
+    const targetX = cx + Math.cos(sh.ang) * orbitRx;
+    const targetY = cy + Math.sin(sh.ang) * orbitRy;
+    const prevX = sh.x;
+    const prevY = sh.y;
+    sh.x = lerpNum(sh.x, targetX, 0.18);
+    sh.y = lerpNum(sh.y, targetY, 0.18);
+    const dx = sh.x - prevX;
+    const dy = sh.y - prevY;
+    if (dx * dx + dy * dy > 0.1) {
+      sh.heading = Math.atan2(dy, dx);
+    } else {
+      sh.heading = Math.atan2(Math.cos(sh.ang) * orbitRy, -Math.sin(sh.ang) * orbitRx);
+    }
+  }
+
+  // Gambar Megalodon tunggal (kontras jelas di atas laut gelap dengan rim highlight)
+  const tailWag = Math.sin(now * tailSpeed) * 8;
+  oCtx.save();
+  oCtx.translate(Math.round(sh.x), Math.round(sh.y));
+  oCtx.rotate(sh.heading);
+  oCtx.scale(sharkScale, sharkScale);
+  oCtx.globalAlpha = sharkAlpha;
+
+  const bodyGrad = oCtx.createLinearGradient(-60, -24, 60, 18);
+  bodyGrad.addColorStop(0, isStriking ? "#334155" : "#2b3b52");
+  bodyGrad.addColorStop(0.55, isStriking ? "#475569" : "#3b4f6b");
+  bodyGrad.addColorStop(1, isStriking ? "#1e293b" : "#1f2e42");
+  oCtx.fillStyle = bodyGrad;
+  oCtx.beginPath();
+  oCtx.moveTo(64, 0);
+  oCtx.quadraticCurveTo(30, -20, -14, -17);
+  oCtx.lineTo(-28, -38); // sirip punggung
+  oCtx.quadraticCurveTo(-24, -15, -46, -9);
+  oCtx.lineTo(-76, -22 + tailWag);
+  oCtx.lineTo(-60, tailWag * 0.45);
+  oCtx.lineTo(-74, 20 + tailWag);
+  oCtx.lineTo(-44, 10);
+  oCtx.quadraticCurveTo(10, 20, 52, 10);
+  oCtx.closePath();
+  oCtx.fill();
+
+  // Garis tepi (rim light) agar siluet hiu tetap tajam & jelas di laut gelap
+  oCtx.strokeStyle = isStriking
+    ? "rgba(251, 113, 133, 0.85)"
+    : isDanger
+    ? "rgba(251, 113, 133, 0.6)"
+    : "rgba(148, 197, 232, 0.55)";
+  oCtx.lineWidth = 1.6;
+  oCtx.stroke();
+
+  // Insang gelap di sisi tubuh
+  oCtx.strokeStyle = "rgba(15, 23, 42, 0.75)";
+  oCtx.lineWidth = 1.8;
+  for (let gi = 0; gi < 3; gi++) {
+    oCtx.beginPath();
+    oCtx.moveTo(16 - gi * 6, -6);
+    oCtx.lineTo(14 - gi * 6, 7);
+    oCtx.stroke();
+  }
+
+  if (showTeeth) {
+    oCtx.fillStyle = "#f8fafc";
+    oCtx.beginPath();
+    oCtx.moveTo(38, 6);
+    oCtx.lineTo(42, 12);
+    oCtx.lineTo(46, 6);
+    oCtx.lineTo(50, 12);
+    oCtx.lineTo(54, 5);
+    oCtx.closePath();
+    oCtx.fill();
+  }
+
+  oCtx.fillStyle = isStriking || isDanger ? "#ff2e55" : "#fb7185";
+  if (!isFlat && !lowPerf) {
+    oCtx.shadowColor = "rgba(244, 63, 94, 0.9)";
+    oCtx.shadowBlur = isStriking ? 12 : 6;
+  }
+  oCtx.beginPath();
+  oCtx.arc(46, -4, isStriking ? 3.5 : 2.6, 0, Math.PI * 2);
+  oCtx.fill();
+  oCtx.restore();
 }
 
 function ensurePersistentOceanRunning() {
@@ -4118,18 +4896,12 @@ function ensurePersistentOceanRunning() {
   function tick(now) {
     oceanWorld.rafId = requestAnimationFrame(tick);
     if (!screens.game || !screens.game.classList.contains("active")) return;
-
-    const isLiteGfx = isUltraLiteGraphics();
-    if (isLiteGfx) {
-      const minStep = oceanWorld.diveActive ? 33 : 66;
-      if (now - (oceanWorld._lastLiteFrame || 0) < minStep) return;
-      oceanWorld._lastLiteFrame = now;
-    }
+    if (window.Perf && window.Perf.skipFrame(now, "game")) return;
 
     const pCanvas = document.getElementById("persistent-ocean-canvas");
     if (!pCanvas || !pCanvas.parentElement) return;
 
-    const dpr = isLiteGfx ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = window.Perf ? window.Perf.dprCap() : Math.min(window.devicePixelRatio || 1, 2);
     const rect = pCanvas.parentElement.getBoundingClientRect();
     const W = Math.max(300, Math.round(rect.width));
     const H = Math.max(340, Math.round(rect.height));
@@ -4211,15 +4983,45 @@ function ensurePersistentOceanRunning() {
     const pxPerMeter = 1.65;
     const anchorY = oceanWorld.diveActive || oceanWorld.showRevealTags ? H * 0.44 : H * 0.68;
 
-    // 1. Gradasi Air Samudra (atau transparan jika WebGL 3D/PixiJS aktif!)
+    const isKrilion = isKrilionTheme();
+    const isPalungSig = isPalungSignatureTheme();
+    const isMegalodonMode = Boolean(
+      currentRoom && currentRoom.settings && currentRoom.settings.gameMode === "puffer"
+    );
+    let megaDangerRatio = 0.12;
+    if (isMegalodonMode) {
+      if (oceanWorld.pufferState && oceanWorld.pufferState.turnDeadline) {
+        const pf = oceanWorld.pufferState;
+        const myIdNow = isLocalOfflineGame ? "me" : socket ? socket.id : "me";
+        if (pf.turnPlayerId === myIdNow) {
+          const dur = Math.max(1000, pf.turnDurationMs || 12000);
+          const rem = Math.max(0, pf.turnDeadline + (pf._clockOffset || 0) - Date.now());
+          megaDangerRatio = 1 - Math.min(1, rem / dur);
+        } else {
+          megaDangerRatio = 0.12;
+        }
+      } else if (oceanWorld.megalodonPanicStart || oceanWorld.megalodonStrikeStart) {
+        megaDangerRatio = 0.9;
+      }
+    }
     if (window.OceanFX && typeof window.OceanFX.setDepth === "function") {
       window.OceanFX.setDepth(Math.min(1, camD / 6500));
     }
-    const useWebGLBg = document.body.classList.contains("ocean-webgl-active") && !isPixel && !isFlat;
+
+    if (isPalungSig) {
+      drawPalungSignatureScene(oCtx, W, H, camD, now, pxPerMeter, Math.round(H * 0.22));
+      if (window.GameFX) {
+        window.GameFX.drawWorld(oCtx, W, H, camD, now, pxPerMeter, getScenePalette(), {
+          isMegalodon: isMegalodonMode,
+          dangerRatio: megaDangerRatio
+        });
+      }
+    } else if (isKrilion) {
+      drawKrilionOceanScene(oCtx, W, H, camD, now, pxPerMeter, Math.round(H * 0.22));
+    } else {
+    // 1. Gradasi Air Samudra (Canvas Klasik)
     const cols = getOceanColorsAtDepth(camD);
-    if (useWebGLBg) {
-      oCtx.clearRect(0, 0, W, H);
-    } else if (isPixel) {
+    if (isPixel) {
       const bandCount = 14;
       const bandH = Math.ceil(H / bandCount);
       for (let b = 0; b < bandCount; b++) {
@@ -4331,32 +5133,16 @@ function ensurePersistentOceanRunning() {
       oCtx.restore();
     }
 
-    // 2C. Partikel Plankton
+    // 2C. Partikel Plankton (kecil 1x1px & melayang acak pelan untuk semua tema)
     if (!isFlat) {
       oCtx.save();
-      for (let i = 0; i < 24; i++) {
-        const px = ((Math.sin(i * 78.233 + now * 0.00018) * 0.5 + 0.5) * W);
-        const py = (((i * 97 + camD * 0.65 - now * 0.018) % H) + H) % H;
-        const pulse = 0.45 + 0.55 * Math.sin(now * 0.003 + i * 1.7);
-        const bioPalette = ["34, 211, 238", "52, 211, 153", "167, 139, 250"];
-        const rgb = bioPalette[i % bioPalette.length];
-        if (isPixel) {
-          const rx = Math.round(px / 2) * 2;
-          const ry = Math.round(py / 2) * 2;
-          oCtx.fillStyle = `rgba(${rgb}, ${0.2 * pulse})`;
-          oCtx.fillRect(rx - 2, ry - 2, 6, 6);
-          oCtx.fillStyle = `rgba(${rgb}, ${0.75 * pulse})`;
-          oCtx.fillRect(rx, ry, 2, 2);
-        } else {
-          oCtx.beginPath();
-          oCtx.arc(px, py, 3.8, 0, Math.PI * 2);
-          oCtx.fillStyle = `rgba(${rgb}, ${0.14 * pulse})`;
-          oCtx.fill();
-          oCtx.beginPath();
-          oCtx.arc(px, py, 1.5, 0, Math.PI * 2);
-          oCtx.fillStyle = `rgba(${rgb}, ${0.62 * pulse})`;
-          oCtx.fill();
-        }
+      for (let i = 0; i < 10; i++) {
+        const baseX = (Math.sin(i * 47.13) * 0.5 + 0.5) * W;
+        const baseY = (((i * 83 + camD * 0.65) % H) + H) % H;
+        const px = Math.round((baseX + Math.sin(now * 0.00028 + i * 2.1) * 14 + W) % W);
+        const py = Math.round((baseY + Math.cos(now * 0.00024 + i * 1.7) * 12 + H) % H);
+        oCtx.fillStyle = `rgba(226, 232, 240, ${0.18 + (i % 4) * 0.07})`;
+        oCtx.fillRect(px, py, 1, 1);
       }
       oCtx.restore();
     }
@@ -4447,17 +5233,33 @@ function ensurePersistentOceanRunning() {
       oCtx.stroke();
       oCtx.restore();
     }
+    } // end if (!isKrilion)
 
-    // 4A. Pertanyaan Sonar Menyatu di Dalam Laut (Holo-Buoy / Kapsul Radar di belakang kapal selam)
+    // 4A. Pertanyaan Sonar Menyatu di Dalam Laut (muncul halus SETELAH intro ronde selesai)
     const phasePlayingEl = document.getElementById("phase-playing");
     const isPlayingVisible = phasePlayingEl && !phasePlayingEl.classList.contains("hidden");
-    if (isPlayingVisible && !oceanWorld.diveActive && !oceanWorld.rarestBanner && oceanWorld.currentPrompt) {
+    const isRoundIntroActive = Boolean(
+      window.GameFX && typeof window.GameFX.isIntroActive === "function" && window.GameFX.isIntroActive()
+    );
+    if (
+      isPlayingVisible &&
+      !isRoundIntroActive &&
+      !oceanWorld.diveActive &&
+      !oceanWorld.rarestBanner &&
+      oceanWorld.currentPrompt
+    ) {
       const pr = oceanWorld.currentPrompt;
       const swayY = Math.sin(now * 0.0014) * 3;
       const fontSize = W < 480 ? 17 : 21;
       const maxPromptW = Math.min(W - 76, 480);
 
       oCtx.save();
+      if (window.GameFX && typeof window.GameFX.getIntroEnd === "function") {
+        const sinceIntro = now - window.GameFX.getIntroEnd();
+        if (sinceIntro >= 0 && sinceIntro < 300) {
+          oCtx.globalAlpha = sinceIntro / 300;
+        }
+      }
       oCtx.font = isPixel
         ? `700 ${fontSize}px 'Pixelify Sans', 'Silkscreen', monospace`
         : `800 ${fontSize}px Outfit, sans-serif`;
@@ -4495,11 +5297,13 @@ function ensurePersistentOceanRunning() {
         visibleH < H - 80 ||
         (document.activeElement && document.activeElement.id === "input-answer" && W <= 768);
       const defaultCenterY = Math.max(88 + boxH * 0.5, Math.min(H * 0.28, anchorY - 92));
-      const compactCenterY =
-        visibleTopInCanvas +
-        Math.min(visibleH - boxH * 0.5 - 78, Math.max(boxH * 0.5 + 14, visibleH * 0.28));
+      const isPufferActive = Boolean(oceanWorld.pufferState);
+      const compactCenterY = isPufferActive
+        ? visibleTopInCanvas + boxH * 0.5 + 8
+        : visibleTopInCanvas +
+          Math.min(visibleH - boxH * 0.5 - 78, Math.max(boxH * 0.5 + 14, visibleH * 0.28));
       const targetPromptY = isKeyboardCompact
-        ? Math.max(visibleTopInCanvas + boxH * 0.5 + 12, compactCenterY)
+        ? Math.max(visibleTopInCanvas + boxH * 0.5 + 8, compactCenterY)
         : defaultCenterY;
       oceanWorld.promptY =
         oceanWorld.promptY == null ? targetPromptY : lerpNum(oceanWorld.promptY, targetPromptY, 0.2);
@@ -4508,6 +5312,8 @@ function ensurePersistentOceanRunning() {
       const ry = Math.round(boxH * 0.5);
       const fx = centerX - rx;
       const fy = centerY - ry;
+      oceanWorld.promptBottomY = fy + boxH;
+      oceanWorld.visibleBottomY = visibleBottomInCanvas;
 
       if (isPixel) {
         // Bingkai Tablet Soal 16-Bit RPG / Sonar Pixel
@@ -4797,26 +5603,28 @@ function ensurePersistentOceanRunning() {
       return;
     }
 
-    // 5. Biota Laut Melintas di Air
-    oceanWorld.creatures.forEach((c) => {
-      c.xNorm += c.speed;
-      if (c.xNorm < 0.06) c.xNorm = 0.88;
-      if (c.xNorm > 0.88) c.xNorm = 0.06;
-      const cy = anchorY + (c.depth - camD) * pxPerMeter;
-      if (cy > 45 && cy < H - 25) {
-        oCtx.save();
-        if (c.glow || camD > 1200) {
-          oCtx.shadowColor = c.glow || "#38bdf8";
-          oCtx.shadowBlur = 12;
+    // 5. Biota Laut Melintas di Air (dihilangkan pada Mode Teror Megalodon agar fokus ke predator!)
+    if (!isMegalodonMode) {
+      oceanWorld.creatures.forEach((c) => {
+        c.xNorm += c.speed;
+        if (c.xNorm < 0.06) c.xNorm = 0.88;
+        if (c.xNorm > 0.88) c.xNorm = 0.06;
+        const cy = anchorY + (c.depth - camD) * pxPerMeter;
+        if (cy > 45 && cy < H - 25) {
+          oCtx.save();
+          if (c.glow || camD > 1200) {
+            oCtx.shadowColor = c.glow || "#38bdf8";
+            oCtx.shadowBlur = 12;
+          }
+          oCtx.globalAlpha = oceanWorld.diveActive ? 0.88 : 0.45;
+          oCtx.font = `${c.size}px sans-serif`;
+          oCtx.textAlign = "center";
+          oCtx.textBaseline = "middle";
+          oCtx.fillText(c.emoji, c.xNorm * W, cy);
+          oCtx.restore();
         }
-        oCtx.globalAlpha = oceanWorld.diveActive ? 0.88 : 0.45;
-        oCtx.font = `${c.size}px sans-serif`;
-        oCtx.textAlign = "center";
-        oCtx.textBaseline = "middle";
-        oCtx.fillText(c.emoji, c.xNorm * W, cy);
-        oCtx.restore();
-      }
-    });
+      });
+    }
 
     // 6. Partikel Salju Laut & Gelembung Naik
     oceanWorld.particles.forEach((p) => {
@@ -5148,15 +5956,23 @@ function ensurePersistentOceanRunning() {
               if (!oceanWorld.megalodonHitTriggered) {
                 oceanWorld.megalodonHitTriggered = true;
                 oceanWorld.shakeUntil = now + 480;
+                if (window.GameFX && typeof window.GameFX.megalodonStrike === "function") {
+                  window.GameFX.megalodonStrike("🦈 SERANGAN MEGALODON!");
+                }
                 triggerHaptic([90, 40, 120, 40, 70]);
                 playSonarPing(130, 0.25);
               }
               const impactAlpha = 1 - distToVictim / 90;
               oCtx.save();
-              oCtx.strokeStyle = `rgba(251, 113, 133, ${impactAlpha * 0.8})`;
+              oCtx.strokeStyle = `rgba(251, 113, 133, ${impactAlpha * 0.85})`;
               oCtx.lineWidth = 3;
               oCtx.beginPath();
-              oCtx.arc(vx, vy, 28 + (1 - impactAlpha) * 28, 0, Math.PI * 2);
+              oCtx.arc(vx, vy, 28 + (1 - impactAlpha) * 34, 0, Math.PI * 2);
+              oCtx.stroke();
+              oCtx.strokeStyle = `rgba(250, 204, 21, ${impactAlpha * 0.6})`;
+              oCtx.lineWidth = 1.8;
+              oCtx.beginPath();
+              oCtx.arc(vx, vy, 16 + (1 - impactAlpha) * 20, 0, Math.PI * 2);
               oCtx.stroke();
               oCtx.font = "22px sans-serif";
               oCtx.textAlign = "center";
@@ -5321,6 +6137,7 @@ function handleRoundRevealUI(payload) {
   }
   setBgmMood("calm");
   setAnswerSubmitting(false);
+  if (window.GameFX) window.GameFX.setPressure(99);
   if (typeof oceanWorld !== "undefined") {
     oceanWorld.pufferVictimId = payload.pufferEvent ? payload.pufferEvent.victimId : null;
     oceanWorld.megalodonStrikeStart = payload.pufferEvent ? performance.now() : null;
@@ -5358,6 +6175,7 @@ function handleRoundRevealUI(payload) {
     const myResult = payload.results.find((r) => r.playerId === myId) || payload.results[0];
     if (myResult) {
       playRevealFanfare(myResult.tier.id, myResult.isCollision);
+      if (window.GameFX) window.GameFX.roundResult(myResult, () => { oceanWorld.shakeUntil = performance.now() + 520; });
       triggerSonarRipple(myResult.tier.color || "rgba(56, 189, 248, 0.5)");
     }
 
@@ -5365,7 +6183,7 @@ function handleRoundRevealUI(payload) {
     listEl.innerHTML = payload.results
       .map(
         (r) => `
-      <div class="reveal-row" style="border-left-color: ${r.tier.color}">
+      <div class="reveal-row" data-gain="${r.depthGained}" style="border-left-color: ${r.tier.color}">
         <div class="reveal-player-col">
           <span style="font-size:1.55rem;">${r.playerAvatar}</span>
           <div>
@@ -5401,6 +6219,7 @@ function handleRoundRevealUI(payload) {
     `
       )
       .join("");
+    if (window.GameFX) window.GameFX.animateReveal(listEl);
 
     if (payload.rarestGuessed) {
       const shortTitle = `${payload.rarestGuessed.canonicalName} ditemukan oleh ${payload.rarestGuessed.finderName}`;
@@ -5564,7 +6383,7 @@ function renderDiveProfileChart(payload) {
     return;
   }
 
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = window.Perf ? window.Perf.dprCap() : Math.min(window.devicePixelRatio || 1, 2);
   const rect = chartCanvas.parentElement.getBoundingClientRect();
   const W = Math.max(300, Math.round(rect.width));
   const H = Math.max(220, Math.round(rect.height));
@@ -5716,9 +6535,10 @@ function generateSharePosterBlob(payload, me, myRank) {
 
     // 1. Latar Samudra Dalam
     const grad = pCtx.createLinearGradient(0, 0, 0, 900);
-    grad.addColorStop(0, "#0369a1");
-    grad.addColorStop(0.45, "#081c3a");
-    grad.addColorStop(1, "#020617");
+    const _pp = getScenePalette().poster;
+    grad.addColorStop(0, _pp[0]);
+    grad.addColorStop(0.45, _pp[1]);
+    grad.addColorStop(1, _pp[2]);
     pCtx.fillStyle = grad;
     pCtx.fillRect(0, 0, 720, 900);
 
@@ -5826,7 +6646,7 @@ function generateSharePosterBlob(payload, me, myRank) {
     // Footer CTA
     pCtx.fillStyle = "#7dd3fc";
     pCtx.font = "700 20px Outfit, sans-serif";
-    pCtx.fillText("Adu wawasan langka di palung-io.onrender.com", 360, 810);
+    pCtx.fillText("Adu wawasan langka di palung.weravens.com", 360, 810);
 
     pCanvas.toBlob((blob) => resolve(blob), "image/png");
   });
@@ -5853,7 +6673,7 @@ function handleGameOverUI(payload) {
     : payload.gameMode === "tide"
     ? "🌊 ARUS PASANG SELESAI!"
     : isPuffer
-    ? "🐡 ESTAFET PALUNG (SURVIVAL) SELESAI!"
+    ? "🦈 TEROR MEGALODON SELESAI!"
     : "🏁 EKSPEDISI SELESAI!";
 
   if (isCoop) {
@@ -5952,7 +6772,7 @@ function handleGameOverUI(payload) {
       me.bestAnswer
         ? `💎 Temuan Terlangka: ${me.bestAnswer.answerName} (+${formatMeters(me.bestAnswer.depthGained)})`
         : `💎 Siap menyelam lebih dalam!`,
-      `Main gratis di https://palung-io.onrender.com`
+      `Main gratis di https://palung.weravens.com`
     ];
     document.getElementById("share-text-box").textContent = shareLines.join("\n");
   }

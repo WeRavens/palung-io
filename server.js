@@ -1,4 +1,4 @@
-﻿const express = require("express");
+const express = require("express");
 const http = require("http");
 const path = require("path");
 const fs = require("fs");
@@ -49,8 +49,37 @@ const io = new Server(server, {
   cors: { origin: "*" }
 });
 
-app.use(express.json());
-app.use(express.static(path.join(__dirname, "public")));
+app.use(express.json({ limit: "10mb" }));
+// Kompresi gzip untuk aset statis (mempercepat start di HP/jaringan lemah), di-cache di memori
+const zlib = require("zlib");
+const PUBLIC_DIR = path.join(__dirname, "public");
+const GZIP_TYPES = { ".js": "application/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".html": "text/html; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml" };
+const gzipCache = new Map();
+app.use((req, res, next) => {
+  try {
+    if (req.method !== "GET" || !/\bgzip\b/.test(req.headers["accept-encoding"] || "")) return next();
+    const rel = req.path === "/" ? "/index.html" : decodeURIComponent(req.path);
+    const type = GZIP_TYPES[path.extname(rel).toLowerCase()];
+    if (!type) return next();
+    const file = path.join(PUBLIC_DIR, rel);
+    if (!file.startsWith(PUBLIC_DIR)) return next();
+    const st = fs.statSync(file);
+    if (!st.isFile()) return next();
+    const etag = `"${st.size}-${Math.round(st.mtimeMs)}-gz"`;
+    res.set({ ETag: etag, "Cache-Control": "public, max-age=0, must-revalidate", Vary: "Accept-Encoding" });
+    if (req.headers["if-none-match"] === etag) return res.status(304).end();
+    let entry = gzipCache.get(file);
+    if (!entry || entry.etag !== etag) {
+      entry = { etag, buf: zlib.gzipSync(fs.readFileSync(file), { level: 6 }) };
+      gzipCache.set(file, entry);
+    }
+    res.set({ "Content-Type": type, "Content-Encoding": "gzip", "Content-Length": entry.buf.length });
+    return res.end(entry.buf);
+  } catch (e) {
+    return next();
+  }
+});
+app.use(express.static(PUBLIC_DIR));
 
 // Penyimpanan Statistik Kelangkaan Dinamis & Leaderboard Harian (Turso Cloud + SQLite / JSON fallback)
 const storage = require("./storage");
@@ -99,6 +128,7 @@ function sanitizeCategoryPresentation(cat) {
 
 function getAllCategories(lang = null) {
   const custom = runtimeData.customCategories || [];
+  const deletedSet = new Set(Array.isArray(runtimeData.deletedCategoryIds) ? runtimeData.deletedCategoryIds : []);
   let list;
   if (lang === "en") {
     list = [...CATEGORIES_EN, ...custom.filter((c) => c.lang === "en")];
@@ -107,7 +137,7 @@ function getAllCategories(lang = null) {
   } else {
     list = [...CATEGORIES, ...CATEGORIES_EN, ...custom];
   }
-  return list.map(sanitizeCategoryPresentation);
+  return list.filter((c) => c && !deletedSet.has(String(c.id))).map(sanitizeCategoryPresentation);
 }
 
 function isWorkshopCategory(c) {
@@ -2048,6 +2078,10 @@ io.on("connection", (socket) => {
     if (Array.isArray(newSettings.pinnedCategoryIds)) {
       room.settings.pinnedCategoryIds = sanitizePinnedCategoryIds(newSettings.pinnedCategoryIds);
     }
+    if (typeof newSettings.isPublic === "boolean") {
+      room.isPublic = newSettings.isPublic;
+      io.emit("public:rooms:update", getPublicRoomsList());
+    }
     if (typeof newSettings.collisionRule === "boolean") {
       room.settings.collisionRule = newSettings.collisionRule;
     }
@@ -2099,6 +2133,23 @@ io.on("connection", (socket) => {
 
     room.players = room.players.filter((p) => !(p.isBot && p.id === botId));
     broadcastRoomUpdate(room);
+  });
+
+  socket.on("room:kick", ({ playerId }) => {
+    if (!currentRoomCode || !playerId) return;
+    const room = rooms.get(currentRoomCode);
+    if (!room || room.hostId !== socket.id || room.state !== "LOBBY") return;
+    const target = room.players.find((p) => !p.isBot && p.id === playerId && p.id !== room.hostId);
+    if (!target) return;
+
+    room.players = room.players.filter((p) => p.id !== target.id);
+    const targetSock = io.sockets.sockets.get(target.id);
+    if (targetSock) {
+      targetSock.leave(room.code);
+      targetSock.emit("room:kicked", { reason: `Kamu dikeluarkan dari room ${room.code} oleh Host.` });
+    }
+    broadcastRoomUpdate(room);
+    io.emit("public:rooms:update", getPublicRoomsList());
   });
 
   // 6. Mulai Permainan (Hanya Host!) & Tombol Siap/Ready + Chat Ephemeral di Lobby
@@ -2221,6 +2272,8 @@ io.on("connection", (socket) => {
       let aiError = false;
 
       if (!match && ai.isEnabled() && (answer || "").trim().length >= 2) {
+        const aiReqId = Date.now() + Math.random();
+        player.aiCheckToken = aiReqId;
         player.isCheckingAi = true;
         const remMs = Math.max(0, (room.puffer.turnDeadline || 0) - Date.now());
         try {
@@ -2254,7 +2307,9 @@ io.on("connection", (socket) => {
         } catch (err) {
           aiError = true;
         } finally {
-          player.isCheckingAi = false;
+          if (player.aiCheckToken === aiReqId) {
+            player.isCheckingAi = false;
+          }
         }
       }
 
@@ -2298,6 +2353,8 @@ io.on("connection", (socket) => {
     let aiError = false;
 
     if (!match && ai.isEnabled() && (answer || "").trim().length >= 2) {
+      const aiReqId = Date.now() + Math.random();
+      player.aiCheckToken = aiReqId;
       player.isCheckingAi = true;
       const remainingMs = Math.max(0, (room.roundDeadline || 0) - Date.now());
       const aiTimeoutMs = Math.max(2500, Math.min(6000, remainingMs + 2500));
@@ -2331,7 +2388,7 @@ io.on("connection", (socket) => {
         aiError = true;
         console.warn("[AI] Gagal memvalidasi jawaban:", err.message);
       } finally {
-        if (room.currentRound === submittedRound) {
+        if (player.aiCheckToken === aiReqId) {
           player.isCheckingAi = false;
         }
       }
@@ -2551,6 +2608,371 @@ io.on("connection", (socket) => {
   socket.on("disconnect", () => {
     leaveCurrentRoom(true);
   });
+});
+
+// ============================================================================
+// ADMIN PEMBUAT SOAL TERPISAH (/admin-soal.html) — DILINDUNGI PIN
+// ============================================================================
+const ADMIN_SOAL_PIN = String(process.env.ADMIN_KEY || "palung2026").trim();
+
+function requireAdminPin(req, res, next) {
+  const pin = String(req.headers["x-admin-pin"] || (req.body && req.body.pin) || "").trim();
+  if (!pin || pin !== ADMIN_SOAL_PIN) {
+    return res.status(401).json({ success: false, message: "PIN Admin salah atau belum diisi." });
+  }
+  return next();
+}
+
+function parseAdminAnswers(rawText) {
+  const tokens = String(rawText || "")
+    .split(/[,\n\r]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const seen = new Set();
+  const parsed = [];
+  for (const tok of tokens) {
+    let name = tok;
+    let customScore = null;
+    const colonIdx = tok.lastIndexOf(":");
+    if (colonIdx > 0) {
+      const maybeNum = Number(tok.slice(colonIdx + 1).trim());
+      if (Number.isFinite(maybeNum) && maybeNum >= 1 && maybeNum <= 100) {
+        name = tok.slice(0, colonIdx).trim();
+        customScore = Math.round(maybeNum);
+      }
+    }
+    const norm = normalizeText(name);
+    if (!norm || norm.length < 1 || seen.has(norm)) continue;
+    seen.add(norm);
+    parsed.push({ name, customScore });
+  }
+  const total = Math.max(1, parsed.length);
+  return parsed.map((item, idx) => {
+    // Jika tidak diberi :skor, distribusikan merata dari 15 (umum) sampai 95 (legenda)
+    const autoScore = total === 1 ? 50 : Math.round(15 + (idx / (total - 1)) * 80);
+    return {
+      name: item.name,
+      aliases: [],
+      score: item.customScore != null ? item.customScore : autoScore,
+      fact: ""
+    };
+  });
+}
+
+app.post("/api/admin/soal/auth", (req, res) => {
+  const pin = String((req.body && req.body.pin) || req.headers["x-admin-pin"] || "").trim();
+  if (pin !== ADMIN_SOAL_PIN) {
+    return res.status(401).json({ success: false, message: "PIN salah!" });
+  }
+  return res.json({ success: true });
+});
+
+const DEFAULT_THEMES = [
+  { id: "sains", label: "🧬 Sains & Alam", builtin: true },
+  { id: "nusantara", label: "🇮🇩 Nusantara", builtin: true },
+  { id: "geografi", label: "🗺️ Geografi Dunia", builtin: true },
+  { id: "umum", label: "💡 Umum & Tech", builtin: true }
+];
+
+function getAllThemes() {
+  const custom = Array.isArray(runtimeData.customThemes) ? runtimeData.customThemes : [];
+  return [...DEFAULT_THEMES, ...custom.map((t) => ({ id: t.id, label: t.label, builtin: false }))];
+}
+
+app.get("/api/admin/soal", requireAdminPin, (req, res) => {
+  const all = getAllCategories();
+  const totalAnswers = all.reduce((acc, c) => acc + (Array.isArray(c.answers) ? c.answers.length : 0), 0);
+  const customIds = new Set((runtimeData.customCategories || []).map((c) => String(c.id)));
+  const categories = all
+    .map((c) => ({
+      ...c,
+      origin: c.source === "official-admin" ? "admin" : customIds.has(String(c.id)) ? "workshop" : "builtin"
+    }))
+    .reverse();
+  const adminCount = categories.filter((c) => c.origin === "admin").length;
+  res.json({
+    success: true,
+    stats: {
+      totalCategories: all.length,
+      totalAnswers,
+      adminCount
+    },
+    themes: getAllThemes(),
+    categories
+  });
+});
+
+app.post("/api/admin/themes", requireAdminPin, (req, res) => {
+  const rawLabel = String((req.body && req.body.label) || "").trim();
+  const rawId = String((req.body && req.body.id) || rawLabel)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 28);
+  if (!rawLabel || rawLabel.length < 2 || !rawId) {
+    return res.status(400).json({ success: false, message: "Nama topik minimal 2 karakter." });
+  }
+  const existing = getAllThemes().find((t) => t.id === rawId);
+  if (existing) {
+    return res.status(400).json({ success: false, message: `Topik "${rawId}" sudah ada.` });
+  }
+  if (!Array.isArray(runtimeData.customThemes)) runtimeData.customThemes = [];
+  const newTheme = { id: rawId, label: rawLabel };
+  runtimeData.customThemes.push(newTheme);
+  saveRuntimeData();
+  res.json({ success: true, theme: newTheme, themes: getAllThemes() });
+});
+
+app.delete("/api/admin/themes/:id", requireAdminPin, (req, res) => {
+  const targetId = String(req.params.id || "").trim();
+  if (DEFAULT_THEMES.some((t) => t.id === targetId)) {
+    return res.status(400).json({ success: false, message: "Topik bawaan tidak bisa dihapus." });
+  }
+  if (Array.isArray(runtimeData.customThemes)) {
+    runtimeData.customThemes = runtimeData.customThemes.filter((t) => t.id !== targetId);
+    saveRuntimeData();
+  }
+  res.json({ success: true, themes: getAllThemes() });
+});
+
+app.post("/api/admin/soal", requireAdminPin, (req, res) => {
+  const { id, theme, lang, title, titleId, titleEn, hint, educationalNote, rawAnswers } = req.body || {};
+  const cleanTitleId = String(titleId || (lang !== "en" ? title : "") || "").trim();
+  const cleanTitleEn = String(titleEn || (lang === "en" ? title : "") || "").trim();
+  if (cleanTitleId.length < 4 && cleanTitleEn.length < 4) {
+    return res.status(400).json({ success: false, message: "Isi minimal satu judul soal (ID atau EN, minimal 4 karakter)." });
+  }
+  const answers = parseAdminAnswers(rawAnswers);
+  if (answers.length < 3) {
+    return res.status(400).json({ success: false, message: "Minimal masukkan 3 jawaban (pisahkan dengan koma atau baris baru)." });
+  }
+  const validThemeIds = new Set(getAllThemes().map((t) => t.id));
+  const reqTheme = String(theme || "").toLowerCase().trim();
+  const cleanTheme = validThemeIds.has(reqTheme) ? reqTheme : "umum";
+
+  if (!Array.isArray(runtimeData.customCategories)) runtimeData.customCategories = [];
+
+  // Mode Edit 1 soal tunggal
+  if (id) {
+    const cleanLang = lang === "en" ? "en" : "id";
+    const cleanTitle = cleanLang === "en" ? (cleanTitleEn || cleanTitleId) : (cleanTitleId || cleanTitleEn);
+    const idx = runtimeData.customCategories.findIndex((c) => String(c.id) === String(id));
+    if (idx !== -1) {
+      runtimeData.customCategories[idx] = {
+        ...runtimeData.customCategories[idx],
+        source: "official-admin",
+        theme: cleanTheme,
+        lang: cleanLang,
+        title: cleanTitle,
+        hint: String(hint || "").trim() || (cleanLang === "en" ? "Answer as rarely as possible!" : "Jawab selangka mungkin!"),
+        educationalNote: String(educationalNote || "").trim() || `Kategori resmi ${cleanTitle}.`,
+        answers,
+        updatedAt: Date.now()
+      };
+      saveRuntimeData();
+      io.emit("categories:updated");
+      return res.json({ success: true, updated: true, categories: [runtimeData.customCategories[idx]], category: runtimeData.customCategories[idx] });
+    }
+    if (!Array.isArray(runtimeData.deletedCategoryIds)) runtimeData.deletedCategoryIds = [];
+    if (!runtimeData.deletedCategoryIds.includes(String(id))) {
+      runtimeData.deletedCategoryIds.push(String(id));
+    }
+    const replacedCat = {
+      id: `admin-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      source: "official-admin",
+      theme: cleanTheme,
+      lang: cleanLang,
+      title: cleanTitle,
+      hint: String(hint || "").trim() || (cleanLang === "en" ? "Answer as rarely as possible!" : "Jawab selangka mungkin!"),
+      educationalNote: String(educationalNote || "").trim() || `Kategori resmi ${cleanTitle}.`,
+      answers,
+      createdAt: Date.now()
+    };
+    runtimeData.customCategories.push(replacedCat);
+    saveRuntimeData();
+    io.emit("categories:updated");
+    return res.json({ success: true, updated: true, categories: [replacedCat], category: replacedCat });
+  }
+
+  // Mode Tambah Baru: bisa 1 bahasa atau 2 bahasa sekaligus (ID + EN) dengan jawaban yang sama!
+  const created = [];
+  const baseTs = Date.now();
+  const pairs = [];
+  if (cleanTitleId.length >= 4) pairs.push({ lang: "id", title: cleanTitleId });
+  if (cleanTitleEn.length >= 4) pairs.push({ lang: "en", title: cleanTitleEn });
+
+  pairs.forEach((p, idx) => {
+    const newCat = {
+      id: `admin-${baseTs + idx}-${p.lang}-${Math.random().toString(36).slice(2, 5)}`,
+      source: "official-admin",
+      theme: cleanTheme,
+      lang: p.lang,
+      title: p.title,
+      hint: String(hint || "").trim() || (p.lang === "en" ? "Answer as rarely as possible!" : "Jawab selangka mungkin!"),
+      educationalNote: String(educationalNote || "").trim() || (p.lang === "en" ? `Official category: ${p.title}.` : `Kategori resmi ${p.title}.`),
+      answers: answers.map((a) => ({ ...a })),
+      createdAt: baseTs
+    };
+    runtimeData.customCategories.push(newCat);
+    created.push(newCat);
+  });
+
+  saveRuntimeData();
+  io.emit("categories:updated");
+  res.json({ success: true, categories: created, category: created[0] });
+});
+
+app.delete("/api/admin/soal/:id", requireAdminPin, (req, res) => {
+  const targetId = String(req.params.id || "");
+  if (!targetId) return res.json({ success: true });
+  let changed = false;
+  if (Array.isArray(runtimeData.customCategories)) {
+    const before = runtimeData.customCategories.length;
+    runtimeData.customCategories = runtimeData.customCategories.filter((c) => String(c.id) !== targetId);
+    if (runtimeData.customCategories.length !== before) changed = true;
+  }
+  const isBuiltin =
+    CATEGORIES.some((c) => String(c.id) === targetId) ||
+    CATEGORIES_EN.some((c) => String(c.id) === targetId);
+  if (isBuiltin) {
+    if (!Array.isArray(runtimeData.deletedCategoryIds)) runtimeData.deletedCategoryIds = [];
+    if (!runtimeData.deletedCategoryIds.includes(targetId)) {
+      runtimeData.deletedCategoryIds.push(targetId);
+      changed = true;
+    }
+  }
+  if (changed) {
+    saveRuntimeData();
+    io.emit("categories:updated");
+  }
+  res.json({ success: true });
+});
+
+app.post("/api/admin/soal/bulk-delete", requireAdminPin, (req, res) => {
+  const { ids, deleteAll } = req.body || {};
+  if (!Array.isArray(runtimeData.deletedCategoryIds)) runtimeData.deletedCategoryIds = [];
+  const delSet = new Set(runtimeData.deletedCategoryIds.map(String));
+  let deletedCount = 0;
+
+  if (deleteAll === true) {
+    deletedCount += Array.isArray(runtimeData.customCategories) ? runtimeData.customCategories.length : 0;
+    runtimeData.customCategories = [];
+    for (const c of [...CATEGORIES, ...CATEGORIES_EN]) {
+      const cid = String(c.id);
+      if (!delSet.has(cid)) {
+        delSet.add(cid);
+        deletedCount++;
+      }
+    }
+    runtimeData.deletedCategoryIds = Array.from(delSet);
+  } else if (Array.isArray(ids) && ids.length > 0) {
+    const targetSet = new Set(ids.map(String));
+    if (Array.isArray(runtimeData.customCategories)) {
+      const before = runtimeData.customCategories.length;
+      runtimeData.customCategories = runtimeData.customCategories.filter((c) => !targetSet.has(String(c.id)));
+      deletedCount += before - runtimeData.customCategories.length;
+    }
+    for (const c of [...CATEGORIES, ...CATEGORIES_EN]) {
+      const cid = String(c.id);
+      if (targetSet.has(cid) && !delSet.has(cid)) {
+        delSet.add(cid);
+        deletedCount++;
+      }
+    }
+    runtimeData.deletedCategoryIds = Array.from(delSet);
+  }
+
+  saveRuntimeData();
+  io.emit("categories:updated");
+  res.json({ success: true, deletedCount });
+});
+
+app.post("/api/admin/soal/bulk-import", requireAdminPin, (req, res) => {
+  const body = req.body;
+  const rawList = Array.isArray(body)
+    ? body
+    : body && Array.isArray(body.categories)
+    ? body.categories
+    : null;
+  if (!rawList || rawList.length === 0) {
+    return res.status(400).json({ success: false, message: "Format JSON harus berupa array soal [ { ... } ] atau { categories: [ ... ] }." });
+  }
+
+  if (!Array.isArray(runtimeData.customCategories)) runtimeData.customCategories = [];
+  const validThemeIds = new Set(getAllThemes().map((t) => t.id));
+  let importedCount = 0;
+  let updatedCount = 0;
+  let skippedCount = 0;
+  const baseTs = Date.now();
+
+  rawList.forEach((item, idx) => {
+    if (!item || typeof item !== "object") { skippedCount++; return; }
+
+    const tId = String(item.titleId || (item.lang !== "en" && !item.titleEn ? item.title : "") || "").trim();
+    const tEn = String(item.titleEn || (item.lang === "en" && !item.titleId ? item.title : "") || "").trim();
+    const pairs = [];
+    if (tId.length >= 4) pairs.push({ lang: "id", title: tId, hint: item.hintId || item.hint, note: item.educationalNoteId || item.educationalNote });
+    if (tEn.length >= 4) pairs.push({ lang: "en", title: tEn, hint: item.hintEn || item.hint, note: item.educationalNoteEn || item.educationalNote });
+    if (pairs.length === 0) { skippedCount++; return; }
+
+    let answers = [];
+    if (Array.isArray(item.answers)) {
+      const seen = new Set();
+      for (const a of item.answers) {
+        if (!a) continue;
+        const name = typeof a === "string" ? a.trim() : String(a.name || "").trim();
+        const norm = normalizeText(name);
+        if (!norm || seen.has(norm)) continue;
+        seen.add(norm);
+        const sc = Number(a.score);
+        answers.push({
+          name,
+          aliases: Array.isArray(a.aliases) ? a.aliases.map((x) => String(x || "").trim()).filter(Boolean) : [],
+          score: Number.isFinite(sc) ? Math.min(100, Math.max(1, Math.round(sc))) : 50,
+          fact: typeof a.fact === "string" ? a.fact.trim() : ""
+        });
+      }
+    } else if (typeof item.rawAnswers === "string") {
+      answers = parseAdminAnswers(item.rawAnswers);
+    }
+
+    if (answers.length < 3) { skippedCount++; return; }
+
+    const reqTheme = String(item.theme || "umum").toLowerCase().trim();
+    const cleanTheme = validThemeIds.has(reqTheme) ? reqTheme : "umum";
+    const baseId = String(item.id || "").trim() || `admin-${baseTs}-${idx}-${Math.random().toString(36).slice(2, 5)}`;
+
+    pairs.forEach((p) => {
+      const cleanId = pairs.length > 1 ? `${baseId}-${p.lang}` : baseId;
+      const catObj = {
+        id: cleanId,
+        source: "official-admin",
+        theme: cleanTheme,
+        lang: p.lang,
+        title: p.title,
+        hint: String(p.hint || "").trim() || (p.lang === "en" ? "Answer as rarely as possible!" : "Jawab selangka mungkin!"),
+        educationalNote: String(p.note || "").trim() || (p.lang === "en" ? `Official category: ${p.title}.` : `Kategori resmi ${p.title}.`),
+        answers: answers.map((a) => ({ ...a })),
+        updatedAt: baseTs
+      };
+
+      const existingIdx = runtimeData.customCategories.findIndex((c) => String(c.id) === cleanId);
+      if (existingIdx !== -1) {
+        runtimeData.customCategories[existingIdx] = { ...runtimeData.customCategories[existingIdx], ...catObj };
+        updatedCount++;
+      } else {
+        catObj.createdAt = baseTs;
+        runtimeData.customCategories.push(catObj);
+        importedCount++;
+      }
+    });
+  });
+
+  if (importedCount > 0 || updatedCount > 0) {
+    saveRuntimeData();
+    io.emit("categories:updated");
+  }
+  res.json({ success: true, importedCount, updatedCount, skippedCount });
 });
 
 const PORT = process.env.PORT || 3000;

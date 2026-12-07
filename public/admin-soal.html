@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PALUNG.IO — Kontrol Penuh Database Soal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #040d1a;
+      --card: rgba(10, 24, 46, 0.92);
+      --border: rgba(56, 189, 248, 0.28);
+      --cyan: #38bdf8;
+      --gold: #facc15;
+      --emerald: #10b981;
+      --coral: #f43f5e;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #0d2e57 0%, #040d1a 60%, #020610 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 1.25rem;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .head {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      margin-bottom: 1.25rem; flex-wrap: wrap;
+    }
+    .head h1 {
+      font-family: 'Chakra Petch', sans-serif; font-size: 1.5rem; letter-spacing: 0.6px;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 1.25rem; margin-bottom: 1rem; box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+    }
+    .lock-box { max-width: 400px; margin: 12vh auto; text-align: center; }
+    .lock-box h2 { font-family: 'Chakra Petch', sans-serif; margin-bottom: 0.4rem; }
+    .lock-box p { color: var(--muted); font-size: 0.88rem; margin-bottom: 1rem; }
+    .stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem; margin-bottom: 1rem;
+    }
+    .stat {
+      background: rgba(6, 18, 36, 0.85); border: 1px solid var(--border); border-radius: 12px;
+      padding: 0.75rem; text-align: center;
+    }
+    .stat strong { display: block; font-size: 1.35rem; color: var(--cyan); }
+    .stat span { font-size: 0.75rem; color: var(--muted); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .filter-bar { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1.2fr; gap: 0.55rem; margin-top: 0.75rem; }
+    @media (max-width: 720px) { .grid-2, .stats, .filter-bar { grid-template-columns: 1fr; } }
+    .field { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.85rem; }
+    .field label { font-size: 0.82rem; font-weight: 700; color: #cbd5e1; }
+    input, select, textarea {
+      width: 100%; padding: 0.62rem 0.8rem; border-radius: 10px;
+      border: 1px solid var(--border); background: rgba(4, 14, 28, 0.92);
+      color: var(--text); font-family: inherit; font-size: 0.9rem;
+    }
+    textarea { min-height: 120px; resize: vertical; line-height: 1.5; }
+    .hint-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
+      font-size: 0.78rem; color: var(--muted); flex-wrap: wrap;
+    }
+    .count-pill {
+      padding: 0.18rem 0.6rem; border-radius: 999px; background: rgba(56, 189, 248, 0.16);
+      color: var(--cyan); font-weight: 700;
+    }
+    .btn {
+      padding: 0.62rem 1.05rem; border-radius: 10px; border: none; font-weight: 700;
+      font-family: inherit; font-size: 0.88rem; cursor: pointer;
+    }
+    .btn-primary { background: linear-gradient(135deg, #0ea5e9, #0284c7); color: #fff; }
+    .btn-secondary { background: rgba(15, 35, 65, 0.9); color: #e2e8f0; border: 1px solid var(--border); }
+    .btn-danger { background: rgba(244, 63, 94, 0.16); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.45); }
+    .btn-sm { padding: 0.38rem 0.68rem; font-size: 0.78rem; }
+    .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    .msg { margin-top: 0.7rem; font-size: 0.86rem; font-weight: 600; min-height: 1.2em; }
+    .msg.ok { color: var(--emerald); }
+    .msg.err { color: #fb7185; }
+    .topic-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.8rem; }
+    .topic-chip {
+      display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.7rem;
+      border-radius: 999px; background: rgba(15, 38, 70, 0.85); border: 1px solid var(--border);
+      font-size: 0.8rem; font-weight: 600;
+    }
+    .topic-chip button {
+      background: none; border: none; color: #fda4af; cursor: pointer; font-weight: 800; font-size: 0.85rem;
+    }
+    .topic-add-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .topic-add-row input { flex: 1; min-width: 200px; }
+    .list { display: flex; flex-direction: column; gap: 0.65rem; margin-top: 0.85rem; }
+    .item {
+      padding: 0.9rem 1rem; border-radius: 12px; background: rgba(5, 16, 32, 0.88);
+      border: 1px solid var(--border);
+    }
+    .item-top {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-block; padding: 0.12rem 0.48rem; border-radius: 6px; font-size: 0.7rem; font-weight: 800;
+      margin-left: 0.35rem; vertical-align: middle;
+    }
+    .b-admin { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
+    .b-builtin { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); }
+    .b-workshop { background: rgba(250, 204, 21, 0.16); color: #fde047; border: 1px solid rgba(250, 204, 21, 0.4); }
+    .item-meta { font-size: 0.76rem; color: var(--muted); margin-top: 0.22rem; }
+    .item-ans {
+      font-size: 0.8rem; color: #cbd5e1; margin-top: 0.5rem; line-height: 1.55;
+      padding: 0.55rem 0.7rem; border-radius: 8px; background: rgba(2, 8, 20, 0.65);
+    }
+    .bulk-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap;
+      margin-top: 0.75rem; padding: 0.6rem 0.8rem; border-radius: 10px;
+      background: rgba(8, 22, 44, 0.75); border: 1px solid var(--border);
+    }
+    .chk-label { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+    .chk-label input[type="checkbox"], .item-chk { width: 17px; height: 17px; accent-color: var(--cyan); cursor: pointer; flex-shrink: 0; }
+    .item.selected { border-color: var(--coral); background: rgba(45, 14, 28, 0.55); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- LAYAR PIN -->
+  <div id="lock-screen" class="card lock-box">
+    <h2>🔐 Studio Kontrol PALUNG.IO</h2>
+    <p>Halaman terpisah khusus Admin untuk mengelola seluruh topik, kategori, soal, dan jawaban database.</p>
+    <form id="form-pin">
+      <div class="field">
+        <input type="password" id="inp-pin" placeholder="Masukkan PIN Admin..." autocomplete="off" required />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Masuk Studio</button>
+      <div id="pin-msg" class="msg"></div>
+    </form>
+  </div>
+
+  <!-- STUDIO UTAMA -->
+  <div id="studio-screen" class="wrap hidden">
+    <div class="head">
+      <h1>🛠️ Kontrol Penuh Database Soal</h1>
+      <div class="actions">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-toggle-import">⬆️ Import JSON Massal</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-export">⬇️ Export Semua JSON</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-logout">🔒 Keluar</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><strong id="st-cats">0</strong><span>Total Kategori Aktif</span></div>
+      <div class="stat"><strong id="st-ans">0</strong><span>Total Jawaban di Database</span></div>
+      <div class="stat"><strong id="st-admin">0</strong><span>Soal Buatan Admin</span></div>
+    </div>
+
+    <!-- PANEL IMPORT JSON MASSAL -->
+    <div id="import-card" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.75rem;flex-wrap:wrap;">
+        <h2 style="font-size:1.05rem;">⬆️ Import JSON Massal (50–100+ Soal Sekaligus)</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-close-import">✕ Tutup</button>
+      </div>
+      <div class="field">
+        <label for="inp-import-file">Pilih File <code>.json</code> (opsional — atau langsung paste teks JSON di bawah)</label>
+        <input type="file" id="inp-import-file" accept=".json,application/json" />
+      </div>
+      <div class="field">
+        <label for="inp-import-json">Teks JSON (format array <code>[ { "title": "...", "answers": [...] } ]</code>)</label>
+        <textarea id="inp-import-json" style="min-height:160px;font-family:Consolas,monospace;font-size:0.82rem;" placeholder='[{"id":"contoh-id","theme":"sains","lang":"id","title":"Sebutkan ...","answers":[{"name":"Kaktus","aliases":["cactus"],"score":10,"fact":""}]}]'></textarea>
+        <div class="hint-bar">
+          <span>Mendukung array <code>[...]</code> maupun file hasil <code>Export Semua JSON</code>.</span>
+          <span class="count-pill" id="import-preview-count">0 kategori siap</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="btn-run-import">🚀 Jalankan Import Massal</button>
+      </div>
+      <div id="import-msg" class="msg"></div>
+    </div>
+
+    <!-- KELOLA TOPIK / TEMA -->
+    <div class="card">
+      <h2 style="font-size:1.05rem;margin-bottom:0.65rem;">🏷️ Topik / Tema Kategori</h2>
+      <div id="topic-chips" class="topic-chips"></div>
+      <form id="form-topic" class="topic-add-row">
+        <input type="text" id="inp-new-topic" placeholder="Tambah topik baru (misal: ⚽ Olahraga, 🎌 Anime, 🍜 Kuliner)" required />
+        <button type="submit" class="btn btn-primary btn-sm">➕ Tambah Topik</button>
+      </form>
+      <div id="topic-msg" class="msg"></div>
+    </div>
+
+    <!-- FORM BUAT / EDIT SOAL -->
+    <div class="card">
+      <h2 id="form-heading" style="font-size:1.08rem;margin-bottom:0.9rem;">➕ Tambah Soal Baru ke Database Resmi</h2>
+      <form id="form-soal">
+        <input type="hidden" id="edit-id" value="" />
+        <input type="hidden" id="edit-lang" value="" />
+        <div class="field">
+          <label for="inp-theme">Topik / Tema Kategori</label>
+          <select id="inp-theme"></select>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="inp-title-id">🇮🇩 Judul Soal (Indonesia)</label>
+            <input type="text" id="inp-title-id" placeholder="Contoh: Sebutkan Buah-Buahan Khas Tropis" />
+          </div>
+          <div class="field">
+            <label for="inp-title-en">🇬🇧 Judul Soal (English — opsional / isi keduanya)</label>
+            <input type="text" id="inp-title-en" placeholder="Example: Name a Tropical Fruit" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="inp-hint">Petunjuk / Hint (opsional)</label>
+            <input type="text" id="inp-hint" placeholder="Contoh: Nama buah lokal maupun tropis" />
+          </div>
+          <div class="field">
+            <label for="inp-note">Catatan Wawasan (opsional)</label>
+            <input type="text" id="inp-note" placeholder="Muncul singkat di layar hasil ronde" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="inp-answers">Daftar Jawaban (pisahkan dengan koma <code>,</code> atau baris baru)</label>
+          <textarea id="inp-answers" placeholder="Contoh sederhana: Apel, Mangga, Durian, Rambutan, Matoa, Gandaria&#10;&#10;Atau pakai skor kelangkaan (1-100): Apel:15, Durian:40, Matoa:88, Gandaria:95" required></textarea>
+          <div class="hint-bar">
+            <span>Format: <code>Jawaban 1, Jawaban 2, ...</code> (opsional tambah <code>:skor</code> 1–100)</span>
+            <span class="count-pill" id="ans-preview-count">0 jawaban terdeteksi</span>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn btn-primary" id="btn-save">💾 Simpan ke Database Resmi</button>
+          <button type="button" class="btn btn-secondary hidden" id="btn-cancel-edit">Batal Edit</button>
+        </div>
+        <div id="form-msg" class="msg"></div>
+      </form>
+    </div>
+
+    <!-- SEMUA KATEGORI & JAWABAN DI DATABASE -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+        <h2 style="font-size:1.05rem;">📚 Semua Kategori &amp; Jawaban di Database</h2>
+        <span class="count-pill" id="filtered-count">0 tampil</span>
+      </div>
+      <div class="filter-bar">
+        <input type="text" id="f-search" placeholder="🔍 Cari judul soal atau jawaban..." />
+        <select id="f-theme"><option value="all">Semua Topik</option></select>
+        <select id="f-lang">
+          <option value="all">Semua Bahasa</option>
+          <option value="id">ID</option>
+          <option value="en">EN</option>
+        </select>
+        <select id="f-origin">
+          <option value="all">Semua Sumber</option>
+          <option value="admin">Admin</option>
+          <option value="builtin">Bawaan</option>
+          <option value="workshop">Workshop</option>
+        </select>
+        <select id="f-sort">
+          <option value="default">Urutan: Terbaru</option>
+          <option value="ans-desc">Jawaban: Terbanyak ↓</option>
+          <option value="ans-asc">Jawaban: Tersedikit ↑</option>
+          <option value="title-asc">Judul: A → Z</option>
+        </select>
+      </div>
+      <div class="bulk-bar">
+        <label class="chk-label">
+          <input type="checkbox" id="chk-select-all" />
+          <span>Pilih Semua yang Tampil (<strong id="selected-count">0</strong> dipilih)</span>
+        </label>
+        <div class="actions">
+          <button type="button" class="btn btn-danger btn-sm" id="btn-del-selected" disabled>🗑️ Hapus Terpilih</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btn-del-all">💣 Hapus Semua Database</button>
+        </div>
+      </div>
+      <div id="admin-list" class="list"></div>
+    </div>
+  </div>
+
+  <script>
+    const PIN_KEY = "palung_admin_pin_sess";
+    let adminPin = sessionStorage.getItem(PIN_KEY) || "";
+    let allCats = [];
+    let allThemes = [];
+    let lastFiltered = [];
+    const expandedIds = new Set();
+    const selectedIds = new Set();
+
+    const $ = (id) => document.getElementById(id);
+
+    function setMsg(id, text, cls) {
+      const el = $(id);
+      if (!el) return;
+      el.textContent = text || "";
+      el.className = "msg " + (cls || "");
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function countAnswersPreview(raw) {
+      const parts = String(raw || "").split(/[,\n\r]+/).map((s) => s.trim()).filter(Boolean);
+      const uniq = new Set(parts.map((p) => p.split(":")[0].trim().toLowerCase()).filter(Boolean));
+      return uniq.size;
+    }
+
+    $("inp-answers").addEventListener("input", () => {
+      $("ans-preview-count").textContent = `${countAnswersPreview($("inp-answers").value)} jawaban terdeteksi`;
+    });
+
+    async function api(path, opts = {}) {
+      const res = await fetch(path, {
+        ...opts,
+        headers: {
+          "Content-Type": "application/json",
+          "x-admin-pin": adminPin,
+          ...(opts.headers || {})
+        }
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`);
+      return data;
+    }
+
+    function renderThemes() {
+      $("topic-chips").innerHTML = allThemes.map((t) => `
+        <span class="topic-chip">
+          ${escapeHtml(t.label)} <small style="color:var(--muted);">(${escapeHtml(t.id)})</small>
+          ${t.builtin ? "" : `<button type="button" title="Hapus Topik" onclick="delTheme('${escapeHtml(t.id)}')">✕</button>`}
+        </span>
+      `).join("");
+
+      const prevSel = $("inp-theme").value || "umum";
+      $("inp-theme").innerHTML = allThemes.map((t) => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.label)}</option>`).join("");
+      if (allThemes.some((t) => t.id === prevSel)) $("inp-theme").value = prevSel;
+
+      const prevFilter = $("f-theme").value || "all";
+      $("f-theme").innerHTML = `<option value="all">Semua Topik</option>` + allThemes.map((t) => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.label)}</option>`).join("");
+      $("f-theme").value = prevFilter;
+    }
+
+    function renderList() {
+      const q = $("f-search").value.trim().toLowerCase();
+      const ft = $("f-theme").value;
+      const fl = $("f-lang").value;
+      const fo = $("f-origin").value;
+      const fs = $("f-sort").value;
+
+      const filtered = allCats.filter((c) => {
+        if (ft !== "all" && String(c.theme || "").toLowerCase() !== ft) return false;
+        if (fl !== "all" && (c.lang === "en" ? "en" : "id") !== fl) return false;
+        if (fo !== "all" && c.origin !== fo) return false;
+        if (q) {
+          const inTitle = String(c.title || "").toLowerCase().includes(q);
+          const inAns = (c.answers || []).some((a) => String(a.name || "").toLowerCase().includes(q));
+          if (!inTitle && !inAns) return false;
+        }
+        return true;
+      });
+
+      if (fs === "ans-desc") {
+        filtered.sort((a, b) => (b.answers || []).length - (a.answers || []).length);
+      } else if (fs === "ans-asc") {
+        filtered.sort((a, b) => (a.answers || []).length - (b.answers || []).length);
+      } else if (fs === "title-asc") {
+        filtered.sort((a, b) => String(a.title || "").localeCompare(String(b.title || "")));
+      }
+
+      lastFiltered = filtered;
+      $("filtered-count").textContent = `${filtered.length} tampil`;
+      syncBulkBar();
+      const box = $("admin-list");
+      if (!filtered.length) {
+        box.innerHTML = `<p style="color:var(--muted);font-size:0.86rem;">Tidak ada kategori yang cocok dengan filter.</p>`;
+        return;
+      }
+
+      box.innerHTML = filtered.slice(0, 120).map((c) => {
+        const cid = String(c.id);
+        const isExp = expandedIds.has(cid);
+        const isSel = selectedIds.has(cid);
+        const ansArr = c.answers || [];
+        const shown = isExp ? ansArr : ansArr.slice(0, 10);
+        const ansText = shown.map((a) => `${a.name} (${a.score})`).join(", ");
+        const moreBtn = ansArr.length > 10
+          ? `<button type="button" class="btn btn-secondary btn-sm" onclick="toggleExp('${escapeHtml(cid)}')">${isExp ? "▲ Ringkas" : `👁️ Lihat Semua (${ansArr.length})`}</button>`
+          : "";
+        const badgeCls = c.origin === "admin" ? "b-admin" : c.origin === "workshop" ? "b-workshop" : "b-builtin";
+        const badgeLbl = c.origin === "admin" ? "ADMIN" : c.origin === "workshop" ? "WORKSHOP" : "BAWAAN";
+        return `
+          <div class="item ${isSel ? "selected" : ""}">
+            <div class="item-top">
+              <div style="display:flex;align-items:flex-start;gap:0.65rem;flex:1;min-width:220px;">
+                <input type="checkbox" class="item-chk" ${isSel ? "checked" : ""} onchange="toggleSelect('${escapeHtml(cid)}', this.checked)" />
+                <div>
+                  <strong>${escapeHtml(c.title)}</strong>
+                  <span class="badge ${badgeCls}">${badgeLbl}</span>
+                  <div class="item-meta">Topik: <b>${escapeHtml(c.theme || "umum")}</b> • Bahasa: <b>${(c.lang || "id").toUpperCase()}</b> • <b>${ansArr.length}</b> jawaban</div>
+                </div>
+              </div>
+              <div class="actions">
+                ${moreBtn}
+                <button type="button" class="btn btn-secondary btn-sm" onclick="startEdit('${escapeHtml(cid)}')">✏️ Edit</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="delCat('${escapeHtml(cid)}')">🗑️ Hapus</button>
+              </div>
+            </div>
+            <div class="item-ans">${escapeHtml(ansText)}${!isExp && ansArr.length > 10 ? ` ... (+${ansArr.length - 10} lainnya)` : ""}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function syncBulkBar() {
+      $("selected-count").textContent = selectedIds.size;
+      $("btn-del-selected").disabled = selectedIds.size === 0;
+      const visibleIds = lastFiltered.slice(0, 120).map((c) => String(c.id));
+      $("chk-select-all").checked = visibleIds.length > 0 && visibleIds.every((id) => selectedIds.has(id));
+    }
+
+    window.toggleSelect = (id, checked) => {
+      if (checked) selectedIds.add(String(id));
+      else selectedIds.delete(String(id));
+      renderList();
+    };
+
+    $("chk-select-all").addEventListener("change", (e) => {
+      const visibleIds = lastFiltered.slice(0, 120).map((c) => String(c.id));
+      if (e.target.checked) visibleIds.forEach((id) => selectedIds.add(id));
+      else visibleIds.forEach((id) => selectedIds.delete(id));
+      renderList();
+    });
+
+    $("btn-del-selected").addEventListener("click", async () => {
+      if (selectedIds.size === 0) return;
+      if (!confirm(`Hapus ${selectedIds.size} kategori yang dipilih dari database?`)) return;
+      try {
+        const res = await api("/api/admin/soal/bulk-delete", {
+          method: "POST",
+          body: JSON.stringify({ ids: Array.from(selectedIds) })
+        });
+        selectedIds.clear();
+        setMsg("form-msg", `🗑️ ${res.deletedCount} kategori berhasil dihapus.`, "ok");
+        await loadStudio();
+      } catch (err) {
+        setMsg("form-msg", "❌ " + err.message, "err");
+      }
+    });
+
+    $("btn-del-all").addEventListener("click", async () => {
+      if (!allCats.length) return;
+      if (!confirm(`PERINGATAN: Hapus SEMUA (${allCats.length}) kategori yang ada di database?`)) return;
+      if (!confirm("Yakin 100% ingin mengosongkan seluruh database kategori sekarang?")) return;
+      try {
+        const res = await api("/api/admin/soal/bulk-delete", {
+          method: "POST",
+          body: JSON.stringify({ deleteAll: true })
+        });
+        selectedIds.clear();
+        setMsg("form-msg", `💣 ${res.deletedCount} kategori berhasil dihapus dari database.`, "ok");
+        await loadStudio();
+      } catch (err) {
+        setMsg("form-msg", "❌ " + err.message, "err");
+      }
+    });
+
+    async function loadStudio() {
+      const data = await api("/api/admin/soal");
+      $("st-cats").textContent = data.stats.totalCategories;
+      $("st-ans").textContent = data.stats.totalAnswers;
+      $("st-admin").textContent = data.stats.adminCount;
+      allThemes = data.themes || [];
+      allCats = data.categories || [];
+      renderThemes();
+      renderList();
+    }
+
+    ["f-search", "f-theme", "f-lang", "f-origin", "f-sort"].forEach((id) => {
+      $(id).addEventListener("input", renderList);
+      $(id).addEventListener("change", renderList);
+    });
+
+    window.toggleExp = (id) => {
+      if (expandedIds.has(id)) expandedIds.delete(id);
+      else expandedIds.add(id);
+      renderList();
+    };
+
+    window.delTheme = async (id) => {
+      if (!confirm(`Hapus topik "${id}"?`)) return;
+      try {
+        await api(`/api/admin/themes/${encodeURIComponent(id)}`, { method: "DELETE" });
+        setMsg("topic-msg", `🗑️ Topik "${id}" dihapus.`, "ok");
+        await loadStudio();
+      } catch (err) {
+        setMsg("topic-msg", "❌ " + err.message, "err");
+      }
+    };
+
+    $("form-topic").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const label = $("inp-new-topic").value.trim();
+      if (!label) return;
+      try {
+        const res = await api("/api/admin/themes", { method: "POST", body: JSON.stringify({ label }) });
+        $("inp-new-topic").value = "";
+        setMsg("topic-msg", `✅ Topik "${res.theme.label}" berhasil ditambahkan!`, "ok");
+        await loadStudio();
+      } catch (err) {
+        setMsg("topic-msg", "❌ " + err.message, "err");
+      }
+    });
+
+    window.startEdit = (id) => {
+      const c = allCats.find((x) => String(x.id) === String(id));
+      if (!c) return;
+      $("edit-id").value = c.id;
+      $("edit-lang").value = c.lang === "en" ? "en" : "id";
+      if (allThemes.some((t) => t.id === c.theme)) $("inp-theme").value = c.theme;
+      $("inp-title-id").value = c.lang === "en" ? "" : (c.title || "");
+      $("inp-title-en").value = c.lang === "en" ? (c.title || "") : "";
+      $("inp-hint").value = c.hint || "";
+      $("inp-note").value = c.educationalNote || "";
+      $("inp-answers").value = (c.answers || []).map((a) => `${a.name}:${a.score}`).join(", ");
+      $("ans-preview-count").textContent = `${(c.answers || []).length} jawaban terdeteksi`;
+      $("form-heading").textContent = `✏️ Edit Soal (${(c.lang || "id").toUpperCase()} • ${c.origin === "builtin" ? "Bawaan" : "Admin"})`;
+      $("btn-save").textContent = "💾 Simpan Perubahan";
+      $("btn-cancel-edit").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    function resetForm() {
+      $("edit-id").value = "";
+      $("edit-lang").value = "";
+      $("form-soal").reset();
+      $("ans-preview-count").textContent = "0 jawaban terdeteksi";
+      $("form-heading").textContent = "➕ Tambah Soal Baru ke Database Resmi (Bisa ID & EN Sekaligus)";
+      $("btn-save").textContent = "💾 Simpan ke Database Resmi";
+      $("btn-cancel-edit").classList.add("hidden");
+    }
+
+    $("btn-cancel-edit").addEventListener("click", resetForm);
+
+    window.delCat = async (id) => {
+      const c = allCats.find((x) => String(x.id) === String(id));
+      if (!confirm(`Hapus kategori "${c ? c.title : id}" dari database?`)) return;
+      try {
+        await api(`/api/admin/soal/${encodeURIComponent(id)}`, { method: "DELETE" });
+        setMsg("form-msg", "🗑️ Kategori berhasil dihapus dari database.", "ok");
+        await loadStudio();
+      } catch (err) {
+        setMsg("form-msg", "❌ " + err.message, "err");
+      }
+    };
+
+    $("form-soal").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const titleId = $("inp-title-id").value.trim();
+      const titleEn = $("inp-title-en").value.trim();
+      if (titleId.length < 4 && titleEn.length < 4) {
+        setMsg("form-msg", "❌ Isi minimal satu judul soal (Indonesia atau English, minimal 4 karakter).", "err");
+        return;
+      }
+      setMsg("form-msg", "Menyimpan ke database...", "");
+      try {
+        const res = await api("/api/admin/soal", {
+          method: "POST",
+          body: JSON.stringify({
+            id: $("edit-id").value || undefined,
+            lang: $("edit-lang").value || (titleEn && !titleId ? "en" : "id"),
+            theme: $("inp-theme").value,
+            titleId,
+            titleEn,
+            hint: $("inp-hint").value,
+            educationalNote: $("inp-note").value,
+            rawAnswers: $("inp-answers").value
+          })
+        });
+        const list = res.categories || (res.category ? [res.category] : []);
+        const summary = list.map((c) => `[${(c.lang || "id").toUpperCase()}] "${c.title}"`).join(" + ");
+        setMsg(
+          "form-msg",
+          `✅ Berhasil menyimpan ${list.length} soal (${summary}, ${list[0] ? list[0].answers.length : 0} jawaban)!`,
+          "ok"
+        );
+        resetForm();
+        await loadStudio();
+      } catch (err) {
+        setMsg("form-msg", "❌ " + err.message, "err");
+      }
+    });
+
+    // ---- IMPORT JSON MASSAL ----
+    function parseImportText(raw) {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : parsed && Array.isArray(parsed.categories) ? parsed.categories : null;
+    }
+
+    function updateImportPreview() {
+      const raw = $("inp-import-json").value.trim();
+      if (!raw) { $("import-preview-count").textContent = "0 kategori siap"; return; }
+      try {
+        const list = parseImportText(raw);
+        $("import-preview-count").textContent = list ? `${list.length} kategori siap` : "Format bukan array JSON";
+      } catch (e) {
+        $("import-preview-count").textContent = "JSON belum valid";
+      }
+    }
+
+    $("btn-toggle-import").addEventListener("click", () => {
+      $("import-card").classList.toggle("hidden");
+    });
+    $("btn-close-import").addEventListener("click", () => {
+      $("import-card").classList.add("hidden");
+    });
+    $("inp-import-json").addEventListener("input", updateImportPreview);
+    $("inp-import-file").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        $("inp-import-json").value = String(reader.result || "");
+        updateImportPreview();
+        setMsg("import-msg", `📄 File "${file.name}" dimuat. Klik "Jalankan Import Massal" untuk menyimpan.`, "ok");
+      };
+      reader.readAsText(file, "utf-8");
+    });
+
+    $("btn-run-import").addEventListener("click", async () => {
+      const raw = $("inp-import-json").value.trim();
+      if (!raw) { setMsg("import-msg", "❌ Pilih file .json atau paste teks JSON terlebih dahulu.", "err"); return; }
+      let list;
+      try {
+        list = parseImportText(raw);
+      } catch (err) {
+        setMsg("import-msg", "❌ JSON tidak valid: " + err.message, "err");
+        return;
+      }
+      if (!list || !list.length) {
+        setMsg("import-msg", "❌ Array soal kosong atau format tidak sesuai.", "err");
+        return;
+      }
+      setMsg("import-msg", `Mengimport ${list.length} kategori ke database...`, "");
+      try {
+        const res = await api("/api/admin/soal/bulk-import", {
+          method: "POST",
+          body: JSON.stringify({ categories: list })
+        });
+        setMsg(
+          "import-msg",
+          `✅ Selesai! Baru: ${res.importedCount} • Diperbarui: ${res.updatedCount}${res.skippedCount ? ` • Dilewati: ${res.skippedCount}` : ""}`,
+          "ok"
+        );
+        $("inp-import-json").value = "";
+        $("inp-import-file").value = "";
+        updateImportPreview();
+        await loadStudio();
+      } catch (err) {
+        setMsg("import-msg", "❌ " + err.message, "err");
+      }
+    });
+
+    $("btn-export").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ themes: allThemes, categories: allCats }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `palung-database-${Date.now()}.json`;
+      a.click();
+    });
+
+    $("btn-logout").addEventListener("click", () => {
+      adminPin = "";
+      sessionStorage.removeItem(PIN_KEY);
+      $("studio-screen").classList.add("hidden");
+      $("lock-screen").classList.remove("hidden");
+      $("inp-pin").value = "";
+    });
+
+    $("form-pin").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      adminPin = $("inp-pin").value.trim();
+      setMsg("pin-msg", "Memeriksa PIN...", "");
+      try {
+        await api("/api/admin/soal/auth", { method: "POST", body: JSON.stringify({ pin: adminPin }) });
+        sessionStorage.setItem(PIN_KEY, adminPin);
+        $("lock-screen").classList.add("hidden");
+        $("studio-screen").classList.remove("hidden");
+        setMsg("pin-msg", "", "");
+        await loadStudio();
+      } catch (err) {
+        setMsg("pin-msg", "❌ " + err.message, "err");
+      }
+    });
+
+    if (adminPin) {
+      api("/api/admin/soal/auth", { method: "POST", body: JSON.stringify({ pin: adminPin }) })
+        .then(() => {
+          $("lock-screen").classList.add("hidden");
+          $("studio-screen").classList.remove("hidden");
+          return loadStudio();
+        })
+        .catch(() => {
+          adminPin = "";
+          sessionStorage.removeItem(PIN_KEY);
+        });
+    }
+  </script>
+</body>
+</html>

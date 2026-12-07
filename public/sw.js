@@ -1,11 +1,12 @@
-const CACHE_NAME = "palung-io-mobile-v26";
+const CACHE_NAME = "palung-io-mobile-v60";
 const ASSETS_TO_CACHE = [
   "/",
   "/index.html",
   "/styles.css",
   "/categories-bundle.js",
   "/ocean-fx.js",
-  "/ocean-engines.js",
+  "/gameplay-fx.js",
+  "/perf.js",
   "/app.js",
   "/progress.js",
   "/home-ux.js",
