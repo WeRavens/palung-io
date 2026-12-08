@@ -249,6 +249,52 @@ function getTierInfo(score) {
   };
 }
 
+function persistAiLearnedAnswer(category, rawAnswer, aiVerdict) {
+  const normRaw = normalizeText(rawAnswer);
+  const normCanon = normalizeText(aiVerdict.canonicalName);
+  const aliases = normRaw && normRaw !== normCanon ? [normRaw] : [];
+  const newEntry = {
+    name: aiVerdict.canonicalName,
+    aliases,
+    score: aiVerdict.score,
+    fact: aiVerdict.fact || ""
+  };
+
+  if (!runtimeData.aiLearnedAnswers) runtimeData.aiLearnedAnswers = {};
+  if (!Array.isArray(runtimeData.aiLearnedAnswers[category.id])) {
+    runtimeData.aiLearnedAnswers[category.id] = [];
+  }
+  const learnedList = runtimeData.aiLearnedAnswers[category.id];
+  const existingLearned = learnedList.find((a) => normalizeText(a.name) === normCanon);
+  if (existingLearned) {
+    if (normRaw && normRaw !== normCanon) {
+      if (!Array.isArray(existingLearned.aliases)) existingLearned.aliases = [];
+      if (!existingLearned.aliases.includes(normRaw)) existingLearned.aliases.push(normRaw);
+    }
+  } else {
+    learnedList.push(newEntry);
+  }
+
+  // Jika kategori ada di customCategories (soal Admin/Turso), masukkan juga ke answers-nya agar langsung tampil di admin-soal.html
+  if (Array.isArray(runtimeData.customCategories)) {
+    const customCat = runtimeData.customCategories.find((c) => String(c.id) === String(category.id));
+    if (customCat && Array.isArray(customCat.answers)) {
+      const existingAns = customCat.answers.find((a) => normalizeText(a.name) === normCanon);
+      if (existingAns) {
+        if (normRaw && normRaw !== normCanon) {
+          if (!Array.isArray(existingAns.aliases)) existingAns.aliases = [];
+          if (!existingAns.aliases.includes(normRaw)) existingAns.aliases.push(normRaw);
+        }
+      } else {
+        customCat.answers.push({ ...newEntry, aliases: [...aliases] });
+      }
+    }
+  }
+
+  saveRuntimeData();
+  return existingLearned || newEntry;
+}
+
 function getCategoryAnswersPool(category) {
   const learned = (runtimeData.aiLearnedAnswers && runtimeData.aiLearnedAnswers[category.id]) || [];
   return learned.length > 0 ? [...category.answers, ...learned] : category.answers;
@@ -2292,17 +2338,8 @@ io.on("connection", (socket) => {
             return replyErr("Waktu giliran keburu habis!");
           }
           if (aiVerdict && aiVerdict.valid) {
-            if (!runtimeData.aiLearnedAnswers) runtimeData.aiLearnedAnswers = {};
-            if (!runtimeData.aiLearnedAnswers[pfCat.id]) runtimeData.aiLearnedAnswers[pfCat.id] = [];
-            const newEntry = {
-              name: aiVerdict.canonicalName,
-              aliases: [normalizeText(answer)],
-              score: aiVerdict.score,
-              fact: aiVerdict.fact
-            };
-            runtimeData.aiLearnedAnswers[pfCat.id].push(newEntry);
-            saveRuntimeData();
-            match = computeDynamicScore(pfCat.id, newEntry);
+            const savedEntry = persistAiLearnedAnswer(pfCat, answer, aiVerdict);
+            match = computeDynamicScore(pfCat.id, savedEntry);
           }
         } catch (err) {
           aiError = true;
@@ -2369,19 +2406,8 @@ io.on("connection", (socket) => {
           return replyErr("Waktu ronde keburu habis.");
         }
         if (aiVerdict && aiVerdict.valid) {
-          if (!runtimeData.aiLearnedAnswers) runtimeData.aiLearnedAnswers = {};
-          if (!runtimeData.aiLearnedAnswers[currentCat.id]) {
-            runtimeData.aiLearnedAnswers[currentCat.id] = [];
-          }
-          const newEntry = {
-            name: aiVerdict.canonicalName,
-            aliases: [normalizeText(answer)],
-            score: aiVerdict.score,
-            fact: aiVerdict.fact
-          };
-          runtimeData.aiLearnedAnswers[currentCat.id].push(newEntry);
-          saveRuntimeData();
-          match = computeDynamicScore(currentCat.id, newEntry);
+          const savedEntry = persistAiLearnedAnswer(currentCat, answer, aiVerdict);
+          match = computeDynamicScore(currentCat.id, savedEntry);
           aiModelUsed = aiVerdict.modelUsed;
         }
       } catch (err) {
