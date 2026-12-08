@@ -175,7 +175,135 @@ const I18N_UI = {
     lobbySub: "Bagikan kode 4 huruf atau scan QR Code agar temanmu langsung masuk ke room ini dari HP mereka.",
     settingsTitle: "⚙️ Pengaturan Ekspedisi",
     wsOpenTitle: "Buat Kategori Soal",
-    wsOpenSub: "Pakai AI atau tulis soalmu sendiri"
+    wsOpenSub: "Pakai AI atau tulis soalmu sendiri",
+    howtoBtn: "❓ Cara Main",
+    heroHtml: 'Semakin <span class="text-gradient-gold">Langka</span> Jawabanmu, Semakin <span class="text-gradient-cyan">Dalam</span> Selammu!',
+    captainLabel: "NAMA KAPTEN",
+    partyTitle: "👥 Mabar Bareng Teman",
+    joinCodeLabel: "Gabung Pakai Kode 4 Huruf",
+    sideRoomsTitle: "🌐 Room Terbuka",
+    sideTopTitle: "🏆 Top Harian",
+    sideToolsTitle: "🛠️ Alat Cepat",
+    mobileHubTitle: "QR & Aplikasi HP",
+    mobileHubSub: "Main di HP atau unduh APK",
+    roomsSub: "Room publik yang sedang menunggu penyelam:",
+    roomsEmpty: 'Belum ada room publik di lobby. Klik "Buat Room Party" atau "Arena Cepat"!',
+    topEmpty: "Belum ada penyelaman hari ini. Jadilah yang pertama menembus Palung!",
+    openRoomsBtnSuffix: "Room Terbuka — Lihat",
+    captainPlaceholder: "Nama Kapten...",
+    answerPlaceholder: "Ketik jawaban paling langka...",
+    submitDive: "SELAM!",
+    brandSub: "Mobile & Web • Selam Wawasan!",
+    catLabel: "Kategori",
+    ansLabel: "Jawaban",
+    gfxTitle: "⚡ Pengaturan Grafis",
+    gfxPresetLbl: "Preset Kualitas",
+    gfxResetBtn: "🔄 Reset ke Auto",
+    gfxDoneBtn: "✅ Selesai",
+    visPublic: "Publik",
+    visPublicSub: "Tampil di Room Terbuka",
+    visPrivate: "Private",
+    visPrivateSub: "Hanya via Kode / QR",
+    roomCodeLabel: "KODE ROOM PARTY",
+    copyBtn: "📋 Salin",
+    sendBtn: "Kirim",
+    lobbyChatTitle: "💬 Chat Kru Lobby",
+    lobbyChatSub: "Sementara • hilang saat room bubar",
+    lobbyChatSys: "Selamat datang! Sapa kru lain sambil menunggu Host memulai...",
+    lobbyChatPlaceholder: "Ketik pesan ke kru...",
+    roomAccessLbl: "Akses Room",
+    gameModeLbl: "Mode Permainan",
+    pufferLivesLbl: "Nyawa Awal (1–5 Hati)",
+    pufferTurnLbl: "Waktu Giliran (5–30 dtk)",
+    pufferSpeedLbl: "⚡ Tekanan Makin Cepat (waktu berkurang −1 dtk tiap 3 jawaban valid)",
+    pufferRotateLbl: "🔄 Ganti Kategori Soal tiap ada ledakan nyawa",
+    collisionRuleLbl: "💥 Aturan Tabrakan Kapal Selam (2+ jawaban sama persis = poin terpotong 50%)",
+    lockedBadge: "✅ TERKUNCI DI SONAR",
+    lockedWait: "Menunggu penyelam lain... Bersiap menukik!",
+    rerollLabel: "🔄 Ganti Jawaban",
+    legendTab: "🟡 Contoh Legenda",
+    wsCreateTab: "✏️ Buat Baru",
+    wsListTab: "📋 Daftar Kategori",
+    wsTitleLbl: "Judul Pertanyaan Kategori",
+    cancelBtn: "Batal",
+    closeBtn: "Tutup",
+    qsPerf: "Pengaturan Grafis",
+    qsTheme: "Gaya Tampilan",
+    qsSound: "Suara & Sonar",
+    fullBtn: "Penuh",
+    sendWord: "KIRIM!",
+    topSub: "Penyelam terdalam di Tantangan Harian hari ini:",
+    lobbyCrewTitle: "Kru Penyelam di Room",
+    addBotBtn: "🤖 + Tambah AI Bot",
+    chipAll: "🌍 Semua",
+    chipSains: "🧬 Sains & Alam",
+    chipNusantara: "🇮🇩 Nusantara",
+    chipGeografi: "🗺️ Geografi Dunia",
+    chipUmum: "💡 Umum & Tech",
+    chipWorkshop: "🛠️ Komunitas",
+    lobbyWsTitle: "🛠️ Soal Workshop di Room Ini",
+    lobbyWsAddBtn: "+ Buat Soal",
+    roundsLbl: "Jumlah Ronde (1–30)",
+    durationLbl: "Waktu per Ronde",
+    dur20: "20 Detik (Kilat)",
+    dur25: "25 Detik (Ideal)",
+    dur35: "35 Detik (Santai)",
+    maxPlayersLbl: "Maksimal Pemain di Room (2–20 Kru)",
+    tipsTitle: "💡 Tips Strategi Palung.io:",
+    tip1: "Jangan langsung mengetik jawaban yang paling mudah terlintas di kepala agar tidak terjebak di Zona Plankton atau bertabrakan dengan temanmu!",
+    tip2: "Setiap pemain punya 1x Sonar Cadangan per permainan untuk mengganti jawaban yang sudah terkunci jika tiba-tiba terpikir jawaban yang lebih langka!",
+    skipDescendBtn: "⏩ Lihat Hasil",
+    roundDetailKicker: "DETAIL RONDE",
+    crewDetailTab: "📊 Detail Kru",
+    nextRoundLbl: "Ronde baru",
+    secUnit: "d",
+    wsModalTitle: "🛠️ Workshop Kategori Komunitas Palung.io",
+    wsModalDesc: "Buat kategori kuis sendiri (misalnya untuk materi sekolah, kumpul keluarga, atau topik komunitasmu) lalu pakai langsung di game atau simpan ke daftar!",
+    wsThemeLbl: "Tema",
+    wsHintLbl: "Petunjuk Singkat (Hint)",
+    wsAnswersLbl: "Daftar Jawaban, Skor Kelangkaan (10-100), dan Fakta Unik",
+    wsAiBtn: "✨ Generate Otomatis AI",
+    wsSaveListBtn: "📋 Simpan ke Daftar",
+    wsSavePlayBtn: "🚀 Simpan & Pakai di Game",
+    wsListHint: "Kategori buatanmu & komunitas. Klik Mainkan untuk langsung memakainya di Ronde 1, atau pasang ke Room Lobby aktif.",
+    wsNewCatBtn: "+ Buat Kategori Baru",
+    qsModalTitle: "⚙️ Pengaturan Palung.io",
+    qsConnLbl: "Status Koneksi:",
+    qsOpenVal: "📲 Buka",
+    qsWorkshopLbl: "Workshop Kuis",
+    qsCreateVal: "➕ Buat",
+    gfxEngineLbl: "Mesin:",
+    gfxHigh: "Tinggi",
+    gfxMed: "Sedang",
+    gfxLow: "Rendah",
+    gfxCustom: "Kustom",
+    gfxFpsLbl: "Batas FPS",
+    gfxFpsUnl: "Tanpa Batas (60+ FPS)",
+    gfxFps45: "45 FPS (Seimbang)",
+    gfxFps30: "30 FPS (Hemat Baterai)",
+    gfxFps24: "24 FPS (Ultra Ringan)",
+    gfxDprLbl: "Resolusi Kanvas (DPR)",
+    gfxDpr2: "Ultra (maks 2×)",
+    gfxDpr125: "Tajam (1.25×)",
+    gfxDpr1: "Standar (1×)",
+    gfxDpr075: "Hemat (0.75×)",
+    gfxPartLbl: "Partikel & Biota Laut",
+    gfxPart1: "Penuh (100%)",
+    gfxPart07: "Sedang (70%)",
+    gfxPart04: "Rendah (40%)",
+    gfxPart0: "Mati (0%)",
+    gfxLightLbl: "💡 Pencahayaan, Senter & Glow",
+    gfxBlurLbl: "🪟 Efek Kaca (Blur / Glassmorphism)",
+    gfxAnimLbl: "✨ Animasi UI & Getar Layar",
+    gfxFpsHudLbl: "📊 Tampilkan FPS Counter di Layar",
+    hudDepthLbl: "KEDALAMAN",
+    hudOxyLbl: "OKSIGEN",
+    themesSelectLbl: "Tema Kategori Wawasan (Bisa pilih lebih dari 1)",
+    themesActiveAll: "Aktif: Semua Topik",
+    lobbyPinnedHint: "Opsional • tampil mulai Ronde 1",
+    gfxEngineName: "🌊 Klasik Canvas 2D",
+    wsPlayBtn: "🚀 Mainkan",
+    aiCheckingMsg: "🤖 Jawaban belum ada di kamus lokal — menunggu Sonar AI memeriksa..."
   },
   en: {
     btnLang: "🇬🇧 EN",
@@ -183,7 +311,7 @@ const I18N_UI = {
     quickMatchTitle: "Quick Match",
     quickMatchDesc: "Jump right in with online players or 3 AI Bots.",
     createRoomTitle: "Create Party Room",
-    createRoomDesc: "Pick mode (Competitive, Puffer Relay, Co-op) & invite friends.",
+    createRoomDesc: "Pick mode (Competitive, Megalodon Terror, Co-op) & invite friends.",
     dailyTitle: "Daily Dive",
     dailyDesc: "7 synchronized questions today for the global leaderboard.",
     offlineTitle: "Offline Solo",
@@ -195,7 +323,135 @@ const I18N_UI = {
     lobbySub: "Share the 4-letter code or QR Code so friends can join this room right away.",
     settingsTitle: "⚙️ Expedition Settings",
     wsOpenTitle: "Create Quiz Category",
-    wsOpenSub: "Generate with AI or write your own"
+    wsOpenSub: "Generate with AI or write your own",
+    howtoBtn: "❓ How to Play",
+    heroHtml: 'The <span class="text-gradient-gold">Rarer</span> Your Answer, The <span class="text-gradient-cyan">Deeper</span> You Dive!',
+    captainLabel: "CAPTAIN NAME",
+    partyTitle: "Play with Friends",
+    joinCodeLabel: "Join with 4-Letter Code",
+    sideRoomsTitle: "🌐 Open Rooms",
+    sideTopTitle: "🏆 Daily Top",
+    sideToolsTitle: "🛠️ Quick Tools",
+    mobileHubTitle: "QR & Mobile App",
+    mobileHubSub: "Play on phone or download APK",
+    roomsSub: "Public rooms waiting for divers:",
+    roomsEmpty: 'No public rooms in the lobby yet. Click "Create Party Room" or "Quick Match"!',
+    topEmpty: "No dives today yet. Be the first to breach the Trench!",
+    openRoomsBtnSuffix: "Open Rooms — View",
+    captainPlaceholder: "Captain Name...",
+    answerPlaceholder: "Type the rarest answer...",
+    submitDive: "DIVE!",
+    brandSub: "Mobile & Web • Deep Trivia!",
+    catLabel: "Categories",
+    ansLabel: "Answers",
+    gfxTitle: "⚡ Graphics Settings",
+    gfxPresetLbl: "Quality Preset",
+    gfxResetBtn: "🔄 Reset to Auto",
+    gfxDoneBtn: "✅ Done",
+    visPublic: "Public",
+    visPublicSub: "Shown in Open Rooms",
+    visPrivate: "Private",
+    visPrivateSub: "Code / QR Only",
+    roomCodeLabel: "PARTY ROOM CODE",
+    copyBtn: "📋 Copy",
+    sendBtn: "Send",
+    lobbyChatTitle: "💬 Lobby Crew Chat",
+    lobbyChatSub: "Ephemeral • clears when room closes",
+    lobbyChatSys: "Welcome aboard! Say hi while waiting for the Host to start...",
+    lobbyChatPlaceholder: "Type a message to crew...",
+    roomAccessLbl: "Room Access",
+    gameModeLbl: "Game Mode",
+    pufferLivesLbl: "Starting Lives (1–5 Hearts)",
+    pufferTurnLbl: "Turn Timer (5–30 sec)",
+    pufferSpeedLbl: "⚡ Escalating Pressure (−1s every 3 valid answers)",
+    pufferRotateLbl: "🔄 Rotate Category on each life loss",
+    collisionRuleLbl: "💥 Submarine Collision Rule (2+ identical answers = 50% depth penalty)",
+    lockedBadge: "✅ LOCKED ON SONAR",
+    lockedWait: "Waiting for other divers... Bracing for descent!",
+    rerollLabel: "🔄 Change Answer",
+    legendTab: "🟡 Legend Examples",
+    wsCreateTab: "✏️ Create New",
+    wsListTab: "📋 Category List",
+    wsTitleLbl: "Category Question Title",
+    cancelBtn: "Cancel",
+    closeBtn: "Close",
+    qsPerf: "Graphics Settings",
+    qsTheme: "Visual Theme",
+    qsSound: "Sound & Sonar",
+    fullBtn: "Full",
+    sendWord: "SEND!",
+    topSub: "Deepest divers on today's Daily Challenge:",
+    lobbyCrewTitle: "Divers in Room",
+    addBotBtn: "🤖 + Add AI Bot",
+    chipAll: "🌍 All",
+    chipSains: "🧬 Science & Nature",
+    chipNusantara: "🇮🇩 Culture",
+    chipGeografi: "🗺️ World Geography",
+    chipUmum: "💡 General & Tech",
+    chipWorkshop: "🛠️ Community",
+    lobbyWsTitle: "🛠️ Workshop Quizzes in Room",
+    lobbyWsAddBtn: "+ Create Quiz",
+    roundsLbl: "Rounds (1–30)",
+    durationLbl: "Time per Round",
+    dur20: "20 Sec (Blitz)",
+    dur25: "25 Sec (Ideal)",
+    dur35: "35 Sec (Relaxed)",
+    maxPlayersLbl: "Max Players in Room (2–20 Crew)",
+    tipsTitle: "💡 Palung.io Strategy Tips:",
+    tip1: "Avoid typing the most obvious answer so you don't get stuck in the Plankton Zone or collide with other divers!",
+    tip2: "Each player gets 1x Backup Sonar per match to swap a locked answer if a rarer idea comes to mind!",
+    skipDescendBtn: "⏩ View Results",
+    roundDetailKicker: "ROUND DETAILS",
+    crewDetailTab: "📊 Crew Details",
+    nextRoundLbl: "Next round",
+    secUnit: "s",
+    wsModalTitle: "🛠️ Palung.io Community Quiz Workshop",
+    wsModalDesc: "Create your own quiz category (for school, family nights, or your community) and play it right away or save to your list!",
+    wsThemeLbl: "Topic",
+    wsHintLbl: "Short Hint",
+    wsAnswersLbl: "Answer List, Rarity Score (10-100), & Fun Facts",
+    wsAiBtn: "✨ AI Auto-Generate",
+    wsSaveListBtn: "📋 Save to List",
+    wsSavePlayBtn: "🚀 Save & Play Now",
+    wsListHint: "Your custom & community categories. Click Play to use immediately in Round 1, or pin to an active Lobby.",
+    wsNewCatBtn: "+ Create New Category",
+    qsModalTitle: "⚙️ Palung.io Settings",
+    qsConnLbl: "Connection:",
+    qsOpenVal: "📲 Open",
+    qsWorkshopLbl: "Quiz Workshop",
+    qsCreateVal: "➕ Create",
+    gfxEngineLbl: "Engine:",
+    gfxHigh: "High",
+    gfxMed: "Med",
+    gfxLow: "Low",
+    gfxCustom: "Custom",
+    gfxFpsLbl: "FPS Limit",
+    gfxFpsUnl: "Unlimited (60+ FPS)",
+    gfxFps45: "45 FPS (Balanced)",
+    gfxFps30: "30 FPS (Battery Saver)",
+    gfxFps24: "24 FPS (Ultra Light)",
+    gfxDprLbl: "Canvas Resolution (DPR)",
+    gfxDpr2: "Ultra (max 2×)",
+    gfxDpr125: "Sharp (1.25×)",
+    gfxDpr1: "Standard (1×)",
+    gfxDpr075: "Lite (0.75×)",
+    gfxPartLbl: "Particles & Sea Life",
+    gfxPart1: "Full (100%)",
+    gfxPart07: "Medium (70%)",
+    gfxPart04: "Low (40%)",
+    gfxPart0: "Off (0%)",
+    gfxLightLbl: "💡 Lighting, Flashlight & Glow",
+    gfxBlurLbl: "🪟 Glass Effect (Blur / Glassmorphism)",
+    gfxAnimLbl: "✨ UI Animations & Screen Shake",
+    gfxFpsHudLbl: "📊 Show FPS Counter on Screen",
+    hudDepthLbl: "DEPTH",
+    hudOxyLbl: "OXYGEN",
+    themesSelectLbl: "Quiz Topics (Select 1 or more)",
+    themesActiveAll: "Active: All Topics",
+    lobbyPinnedHint: "Optional • appears from Round 1",
+    gfxEngineName: "🌊 Classic Canvas 2D",
+    wsPlayBtn: "🚀 Play",
+    aiCheckingMsg: "🤖 Not in local dictionary — Sonar AI is checking..."
   }
 };
 
@@ -211,6 +467,10 @@ function applyLanguage(lang, notify = false) {
   const setText = (sel, txt) => {
     const el = document.querySelector(sel);
     if (el) el.textContent = txt;
+  };
+  const setHtml = (sel, html) => {
+    const el = document.querySelector(sel);
+    if (el) el.innerHTML = html;
   };
   setText("#btn-quick-match strong", dict.quickMatchTitle);
   setText("#btn-quick-match p", dict.quickMatchDesc);
@@ -228,6 +488,88 @@ function applyLanguage(lang, notify = false) {
   setText(".lobby-settings-card h3", dict.settingsTitle);
   setText("#btn-home-util-workshop strong", dict.wsOpenTitle);
   setText("#btn-home-util-workshop small", dict.wsOpenSub);
+  setText("#btn-toggle-howto", dict.howtoBtn);
+  setHtml(".hero-title-compact", dict.heroHtml);
+  setText('label[for="input-player-name"]', dict.captainLabel);
+  setText(".party-box strong", dict.partyTitle);
+  setText('label[for="input-room-code"]', dict.joinCodeLabel);
+  setText(".brand-sub", dict.brandSub);
+  const heroStat = document.querySelector(".hero-pill-stat");
+  if (heroStat) {
+    const cNum = document.getElementById("stat-total-categories")?.textContent || "75";
+    const aNum = document.getElementById("stat-total-answers")?.textContent || "2.094+";
+    heroStat.innerHTML = `📚 <strong id="stat-total-categories">${cNum}</strong> ${dict.catLabel} • 💎 <strong id="stat-total-answers">${aNum}</strong> ${dict.ansLabel}`;
+  }
+  setText("#btn-home-util-mobile strong", dict.mobileHubTitle);
+  setText("#btn-home-util-mobile small", dict.mobileHubSub);
+
+  const tabRoomsBtn = document.querySelector('[data-tab="tab-public-rooms"]');
+  if (tabRoomsBtn) {
+    const cntEl = document.getElementById("open-rooms-tab-count");
+    const cntText = cntEl ? cntEl.textContent : "0";
+    tabRoomsBtn.innerHTML = `${dict.sideRoomsTitle} <span id="open-rooms-tab-count" class="tab-count-badge">${cntText}</span>`;
+  }
+  setText('[data-tab="tab-leaderboard"]', dict.sideTopTitle);
+  setText("#tab-public-rooms .tab-subtitle", dict.roomsSub);
+  setText("#tab-public-rooms .empty-state", dict.roomsEmpty);
+  setText("#tab-leaderboard .empty-state", dict.topEmpty);
+  const openRoomsNum = document.getElementById("quick-open-rooms-num");
+  const openRoomsPill = document.getElementById("quick-open-rooms-pill");
+  if (openRoomsPill && openRoomsNum) {
+    const n = openRoomsNum.textContent || "0";
+    openRoomsPill.innerHTML = `🟢 <span id="quick-open-rooms-num">${n}</span> ${dict.openRoomsBtnSuffix}`;
+  }
+  const chatInp = document.getElementById("input-lobby-chat");
+  if (chatInp) chatInp.placeholder = dict.lobbyChatPlaceholder;
+  const capInp = document.getElementById("input-player-name") || document.getElementById("input-captain-name");
+  if (capInp) capInp.placeholder = dict.captainPlaceholder;
+  const partyTitleStrong = document.querySelector(".party-header strong");
+  if (partyTitleStrong) partyTitleStrong.textContent = dict.partyTitle;
+  const pinnedSum = document.getElementById("lobby-pinned-summary");
+  if (pinnedSum && !pinnedSum.textContent.includes("Terpasang") && !pinnedSum.textContent.includes("Pinned")) {
+    pinnedSum.textContent = dict.lobbyPinnedHint;
+  }
+  const themeSum = document.getElementById("setting-theme-summary");
+  if (themeSum && (themeSum.textContent.includes("Semua Topik") || themeSum.textContent.includes("All Topics"))) {
+    themeSum.textContent = dict.themesActiveAll;
+  }
+  const ansInp = document.getElementById("input-answer");
+  if (ansInp) ansInp.placeholder = dict.answerPlaceholder;
+  const subBtn = document.getElementById("btn-submit-answer");
+  if (subBtn && !subBtn.disabled) subBtn.textContent = dict.submitDive;
+
+  setText("#modal-graphics-settings .modal-header h2", dict.gfxTitle);
+  setText("#modal-graphics-settings .gfx-label", dict.gfxPresetLbl);
+  setText("#btn-gfx-reset", dict.gfxResetBtn);
+  setText("#btn-gfx-done", dict.gfxDoneBtn);
+  setText("#vis-opt-public strong", `🌐 ${dict.visPublic}`);
+  setText("#vis-opt-public small", dict.visPublicSub);
+  setText("#vis-opt-private strong", `🔒 ${dict.visPrivate}`);
+  setText("#vis-opt-private small", dict.visPrivateSub);
+
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const k = el.getAttribute("data-i18n");
+    if (k && dict[k]) el.textContent = dict[k];
+  });
+
+  // Terjemahkan opsi dropdown Mode Permainan & placeholder modal Workshop
+  const gmSel = document.getElementById("setting-gamemode");
+  if (gmSel) {
+    const isEn = activeLang === "en";
+    const gmMap = {
+      competitive: isEn ? "⚔️ Competitive (Solo Depth Race)" : "⚔️ Kompetitif (Adu Kedalaman Pribadi)",
+      tide: isEn ? "🌊 Rising Tide (Match Most Popular Answers!)" : "🌊 Arus Pasang (Cocokkan Jawaban Paling Umum!)",
+      coop: isEn ? "🤝 Co-op Expedition (Combined Team Depth!)" : "🤝 Ekspedisi Co-op (Gabungkan Kedalaman Tim!)",
+      puffer: isEn ? "🦈 Megalodon Terror — Trench Relay (Survival!)" : "🦈 Teror Megalodon — Estafet Palung (Survival Nyawa!)"
+    };
+    Array.from(gmSel.options).forEach((o) => { if (gmMap[o.value]) o.textContent = gmMap[o.value]; });
+  }
+  const wsTitleInp = document.getElementById("ws-title");
+  if (wsTitleInp) wsTitleInp.placeholder = activeLang === "en" ? "Example: Name Endemic Animals of Indonesia" : "Contoh: Sebutkan Hewan Endemik Indonesia";
+  const wsHintInp = document.getElementById("ws-hint");
+  if (wsHintInp) wsHintInp.placeholder = activeLang === "en" ? "Example: Native wildlife from the islands!" : "Contoh: Hewan asli yang hanya hidup di pulau-pulau Indonesia!";
+
+  window.dispatchEvent(new CustomEvent("palung:langchange", { detail: { lang: activeLang } }));
 
   if (notify) {
     if (typeof playSonarPing === "function") playSonarPing(740, 0.14);
@@ -2156,7 +2498,7 @@ async function loadHomeInfo() {
 
     const prContainer = document.getElementById("public-rooms-list");
     if (!data.publicRooms || data.publicRooms.length === 0) {
-      prContainer.innerHTML = `<div class="empty-state">Belum ada room publik di lobby. Klik <strong>Arena Cepat</strong> atau <strong>Buat Room Party</strong>!</div>`;
+      prContainer.innerHTML = `<div class="empty-state">${I18N_UI[activeLang].roomsEmpty}</div>`;
     } else {
       prContainer.innerHTML = data.publicRooms
         .map((r) => {
@@ -2168,7 +2510,7 @@ async function loadHomeInfo() {
               <strong style="color:#facc15;letter-spacing:1px;">${r.code}</strong>
               <span>• Host: ${escapeHtml(r.hostName)} (${r.playerCount}/${maxP})</span>
             </div>
-            <button class="btn-small" onclick="joinRoomByCode('${r.code}')" ${isFull ? "disabled" : ""}>${isFull ? "Penuh" : "Gabung"}</button>
+            <button class="btn-small" onclick="joinRoomByCode('${r.code}')" ${isFull ? "disabled" : ""}>${isFull ? I18N_UI[activeLang].fullBtn : I18N_UI[activeLang].joinBtn}</button>
           </div>
         `;
         })
@@ -2232,7 +2574,7 @@ if (socket) {
     const prContainer = document.getElementById("public-rooms-list");
     if (!prContainer) return;
     if (!publicRooms || publicRooms.length === 0) {
-      prContainer.innerHTML = `<div class="empty-state">Belum ada room publik di lobby. Klik <strong>Arena Cepat</strong> atau <strong>Buat Room Party</strong>!</div>`;
+      prContainer.innerHTML = `<div class="empty-state">${I18N_UI[activeLang].roomsEmpty}</div>`;
       return;
     }
     prContainer.innerHTML = publicRooms
@@ -2245,7 +2587,7 @@ if (socket) {
             <strong style="color:#facc15;letter-spacing:1px;">${r.code}</strong>
             <span>• Host: ${escapeHtml(r.hostName)} (${r.playerCount}/${maxP})</span>
           </div>
-          <button class="btn-small" onclick="joinRoomByCode('${r.code}')" ${isFull ? "disabled" : ""}>${isFull ? "Penuh" : "Gabung"}</button>
+          <button class="btn-small" onclick="joinRoomByCode('${r.code}')" ${isFull ? "disabled" : ""}>${isFull ? I18N_UI[activeLang].fullBtn : I18N_UI[activeLang].joinBtn}</button>
         </div>
       `;
       })
@@ -2798,7 +3140,11 @@ function renderLobby(room) {
       btnStart.disabled = unreadyGuests.length > 0;
       btnStart.textContent =
         unreadyGuests.length > 0
-          ? `⏳ MENUNGGU SIAP (${unreadyGuests.length})`
+          ? activeLang === "en"
+            ? `⏳ WAITING READY (${unreadyGuests.length})`
+            : `⏳ MENUNGGU SIAP (${unreadyGuests.length})`
+          : activeLang === "en"
+          ? "🌊 START DIVE!"
           : "🌊 MULAI MENYELAM!";
       btnStart.title =
         unreadyGuests.length > 0
@@ -2809,7 +3155,13 @@ function renderLobby(room) {
   if (btnReady) {
     btnReady.classList.toggle("hidden", isHost);
     const isReady = mePlayer && mePlayer.lobbyReady;
-    btnReady.textContent = isReady ? "✅ SUDAH SIAP! (Batal)" : "✋ SIAP MENYELAM!";
+    btnReady.textContent = isReady
+      ? activeLang === "en"
+        ? "✅ READY! (Cancel)"
+        : "✅ SUDAH SIAP! (Batal)"
+      : activeLang === "en"
+      ? "✋ READY TO DIVE!"
+      : "✋ SIAP MENYELAM!";
     btnReady.style.background = isReady
       ? "linear-gradient(135deg,#10b981,#059669)"
       : "linear-gradient(135deg,#0284c7,#0ea5e9)";
@@ -2822,15 +3174,15 @@ function renderLobby(room) {
         <div class="p-info">
           <span class="p-avatar">${p.avatar}</span>
           <div>
-            <span class="p-name">${escapeHtml(p.name)} ${p.id === myId ? "(Kamu)" : ""}</span>
+            <span class="p-name">${escapeHtml(p.name)} ${p.id === myId ? (activeLang === "en" ? "(You)" : "(Kamu)") : ""}</span>
             <span class="p-tag">${
               p.isBot
-                ? "🤖 AI Bot Siap"
+                ? activeLang === "en" ? "🤖 AI Bot Ready" : "🤖 AI Bot Siap"
                 : p.id === room.hostId
-                ? "👑 Kapten Host"
+                ? activeLang === "en" ? "👑 Host Captain" : "👑 Kapten Host"
                 : p.lobbyReady
-                ? "✅ Siap Menyelam"
-                : "⏳ Menunggu Siap"
+                ? activeLang === "en" ? "✅ Ready to Dive" : "✅ Siap Menyelam"
+                : activeLang === "en" ? "⏳ Waiting Ready" : "⏳ Menunggu Siap"
             }</span>
           </div>
         </div>
@@ -3280,7 +3632,11 @@ if (btnCloseCrew && crewDrawerPopover) {
 function renderGameScreen(room) {
   const isPuffer = Boolean(room.settings && room.settings.gameMode === "puffer");
   document.getElementById("game-round-indicator").textContent = isPuffer
-    ? `ESTAFET PALUNG • SOAL #${Math.max(1, room.currentRound || 1)}`
+    ? activeLang === "en"
+      ? `MEGALODON TERROR • QUESTION #${Math.max(1, room.currentRound || 1)}`
+      : `ESTAFET PALUNG • SOAL #${Math.max(1, room.currentRound || 1)}`
+    : activeLang === "en"
+    ? `ROUND ${room.currentRound} OF ${room.roundsTotal}`
     : `RONDE ${room.currentRound} DARI ${room.roundsTotal}`;
   const roomTitleEl = document.getElementById("trench-room-title");
   if (roomTitleEl) {
@@ -3366,11 +3722,11 @@ function handleRoundStartUI(payload) {
     sonarWrap.classList.remove("hidden");
   }
   const btnSubmitAns = document.getElementById("btn-submit-answer");
-  if (btnSubmitAns) btnSubmitAns.textContent = "SELAM!";
+  if (btnSubmitAns) btnSubmitAns.textContent = I18N_UI[activeLang].submitDive;
   const depthLbl = document.querySelector(".ohud-depth .ohud-label");
-  if (depthLbl) depthLbl.textContent = "KEDALAMAN";
+  if (depthLbl) depthLbl.textContent = I18N_UI[activeLang].hudDepthLbl;
   const oxyLbl = document.querySelector(".ohud-score .ohud-label");
-  if (oxyLbl) oxyLbl.textContent = "OKSIGEN";
+  if (oxyLbl) oxyLbl.textContent = I18N_UI[activeLang].hudOxyLbl;
   if (typeof oceanWorld !== "undefined") oceanWorld.pufferState = null;
 
   const inputAnswer = document.getElementById("input-answer");
@@ -3712,13 +4068,13 @@ function setAnswerSubmitting(pending, waitingForAi = false) {
       currentRoom && currentRoom.settings && currentRoom.settings.gameMode === "puffer"
     );
     btnSubmit.disabled = pending;
-    btnSubmit.textContent = pending ? "⏳ KIRIM..." : isPuffer ? "KIRIM!" : "SELAM!";
+    btnSubmit.textContent = pending ? "⏳ ..." : isPuffer ? I18N_UI[activeLang].sendWord : I18N_UI[activeLang].submitDive;
   }
   if (inputAnswer) {
     inputAnswer.readOnly = pending;
   }
   if (pending && waitingForAi && feedback) {
-    feedback.textContent = "🤖 Jawaban belum ada di kamus lokal — menunggu Sonar AI memeriksa...";
+    feedback.textContent = I18N_UI[activeLang].aiCheckingMsg;
     feedback.className = "sonar-feedback checking";
   }
   if (pending) {
@@ -4089,10 +4445,11 @@ function getOceanColorsAtDepth(depth) {
 }
 
 function getZoneLabelAtDepth(depth) {
-  if (depth >= 890) return { text: "🟡 LEGENDA PALUNG", color: "#facc15" };
-  if (depth >= 650) return { text: "🟣 ZONA ABISAL", color: "#c084fc" };
-  if (depth >= 350) return { text: "🔵 TERUMBU KARANG", color: "#38bdf8" };
-  return { text: "🟢 ZONA PLANKTON", color: "#10b981" };
+  const isEn = activeLang === "en";
+  if (depth >= 890) return { text: isEn ? "🟡 TRENCH LEGEND" : "🟡 LEGENDA PALUNG", color: "#facc15" };
+  if (depth >= 650) return { text: isEn ? "🟣 ABYSSAL ZONE" : "🟣 ZONA ABISAL", color: "#c084fc" };
+  if (depth >= 350) return { text: isEn ? "🔵 CORAL REEF" : "🔵 TERUMBU KARANG", color: "#38bdf8" };
+  return { text: isEn ? "🟢 PLANKTON ZONE" : "🟢 ZONA PLANKTON", color: "#10b981" };
 }
 
 // Gambar Kapal Selam PALUNG.IO (Pixel Sprite / Flat Clean / Modern Bioluminescent)
@@ -5530,7 +5887,7 @@ function ensurePersistentOceanRunning() {
         oCtx.fillRect(centerX - 36, fy - 1, 72, 3);
         oCtx.font = "700 9px 'Silkscreen', monospace";
         oCtx.fillStyle = "#5eead4";
-        oCtx.fillText("💎 TEMUAN TERLANGKA", centerX, fy + 13);
+        oCtx.fillText(activeLang === "en" ? "💎 RAREST DISCOVERY" : "💎 TEMUAN TERLANGKA", centerX, fy + 13);
         oCtx.font = `700 ${titleFont}px 'Pixelify Sans', 'Silkscreen', monospace`;
         oCtx.fillStyle = "#f0f9ff";
         oCtx.fillText(rb.title, centerX, fy + 33, boxW - 28);
@@ -5545,7 +5902,7 @@ function ensurePersistentOceanRunning() {
           oCtx.strokeStyle = `rgba(56, 189, 248, ${Math.max(0, 0.38 - elapsedSec * 0.2)})`;
           oCtx.lineWidth = 1.5;
           oCtx.beginPath();
-          oCtx.ellipse(centerX, centerY, rx + ringR * 0.45, ry + ringR * 0.25, 0, 0, Math.PI * 2);
+          oCtx.ellipse(centerX, centerY, boxW * 0.5 + ringR * 0.45, boxH * 0.5 + ringR * 0.25, 0, 0, Math.PI * 2);
           oCtx.stroke();
         }
         if (isFlat) {
@@ -5574,7 +5931,7 @@ function ensurePersistentOceanRunning() {
         }
         oCtx.font = "800 9.5px Outfit, sans-serif";
         oCtx.fillStyle = "#5eead4";
-        oCtx.fillText("💎 TEMUAN TERLANGKA", centerX, fy + 13);
+        oCtx.fillText(activeLang === "en" ? "💎 RAREST DISCOVERY" : "💎 TEMUAN TERLANGKA", centerX, fy + 13);
         oCtx.font = `800 ${titleFont}px Outfit, sans-serif`;
         oCtx.fillStyle = "#f0f9ff";
         if (!isFlat) {
@@ -6213,7 +6570,7 @@ function handleRoundRevealUI(payload) {
 
         <div class="reveal-score-col">
           <div class="depth-gain-big" style="color:${r.tier.color}">+${formatMeters(r.depthGained)}</div>
-          <small style="color:#94a3b8;font-size:0.72rem;">Skor Kelangkaan: ${r.baseScore}/100</small>
+          <small style="color:#94a3b8;font-size:0.72rem;">${activeLang === "en" ? "Rarity Score" : "Skor Kelangkaan"}: ${r.baseScore}/100</small>
         </div>
       </div>
     `
@@ -6222,7 +6579,9 @@ function handleRoundRevealUI(payload) {
     if (window.GameFX) window.GameFX.animateReveal(listEl);
 
     if (payload.rarestGuessed) {
-      const shortTitle = `${payload.rarestGuessed.canonicalName} ditemukan oleh ${payload.rarestGuessed.finderName}`;
+      const shortTitle = activeLang === "en"
+        ? `${payload.rarestGuessed.canonicalName} found by ${payload.rarestGuessed.finderName}`
+        : `${payload.rarestGuessed.canonicalName} ditemukan oleh ${payload.rarestGuessed.finderName}`;
       const shortFact = payload.rarestGuessed.fact || payload.educationalNote || "";
       oceanWorld.rarestBanner = {
         title: shortTitle,

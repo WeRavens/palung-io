@@ -18,13 +18,11 @@
     low: { fps: 30, dpr: 1, particles: 0, lighting: false, blur: false, anim: false }
   };
 
-  const PRESET_LABEL = {
-    auto: "⚡ Auto",
-    high: "⚡ Tinggi",
-    med: "⚡ Sedang",
-    low: "⚡ Rendah",
-    custom: "⚡ Kustom"
-  };
+  const PRESET_LABEL_ID = { auto: "⚡ Auto", high: "⚡ Tinggi", med: "⚡ Sedang", low: "⚡ Rendah", custom: "⚡ Kustom" };
+  const PRESET_LABEL_EN = { auto: "⚡ Auto", high: "⚡ High", med: "⚡ Med", low: "⚡ Low", custom: "⚡ Custom" };
+  function getPresetLabels() {
+    return document.documentElement && document.documentElement.lang === "en" ? PRESET_LABEL_EN : PRESET_LABEL_ID;
+  }
 
   function readLS(k) {
     try { return localStorage.getItem(k); } catch (e) { return null; }
@@ -128,8 +126,10 @@
   }
 
   function updateButtons() {
-    const lvChar = level() === "high" ? "T" : level() === "med" ? "S" : "R";
-    const txt = PRESET_LABEL[cfg.preset] + (cfg.preset === "auto" ? ` (${lvChar})` : "");
+    const isEn = document.documentElement && document.documentElement.lang === "en";
+    const lvChar = level() === "high" ? (isEn ? "H" : "T") : level() === "med" ? (isEn ? "M" : "S") : (isEn ? "L" : "R");
+    const labels = getPresetLabels();
+    const txt = labels[cfg.preset] + (cfg.preset === "auto" ? ` (${lvChar})` : "");
     const b = document.getElementById("btn-perf");
     if (b) b.textContent = txt;
     const q = document.getElementById("qs-val-perf");
@@ -208,7 +208,9 @@
     saveCfg();
     apply(true);
     if (notifyToast && typeof window.showToast === "function") {
-      window.showToast(`⚡ Preset Grafis: ${PRESET_LABEL[p].replace("⚡ ", "")}`);
+      const labels = getPresetLabels();
+      const prefix = document.documentElement && document.documentElement.lang === "en" ? "⚡ Graphics Preset:" : "⚡ Preset Grafis:";
+      window.showToast(`${prefix} ${labels[p].replace("⚡ ", "")}`);
     }
   }
 
@@ -279,7 +281,10 @@
     openModal,
     closeModal,
     onChange: (fn) => listeners.push(fn),
-    meta: () => ({ btn: PRESET_LABEL[cfg.preset], toast: `⚡ Grafis: ${PRESET_LABEL[cfg.preset]}` })
+    meta: () => {
+      const labels = getPresetLabels();
+      return { btn: labels[cfg.preset], toast: `⚡ ${labels[cfg.preset]}` };
+    }
   };
 
   function bindModal() {
@@ -331,6 +336,7 @@
     }
     requestAnimationFrame(monitor);
   }
+  window.addEventListener("palung:langchange", updateButtons);
   if (document.body) init();
   else document.addEventListener("DOMContentLoaded", init);
 })();

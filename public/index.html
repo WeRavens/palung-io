@@ -284,7 +284,7 @@
               </div>
 
               <div id="tab-leaderboard" class="tab-content">
-                <p class="tab-subtitle">Penyelam terdalam di Tantangan Harian hari ini:</p>
+                <p class="tab-subtitle" data-i18n="topSub">Penyelam terdalam di Tantangan Harian hari ini:</p>
                 <div id="daily-leaderboard-list" class="leaderboard-list">
                   <div class="empty-state">Belum ada penyelaman hari ini. Jadilah yang pertama menembus Palung!</div>
                 </div>
@@ -315,10 +315,10 @@
       <section id="screen-lobby" class="screen">
         <div class="lobby-header glass-card">
           <div class="lobby-room-badge">
-            <span class="room-label">KODE ROOM PARTY</span>
+            <span class="room-label" data-i18n="roomCodeLabel">KODE ROOM PARTY</span>
             <div class="room-code-wrapper">
               <span id="lobby-room-code" class="room-code-big">ABCD</span>
-              <button class="btn-small" id="btn-copy-code" title="Salin Kode Room">📋 Salin</button>
+              <button class="btn-small" id="btn-copy-code" title="Salin Kode Room" data-i18n="copyBtn">📋 Salin</button>
               <button class="btn-small btn-qr-invite" id="btn-qr-room" title="Tampilkan QR & Share ke WhatsApp">📲 QR / WA</button>
             </div>
           </div>
@@ -339,8 +339,8 @@
           <!-- Daftar Penyelam + Chat Sementara di Room -->
           <div class="glass-card lobby-players-card">
             <div class="card-header-flex">
-              <h3>🤿 Kru Penyelam di Room (<span id="lobby-player-count">1</span>/<span id="lobby-max-players">8</span>)</h3>
-              <button class="btn-add-bot" id="btn-add-bot">🤖 + Tambah AI Bot</button>
+              <h3>🤿 <span data-i18n="lobbyCrewTitle">Kru Penyelam di Room</span> (<span id="lobby-player-count">1</span>/<span id="lobby-max-players">8</span>)</h3>
+              <button class="btn-add-bot" id="btn-add-bot" data-i18n="addBotBtn">🤖 + Tambah AI Bot</button>
             </div>
 
             <div id="lobby-players-list" class="lobby-players-grid"></div>
@@ -348,15 +348,15 @@
             <!-- Chat Sementara di Lobby (Tidak Disimpan Permanen) -->
             <div class="lobby-chat-box">
               <div class="lobby-chat-head">
-                <span>💬 Chat Kru Lobby</span>
-                <small>Sementara • hilang saat room bubar</small>
+                <span data-i18n="lobbyChatTitle">💬 Chat Kru Lobby</span>
+                <small data-i18n="lobbyChatSub">Sementara • hilang saat room bubar</small>
               </div>
               <div id="lobby-chat-messages" class="lobby-chat-messages">
-                <div class="lobby-chat-sys">Selamat datang! Sapa kru lain sambil menunggu Host memulai...</div>
+                <div class="lobby-chat-sys" data-i18n="lobbyChatSys">Selamat datang! Sapa kru lain sambil menunggu Host memulai...</div>
               </div>
               <form id="form-lobby-chat" class="lobby-chat-form" autocomplete="off">
                 <input type="text" id="input-lobby-chat" maxlength="160" placeholder="Ketik pesan ke kru..." />
-                <button type="submit" class="btn-small">Kirim</button>
+                <button type="submit" class="btn-small" id="btn-send-lobby-chat" data-i18n="sendBtn">Kirim</button>
               </form>
             </div>
           </div>
@@ -374,7 +374,7 @@
             </div>
 
             <div class="setting-item">
-              <label>Akses Room</label>
+              <label data-i18n="roomAccessLbl">Akses Room</label>
               <div class="room-vis-grid" id="setting-room-visibility" role="radiogroup" aria-label="Akses Room">
                 <button type="button" class="room-vis-option active" id="vis-opt-public" data-vis="public">
                   <span class="vis-radio-dot"></span>
@@ -394,7 +394,7 @@
             </div>
 
             <div class="setting-item">
-              <label>Mode Permainan</label>
+              <label data-i18n="gameModeLbl">Mode Permainan</label>
               <select id="setting-gamemode">
                 <option value="competitive">⚔️ Kompetitif (Adu Kedalaman Pribadi)</option>
                 <option value="tide">🌊 Arus Pasang (Cocokkan Jawaban Paling Umum!)</option>
@@ -411,7 +411,7 @@
               </div>
               <div class="setting-row-2">
                 <div class="setting-item">
-                  <label for="setting-puffer-lives">Nyawa Awal (1–5 Hati)</label>
+                  <label for="setting-puffer-lives" data-i18n="pufferLivesLbl">Nyawa Awal (1–5 Hati)</label>
                   <input type="number" id="setting-puffer-lives" min="1" max="5" step="1" value="2" />
                   <div id="puffer-lives-presets" class="rounds-preset-row">
                     <button type="button" class="round-preset-btn" data-lives="1">1</button>
@@ -422,43 +422,43 @@
                   </div>
                 </div>
                 <div class="setting-item">
-                  <label for="setting-puffer-turntime">Waktu Giliran (5–30 dtk)</label>
+                  <label for="setting-puffer-turntime" data-i18n="pufferTurnLbl">Waktu Giliran (5–30 dtk)</label>
                   <input type="number" id="setting-puffer-turntime" min="5" max="30" step="1" value="12" />
                 </div>
               </div>
               <div class="puffer-checks-col">
                 <label class="switch-label">
                   <input type="checkbox" id="setting-puffer-speedup" checked />
-                  <span>⚡ <strong>Tekanan Makin Cepat</strong> (waktu berkurang −1 dtk tiap 3 jawaban valid)</span>
+                  <span data-i18n="pufferSpeedLbl">⚡ Tekanan Makin Cepat (waktu berkurang −1 dtk tiap 3 jawaban valid)</span>
                 </label>
                 <label class="switch-label">
                   <input type="checkbox" id="setting-puffer-rotate-cat" checked />
-                  <span>🔄 <strong>Ganti Kategori Soal</strong> tiap ada ledakan nyawa</span>
+                  <span data-i18n="pufferRotateLbl">🔄 Ganti Kategori Soal tiap ada ledakan nyawa</span>
                 </label>
               </div>
             </div>
 
             <div class="setting-item">
               <div class="setting-label-row">
-                <label>Tema Kategori Wawasan (Bisa pilih lebih dari 1)</label>
+                <label data-i18n="themesSelectLbl">Tema Kategori Wawasan (Bisa pilih lebih dari 1)</label>
                 <small id="setting-theme-summary" class="theme-summary-hint">Aktif: Semua Topik</small>
               </div>
               <div id="setting-theme-group" class="theme-chips-grid" role="group" aria-label="Tema Kategori Wawasan">
-                <button type="button" class="theme-chip-btn active" data-theme="all">🌍 Semua</button>
-                <button type="button" class="theme-chip-btn" data-theme="sains">🧬 Sains &amp; Alam</button>
-                <button type="button" class="theme-chip-btn" data-theme="nusantara">🇮🇩 Nusantara</button>
-                <button type="button" class="theme-chip-btn" data-theme="geografi">🗺️ Geografi Dunia</button>
-                <button type="button" class="theme-chip-btn" data-theme="umum">💡 Umum &amp; Tech</button>
-                <button type="button" class="theme-chip-btn" data-theme="workshop">🛠️ Komunitas</button>
+                <button type="button" class="theme-chip-btn active" data-theme="all" data-i18n="chipAll">🌍 Semua</button>
+                <button type="button" class="theme-chip-btn" data-theme="sains" data-i18n="chipSains">🧬 Sains &amp; Alam</button>
+                <button type="button" class="theme-chip-btn" data-theme="nusantara" data-i18n="chipNusantara">🇮🇩 Nusantara</button>
+                <button type="button" class="theme-chip-btn" data-theme="geografi" data-i18n="chipGeografi">🗺️ Geografi Dunia</button>
+                <button type="button" class="theme-chip-btn" data-theme="umum" data-i18n="chipUmum">💡 Umum &amp; Tech</button>
+                <button type="button" class="theme-chip-btn" data-theme="workshop" data-i18n="chipWorkshop">🛠️ Komunitas</button>
               </div>
             </div>
 
             <div class="setting-item lobby-workshop-box">
               <div class="setting-label-row">
-                <label>🛠️ Soal Workshop di Room Ini</label>
+                <label data-i18n="lobbyWsTitle">🛠️ Soal Workshop di Room Ini</label>
                 <div class="lobby-ws-head-right">
                   <small id="lobby-pinned-summary" class="theme-summary-hint">Opsional • tampil mulai Ronde 1</small>
-                  <button type="button" class="btn-small" id="btn-lobby-open-workshop">+ Buat Soal</button>
+                  <button type="button" class="btn-small" id="btn-lobby-open-workshop" data-i18n="lobbyWsAddBtn">+ Buat Soal</button>
                 </div>
               </div>
               <div id="lobby-workshop-list" class="lobby-workshop-list">
@@ -468,7 +468,7 @@
 
             <div class="setting-row-2 standard-only-setting">
               <div class="setting-item">
-                <label for="setting-rounds">Jumlah Ronde (1–30)</label>
+                <label for="setting-rounds" data-i18n="roundsLbl">Jumlah Ronde (1–30)</label>
                 <input type="number" id="setting-rounds" min="1" max="30" step="1" value="7" />
                 <div id="rounds-preset-group" class="rounds-preset-row">
                   <button type="button" class="round-preset-btn" data-rounds="3">3</button>
@@ -480,32 +480,32 @@
               </div>
 
               <div class="setting-item">
-                <label>Waktu per Ronde</label>
+                <label data-i18n="durationLbl">Waktu per Ronde</label>
                 <select id="setting-duration">
-                  <option value="20">20 Detik (Kilat)</option>
-                  <option value="25" selected>25 Detik (Ideal)</option>
-                  <option value="35">35 Detik (Santai)</option>
+                  <option value="20" data-i18n="dur20">20 Detik (Kilat)</option>
+                  <option value="25" selected data-i18n="dur25">25 Detik (Ideal)</option>
+                  <option value="35" data-i18n="dur35">35 Detik (Santai)</option>
                 </select>
               </div>
             </div>
 
             <div class="setting-item">
-              <label for="setting-maxplayers">Maksimal Pemain di Room (2–20 Kru)</label>
+              <label for="setting-maxplayers" data-i18n="maxPlayersLbl">Maksimal Pemain di Room (2–20 Kru)</label>
               <input type="number" id="setting-maxplayers" min="2" max="20" step="1" value="8" />
             </div>
 
             <div class="setting-item checkbox-setting standard-only-setting">
               <label class="switch-label">
                 <input type="checkbox" id="setting-collision" checked />
-                <span>💥 <strong>Aturan Tabrakan Kapal Selam</strong> (Jika 2+ pemain menjawab kata yang sama persis, poin kedalaman terpotong 50%!)</span>
+                <span data-i18n="collisionRuleLbl">💥 Aturan Tabrakan Kapal Selam (2+ jawaban sama persis = poin terpotong 50%)</span>
               </label>
             </div>
 
             <div class="lobby-tips-box">
-              <strong>💡 Tips Strategi Palung.io:</strong>
+              <strong data-i18n="tipsTitle">💡 Tips Strategi Palung.io:</strong>
               <ul>
-                <li>Jangan langsung mengetik jawaban yang paling mudah terlintas di kepala agar tidak terjebak di <em>Zona Plankton</em> atau bertabrakan dengan temanmu!</li>
-                <li>Setiap pemain punya <strong>1x Sonar Cadangan</strong> per permainan untuk mengganti jawaban yang sudah terkunci jika tiba-tiba terpikir jawaban yang lebih langka!</li>
+                <li data-i18n="tip1">Jangan langsung mengetik jawaban yang paling mudah terlintas di kepala agar tidak terjebak di Zona Plankton atau bertabrakan dengan temanmu!</li>
+                <li data-i18n="tip2">Setiap pemain punya 1x Sonar Cadangan per permainan untuk mengganti jawaban yang sudah terkunci jika tiba-tiba terpikir jawaban yang lebih langka!</li>
               </ul>
             </div>
           </div>
@@ -588,11 +588,11 @@
 
             <!-- Panel Saat Jawaban Sudah Terkunci -->
             <div id="locked-answer-panel" class="locked-panel ocean-locked hidden">
-              <div class="locked-badge">✅ TERKUNCI DI SONAR</div>
+              <div class="locked-badge" data-i18n="lockedBadge">✅ TERKUNCI DI SONAR</div>
               <div class="locked-answer-text" id="locked-answer-name">Kirgizstan</div>
-              <p class="locked-wait-text">Menunggu penyelam lain... Bersiap menukik!</p>
+              <p class="locked-wait-text" data-i18n="lockedWait">Menunggu penyelam lain... Bersiap menukik!</p>
               <button type="button" class="btn-reroll" id="btn-use-reroll">
-                🔄 Ganti Jawaban (Sisa: <span id="reroll-count">1</span>)
+                <span data-i18n="rerollLabel">🔄 Ganti Jawaban</span> (<span id="reroll-count">1</span>)
               </button>
             </div>
 
@@ -644,7 +644,7 @@
             <div class="descend-ambient-fact" id="descend-ambient-fact">
               -- menukik menuju palung laut dalam... --
             </div>
-            <button type="button" class="btn-small btn-skip-descend ocean-skip-btn" id="btn-skip-descend">
+            <button type="button" class="btn-small btn-skip-descend ocean-skip-btn" id="btn-skip-descend" data-i18n="skipDescendBtn">
               ⏩ Lihat Hasil
             </button>
           </div>
@@ -655,7 +655,7 @@
             <div id="reveal-detail-drawer" class="reveal-detail-drawer hidden">
               <div class="reveal-drawer-head">
                 <div>
-                  <span class="reveal-kicker">DETAIL RONDE <span id="reveal-round-num">1</span></span>
+                  <span class="reveal-kicker"><span data-i18n="roundDetailKicker">DETAIL RONDE</span> <span id="reveal-round-num">1</span></span>
                   <strong id="reveal-category-title" style="display:block;font-size:0.95rem;">Sebutkan Negara di Benua Asia</strong>
                 </div>
                 <button type="button" class="icon-btn" id="btn-close-reveal-detail" style="padding:0.2rem 0.55rem;">✕</button>
@@ -667,11 +667,11 @@
             <div class="ocean-insight-bar">
               <div class="oib-top-row">
                 <div class="oib-tabs">
-                  <button type="button" class="oib-tab" data-oib="legend">🟡 Contoh Legenda</button>
-                  <button type="button" class="oib-tab" id="btn-toggle-reveal-detail">📊 Detail Kru</button>
+                  <button type="button" class="oib-tab" data-oib="legend" data-i18n="legendTab">🟡 Contoh Legenda</button>
+                  <button type="button" class="oib-tab" id="btn-toggle-reveal-detail" data-i18n="crewDetailTab">📊 Detail Kru</button>
                 </div>
                 <div class="next-round-countdown oib-timer">
-                  Ronde baru <strong id="reveal-next-timer">9</strong>d
+                  <span data-i18n="nextRoundLbl">Ronde baru</span> <strong id="reveal-next-timer">9</strong><span data-i18n="secUnit">d</span>
                 </div>
               </div>
 
@@ -812,45 +812,45 @@
   <div id="modal-workshop" class="modal-overlay hidden">
     <div class="modal-card glass-card modal-workshop-card">
       <div class="modal-header">
-        <h2>🛠️ Workshop Kategori Komunitas Palung.io</h2>
+        <h2 data-i18n="wsModalTitle">🛠️ Workshop Kategori Komunitas Palung.io</h2>
         <button class="icon-btn" id="btn-close-workshop">✕</button>
       </div>
-      <p class="modal-desc">
+      <p class="modal-desc" data-i18n="wsModalDesc">
         Buat kategori kuis sendiri (misalnya untuk materi sekolah, kumpul keluarga, atau topik komunitasmu) lalu pakai langsung di game atau simpan ke daftar!
       </p>
 
       <div class="workshop-tabs" role="tablist">
-        <button type="button" class="ws-tab-btn active" data-ws-tab="create">✏️ Buat Baru</button>
-        <button type="button" class="ws-tab-btn" data-ws-tab="list">📋 Daftar Kategori <span id="ws-list-count" class="ws-count-badge">0</span></button>
+        <button type="button" class="ws-tab-btn active" data-ws-tab="create" data-i18n="wsCreateTab">✏️ Buat Baru</button>
+        <button type="button" class="ws-tab-btn" data-ws-tab="list"><span data-i18n="wsListTab">📋 Daftar Kategori</span> <span id="ws-list-count" class="ws-count-badge">0</span></button>
       </div>
 
       <div id="ws-panel-create" class="ws-tab-panel">
         <form id="form-workshop">
         <div class="form-row-2">
           <div class="form-group">
-            <label>Judul Pertanyaan Kategori</label>
+            <label data-i18n="wsTitleLbl">Judul Pertanyaan Kategori</label>
             <input type="text" id="ws-title" placeholder="Contoh: Sebutkan Hewan Endemik Indonesia" required />
           </div>
           <div class="form-group">
-            <label>Tema</label>
+            <label data-i18n="wsThemeLbl">Tema</label>
             <select id="ws-theme">
-              <option value="umum">💡 Pengetahuan Umum</option>
-              <option value="sains">🧬 Sains & Alam</option>
-              <option value="nusantara">🇮🇩 Budaya & Nusantara</option>
-              <option value="geografi">🗺️ Geografi & Dunia</option>
+              <option value="umum" data-i18n="chipUmum">💡 Pengetahuan Umum</option>
+              <option value="sains" data-i18n="chipSains">🧬 Sains & Alam</option>
+              <option value="nusantara" data-i18n="chipNusantara">🇮🇩 Budaya & Nusantara</option>
+              <option value="geografi" data-i18n="chipGeografi">🗺️ Geografi & Dunia</option>
             </select>
           </div>
         </div>
 
         <div class="form-group">
-          <label>Petunjuk Singkat (Hint)</label>
+          <label data-i18n="wsHintLbl">Petunjuk Singkat (Hint)</label>
           <input type="text" id="ws-hint" placeholder="Contoh: Hewan asli yang hanya hidup di pulau-pulau Indonesia!" />
         </div>
 
         <div class="form-group">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.4rem;">
-            <label style="margin:0;">Daftar Jawaban, Skor Kelangkaan (10-100), dan Fakta Unik</label>
-            <button type="button" class="btn-small" id="btn-ws-ai-generate" style="background:rgba(192,132,252,0.22);border-color:#c084fc;color:#e9d5ff;">
+            <label style="margin:0;" data-i18n="wsAnswersLbl">Daftar Jawaban, Skor Kelangkaan (10-100), dan Fakta Unik</label>
+            <button type="button" class="btn-small" id="btn-ws-ai-generate" style="background:rgba(192,132,252,0.22);border-color:#c084fc;color:#e9d5ff;" data-i18n="wsAiBtn">
               ✨ Generate Otomatis AI
             </button>
           </div>
@@ -868,21 +868,21 @@ Anoa | 65 | Kerbau kerdil endemik hutan Sulawesi"></textarea>
         </div>
 
         <div class="modal-footer">
-          <button type="button" class="btn-secondary" id="btn-cancel-workshop">Batal</button>
-          <button type="button" class="btn-secondary" id="btn-workshop-save-list">📋 Simpan ke Daftar</button>
-          <button type="submit" class="btn-primary" id="btn-workshop-save-play">🚀 Simpan &amp; Pakai di Game</button>
+          <button type="button" class="btn-secondary" id="btn-cancel-workshop" data-i18n="cancelBtn">Batal</button>
+          <button type="button" class="btn-secondary" id="btn-workshop-save-list" data-i18n="wsSaveListBtn">📋 Simpan ke Daftar</button>
+          <button type="submit" class="btn-primary" id="btn-workshop-save-play" data-i18n="wsSavePlayBtn">🚀 Simpan &amp; Pakai di Game</button>
         </div>
       </form>
       </div>
 
       <div id="ws-panel-list" class="ws-tab-panel hidden">
-        <p class="ws-list-hint">Kategori buatanmu &amp; komunitas. Klik <strong>Mainkan</strong> untuk langsung memakainya di Ronde 1, atau pasang ke Room Lobby aktif.</p>
+        <p class="ws-list-hint" data-i18n="wsListHint">Kategori buatanmu & komunitas. Klik Mainkan untuk langsung memakainya di Ronde 1, atau pasang ke Room Lobby aktif.</p>
         <div id="ws-category-list" class="ws-category-list">
           <div class="empty-state">Belum ada kategori Workshop. Buat kategori pertamamu di tab "Buat Baru"!</div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn-secondary" id="btn-ws-close-from-list">Tutup</button>
-          <button type="button" class="btn-primary" id="btn-ws-new-from-list">+ Buat Kategori Baru</button>
+          <button type="button" class="btn-secondary" id="btn-ws-close-from-list" data-i18n="closeBtn">Tutup</button>
+          <button type="button" class="btn-primary" id="btn-ws-new-from-list" data-i18n="wsNewCatBtn">+ Buat Kategori Baru</button>
         </div>
       </div>
     </div>
@@ -892,13 +892,13 @@ Anoa | 65 | Kerbau kerdil endemik hutan Sulawesi"></textarea>
   <div id="modal-mobile-settings" class="modal-overlay hidden">
     <div class="modal-card glass-card mobile-settings-card">
       <div class="modal-header">
-        <h2>⚙️ Pengaturan Palung.io</h2>
+        <h2 data-i18n="qsModalTitle">⚙️ Pengaturan Palung.io</h2>
         <button class="icon-btn" id="btn-close-mobile-settings" aria-label="Tutup">✕</button>
       </div>
 
       <div class="qs-status-banner">
         <span class="zone-dot" id="qs-conn-dot"></span>
-        <span class="qs-status-label">Status Koneksi:</span>
+        <span class="qs-status-label" data-i18n="qsConnLbl">Status Koneksi:</span>
         <strong id="qs-conn-text">Mode Mandiri</strong>
       </div>
 
@@ -908,24 +908,24 @@ Anoa | 65 | Kerbau kerdil endemik hutan Sulawesi"></textarea>
           <span class="qs-item-val" id="qs-val-lang">🇮🇩 ID</span>
         </button>
         <button type="button" class="qs-item-btn" id="qs-btn-perf">
-          <span class="qs-item-label">Pengaturan Grafis</span>
+          <span class="qs-item-label" data-i18n="qsPerf">Pengaturan Grafis</span>
           <span class="qs-item-val" id="qs-val-perf">⚡ Auto</span>
         </button>
         <button type="button" class="qs-item-btn" id="qs-btn-theme">
-          <span class="qs-item-label">Gaya Tampilan</span>
+          <span class="qs-item-label" data-i18n="qsTheme">Gaya Tampilan</span>
           <span class="qs-item-val" id="qs-val-theme">🌊 Asli</span>
         </button>
         <button type="button" class="qs-item-btn" id="qs-btn-sound">
-          <span class="qs-item-label">Suara &amp; Sonar</span>
+          <span class="qs-item-label" data-i18n="qsSound">Suara &amp; Sonar</span>
           <span class="qs-item-val" id="qs-val-sound">🔊 Aktif</span>
         </button>
         <button type="button" class="qs-item-btn" id="qs-btn-mobile-hub">
           <span class="qs-item-label">Server / QR / APK</span>
-          <span class="qs-item-val">📲 Buka</span>
+          <span class="qs-item-val" data-i18n="qsOpenVal">📲 Buka</span>
         </button>
         <button type="button" class="qs-item-btn" id="qs-btn-workshop">
-          <span class="qs-item-label">Workshop Kuis</span>
-          <span class="qs-item-val">➕ Buat</span>
+          <span class="qs-item-label" data-i18n="qsWorkshopLbl">Workshop Kuis</span>
+          <span class="qs-item-val" data-i18n="qsCreateVal">➕ Buat</span>
         </button>
       </div>
     </div>
@@ -940,7 +940,7 @@ Anoa | 65 | Kerbau kerdil endemik hutan Sulawesi"></textarea>
       </div>
 
       <div class="gfx-live-bar">
-        <span>Mesin: <strong>🌊 Klasik Canvas 2D</strong></span>
+        <span><span data-i18n="gfxEngineLbl">Mesin:</span> <strong data-i18n="gfxEngineName">🌊 Klasik Canvas 2D</strong></span>
         <span id="gfx-live-fps-pill">FPS: <strong>--</strong></span>
       </div>
 
@@ -948,61 +948,61 @@ Anoa | 65 | Kerbau kerdil endemik hutan Sulawesi"></textarea>
         <label class="gfx-label">Preset Kualitas</label>
         <div class="gfx-preset-row" id="gfx-preset-row">
           <button type="button" class="gfx-preset-btn" data-preset="auto">Auto</button>
-          <button type="button" class="gfx-preset-btn" data-preset="high">Tinggi</button>
-          <button type="button" class="gfx-preset-btn" data-preset="med">Sedang</button>
-          <button type="button" class="gfx-preset-btn" data-preset="low">Rendah</button>
-          <button type="button" class="gfx-preset-btn" data-preset="custom">Kustom</button>
+          <button type="button" class="gfx-preset-btn" data-preset="high" data-i18n="gfxHigh">Tinggi</button>
+          <button type="button" class="gfx-preset-btn" data-preset="med" data-i18n="gfxMed">Sedang</button>
+          <button type="button" class="gfx-preset-btn" data-preset="low" data-i18n="gfxLow">Rendah</button>
+          <button type="button" class="gfx-preset-btn" data-preset="custom" data-i18n="gfxCustom">Kustom</button>
         </div>
       </div>
 
       <div class="gfx-adv-grid">
         <label class="gfx-field">
-          <span>Batas FPS</span>
+          <span data-i18n="gfxFpsLbl">Batas FPS</span>
           <select id="gfx-fps">
-            <option value="0">Tanpa Batas (60+ FPS)</option>
+            <option value="0" data-i18n="gfxFpsUnl">Tanpa Batas (60+ FPS)</option>
             <option value="60">60 FPS</option>
-            <option value="45">45 FPS (Seimbang)</option>
-            <option value="30">30 FPS (Hemat Baterai)</option>
-            <option value="24">24 FPS (Ultra Ringan)</option>
+            <option value="45" data-i18n="gfxFps45">45 FPS (Seimbang)</option>
+            <option value="30" data-i18n="gfxFps30">30 FPS (Hemat Baterai)</option>
+            <option value="24" data-i18n="gfxFps24">24 FPS (Ultra Ringan)</option>
           </select>
         </label>
 
         <label class="gfx-field">
-          <span>Resolusi Kanvas (DPR)</span>
+          <span data-i18n="gfxDprLbl">Resolusi Kanvas (DPR)</span>
           <select id="gfx-dpr">
-            <option value="2">Ultra (maks 2×)</option>
-            <option value="1.25">Tajam (1.25×)</option>
-            <option value="1">Standar (1×)</option>
-            <option value="0.75">Hemat (0.75×)</option>
+            <option value="2" data-i18n="gfxDpr2">Ultra (maks 2×)</option>
+            <option value="1.25" data-i18n="gfxDpr125">Tajam (1.25×)</option>
+            <option value="1" data-i18n="gfxDpr1">Standar (1×)</option>
+            <option value="0.75" data-i18n="gfxDpr075">Hemat (0.75×)</option>
           </select>
         </label>
 
         <label class="gfx-field">
-          <span>Partikel &amp; Biota Laut</span>
+          <span data-i18n="gfxPartLbl">Partikel &amp; Biota Laut</span>
           <select id="gfx-particles">
-            <option value="1">Penuh (100%)</option>
-            <option value="0.7">Sedang (70%)</option>
-            <option value="0.4">Rendah (40%)</option>
-            <option value="0">Mati (0%)</option>
+            <option value="1" data-i18n="gfxPart1">Penuh (100%)</option>
+            <option value="0.7" data-i18n="gfxPart07">Sedang (70%)</option>
+            <option value="0.4" data-i18n="gfxPart04">Rendah (40%)</option>
+            <option value="0" data-i18n="gfxPart0">Mati (0%)</option>
           </select>
         </label>
       </div>
 
       <div class="gfx-toggles">
         <label class="gfx-toggle-row">
-          <span>💡 Pencahayaan, Senter &amp; Glow</span>
+          <span data-i18n="gfxLightLbl">💡 Pencahayaan, Senter &amp; Glow</span>
           <input type="checkbox" id="gfx-lighting" checked />
         </label>
         <label class="gfx-toggle-row">
-          <span>🪟 Efek Kaca (Blur / Glassmorphism)</span>
+          <span data-i18n="gfxBlurLbl">🪟 Efek Kaca (Blur / Glassmorphism)</span>
           <input type="checkbox" id="gfx-blur" checked />
         </label>
         <label class="gfx-toggle-row">
-          <span>✨ Animasi UI &amp; Getar Layar</span>
+          <span data-i18n="gfxAnimLbl">✨ Animasi UI &amp; Getar Layar</span>
           <input type="checkbox" id="gfx-anim" checked />
         </label>
         <label class="gfx-toggle-row">
-          <span>📊 Tampilkan FPS Counter di Layar</span>
+          <span data-i18n="gfxFpsHudLbl">📊 Tampilkan FPS Counter di Layar</span>
           <input type="checkbox" id="gfx-fps-hud" />
         </label>
       </div>

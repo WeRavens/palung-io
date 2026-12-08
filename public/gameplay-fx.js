@@ -410,9 +410,10 @@
     const dur = noAnim ? 1200 : 2100;
     introUntil = performance.now() + dur - 220;
 
+    const isEn = document.documentElement.lang === "en";
     const d = el(
       "gfx-intro",
-      `<div class="gfx-intro-round">RONDE ${round}<span>/${total || "?"}</span></div>` +
+      `<div class="gfx-intro-round">${isEn ? "ROUND" : "RONDE"} ${round}<span>/${total || "?"}</span></div>` +
         `<div class="gfx-intro-zone" style="color:${zoneColor || "#38bdf8"}">${zoneText || ""}</div>`
     );
     const syncViewport = () => {
@@ -473,7 +474,8 @@
       stageEl.appendChild(comboEl);
     }
     if (combo >= 2) {
-      comboEl.textContent = `🔥 KOMBO ×${combo}`;
+      const isEn = document.documentElement.lang === "en";
+      comboEl.textContent = `🔥 ${isEn ? "COMBO" : "KOMBO"} ×${combo}`;
       comboEl.classList.remove("hidden");
       if (pop) {
         comboEl.classList.remove("pop");
@@ -502,8 +504,9 @@
     const color = (myResult.tier && myResult.tier.color) || "#38bdf8";
     if (bad) {
       combo = 0;
+      const isEn = document.documentElement.lang === "en";
       flash = { t0: performance.now(), dur: 650, alpha: 0.38, color: "#ef4444" };
-      texts.push({ text: id === "MISSED" ? "KEHABISAN WAKTU" : "💥 TABRAKAN!", x: W / 2, y: H * 0.4, size: 30, color: "#fb7185", t0: performance.now(), life: 1700 });
+      texts.push({ text: id === "MISSED" ? (isEn ? "TIME'S UP" : "KEHABISAN WAKTU") : (isEn ? "💥 COLLISION!" : "💥 TABRAKAN!"), x: W / 2, y: H * 0.4, size: 30, color: "#fb7185", t0: performance.now(), life: 1700 });
       bubbleBurst(W / 2, H * 0.55, "#ef4444", 14, false);
       if (typeof shakeFn === "function") shakeFn();
     } else {

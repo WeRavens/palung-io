@@ -7,23 +7,23 @@
   const KEY = "palung_progress_v1";
 
   const RANKS = [
-    { xp: 0, emoji: "🛶", title: "Perahu Nelayan" },
-    { xp: 150, emoji: "⛵", title: "Penyelam Pemula" },
-    { xp: 400, emoji: "🚤", title: "Penjelajah Karang" },
-    { xp: 800, emoji: "🛥️", title: "Pemburu Arus" },
-    { xp: 1400, emoji: "🚢", title: "Penyelam Abisal" },
-    { xp: 2200, emoji: "🤿", title: "Kapten Palung" },
-    { xp: 3500, emoji: "🐋", title: "Legenda Mariana" }
+    { xp: 0, emoji: "🛶", title: "Perahu Nelayan", titleEn: "Fishing Boat" },
+    { xp: 150, emoji: "⛵", title: "Penyelam Pemula", titleEn: "Rookie Diver" },
+    { xp: 400, emoji: "🚤", title: "Penjelajah Karang", titleEn: "Reef Explorer" },
+    { xp: 800, emoji: "🛥️", title: "Pemburu Arus", titleEn: "Current Hunter" },
+    { xp: 1400, emoji: "🚢", title: "Penyelam Abisal", titleEn: "Abyssal Diver" },
+    { xp: 2200, emoji: "🤿", title: "Kapten Palung", titleEn: "Trench Captain" },
+    { xp: 3500, emoji: "🐋", title: "Legenda Mariana", titleEn: "Mariana Legend" }
   ];
 
   const MISSION_POOL = [
-    { id: "games2", text: "Selesaikan 2 game", goal: 2, stat: "games", xp: 80 },
-    { id: "rare3", text: "Temukan 3 jawaban Abisal atau lebih langka", goal: 3, stat: "rare", xp: 120 },
-    { id: "legend1", text: "Dapatkan 1 jawaban Legenda Palung", goal: 1, stat: "legend", xp: 150 },
-    { id: "depth4k", text: "Capai 4.000m dalam satu game", goal: 4000, stat: "bestDepth", xp: 120, max: true },
-    { id: "clean", text: "Selesaikan game tanpa tabrakan jawaban", goal: 1, stat: "cleanGames", xp: 100 },
-    { id: "daily", text: "Mainkan Tantangan Harian", goal: 1, stat: "dailyGames", xp: 100 },
-    { id: "rare6", text: "Temukan 6 jawaban Abisal atau lebih langka", goal: 6, stat: "rare", xp: 200 }
+    { id: "games2", text: "Selesaikan 2 game", textEn: "Finish 2 games", goal: 2, stat: "games", xp: 80 },
+    { id: "rare3", text: "Temukan 3 jawaban Abisal atau lebih langka", textEn: "Find 3 Abyssal or rarer answers", goal: 3, stat: "rare", xp: 120 },
+    { id: "legend1", text: "Dapatkan 1 jawaban Legenda Palung", textEn: "Score 1 Trench Legend answer", goal: 1, stat: "legend", xp: 150 },
+    { id: "depth4k", text: "Capai 4.000m dalam satu game", textEn: "Reach 4,000m in one game", goal: 4000, stat: "bestDepth", xp: 120, max: true },
+    { id: "clean", text: "Selesaikan game tanpa tabrakan jawaban", textEn: "Finish a game without answer collisions", goal: 1, stat: "cleanGames", xp: 100 },
+    { id: "daily", text: "Mainkan Tantangan Harian", textEn: "Play Daily Challenge", goal: 1, stat: "dailyGames", xp: 100 },
+    { id: "rare6", text: "Temukan 6 jawaban Abisal atau lebih langka", textEn: "Find 6 Abyssal or rarer answers", goal: 6, stat: "rare", xp: 200 }
   ];
 
   function todayKey() {
@@ -176,28 +176,39 @@
     const pct = next ? Math.round(((data.xp - rank.xp) / (next.xp - rank.xp)) * 100) : 100;
     const missions = pickMissions(data.day.key).map((id) => MISSION_POOL.find((m) => m.id === id));
 
+    const isEn = document.documentElement.lang === "en";
     const rows = missions
       .map((m) => {
         const val = Math.min(m.goal, data.day.stats[m.stat] || 0);
         const done = data.day.done.includes(m.id);
-        const label = m.goal >= 1000 ? `${val.toLocaleString("id-ID")}/${m.goal.toLocaleString("id-ID")}` : `${val}/${m.goal}`;
-        return `<li class="${done ? "done" : ""}"><span>${done ? "✅" : "🎯"} ${m.text}</span><em>${done ? "+" + m.xp + " XP" : label}</em></li>`;
+        const label = m.goal >= 1000 ? `${val.toLocaleString(isEn ? "en-US" : "id-ID")}/${m.goal.toLocaleString(isEn ? "en-US" : "id-ID")}` : `${val}/${m.goal}`;
+        const mText = isEn && m.textEn ? m.textEn : m.text;
+        return `<li class="${done ? "done" : ""}"><span>${done ? "✅" : "🎯"} ${mText}</span><em>${done ? "+" + m.xp + " XP" : label}</em></li>`;
       })
       .join("");
 
     const wasOpen = card.querySelector("details") ? card.querySelector("details").open : false;
     const doneCount = data.day.done.length;
+    const rankTitle = isEn && rank.titleEn ? rank.titleEn : rank.title;
+    const nextRankTitle = next ? (isEn && next.titleEn ? next.titleEn : next.title) : "";
+    const missionLbl = isEn ? `Daily missions ${doneCount}/3` : `Misi harian ${doneCount}/3`;
+    const missionTitle = isEn ? "Daily Missions" : "Misi Harian";
+    const nextText = isEn
+      ? `${data.games} games • best ${data.bestDepth.toLocaleString("en-US")}m • ${next ? `Next: ${next.emoji} ${nextRankTitle}` : "Max rank!"}`
+      : `${data.games} game • rekor ${data.bestDepth.toLocaleString("id-ID")}m • ${next ? `Berikutnya: ${next.emoji} ${nextRankTitle}` : "Pangkat tertinggi!"}`;
     card.innerHTML = `
       <details class="pc-details"${wasOpen ? " open" : ""}>
-      <summary class="pc-summary"><span class="pc-emoji">${rank.emoji}</span><span class="pc-sum-text"><strong>${rank.title}</strong><small>${data.xp} XP • Misi harian ${doneCount}/3</small></span><span class="pc-chevron">▾</span></summary>
+      <summary class="pc-summary"><span class="pc-emoji">${rank.emoji}</span><span class="pc-sum-text"><strong>${rankTitle}</strong><small>${data.xp} XP • ${missionLbl}</small></span><span class="pc-chevron">▾</span></summary>
       <div class="pc-head">
-        <small class="pc-next">${data.games} game • rekor ${data.bestDepth.toLocaleString("id-ID")}m • ${next ? `Berikutnya: ${next.emoji} ${next.title}` : "Pangkat tertinggi!"}</small>
+        <small class="pc-next">${nextText}</small>
       </div>
       <div class="pc-track"><div class="pc-bar" style="width:${pct}%"></div></div>
-      <div class="pc-missions-title">Misi Harian</div>
+      <div class="pc-missions-title">${missionTitle}</div>
       <ul class="pc-missions">${rows}</ul>
       </details>`;
   }
+
+  window.addEventListener("palung:langchange", renderCard);
 
   // Bungkus handleGameOverUI (fungsi global dari app.js)
   if (typeof window.handleGameOverUI === "function") {
