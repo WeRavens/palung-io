@@ -84,7 +84,6 @@ app.use(express.static(PUBLIC_DIR));
 // Penyimpanan Statistik Kelangkaan Dinamis & Leaderboard Harian (Turso Cloud + SQLite / JSON fallback)
 const storage = require("./storage");
 let runtimeData = storage.load();
-storage.initCloudAndHydrate(runtimeData);
 console.log("[storage] backend:", storage.backend);
 
 let saveTimer = null;
@@ -96,13 +95,19 @@ function saveRuntimeData() {
     storage.save(runtimeData);
   }, 500);
 }
-function flushRuntimeData() {
+async function flushRuntimeDataNow() {
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = null;
-  storage.save(runtimeData);
+  return await storage.saveNow(runtimeData);
 }
-process.on("SIGTERM", () => { flushRuntimeData(); process.exit(0); });
-process.on("SIGINT", () => { flushRuntimeData(); process.exit(0); });
+function handleShutdown() {
+  Promise.race([
+    flushRuntimeDataNow(),
+    new Promise((resolve) => setTimeout(resolve, 3000))
+  ]).finally(() => process.exit(0));
+}
+process.on("SIGTERM", handleShutdown);
+process.on("SIGINT", handleShutdown);
 
 function sanitizeCategoryPresentation(cat) {
   if (!cat) return cat;
@@ -128,16 +133,27 @@ function sanitizeCategoryPresentation(cat) {
 
 function getAllCategories(lang = null) {
   const custom = runtimeData.customCategories || [];
-  const deletedSet = new Set(Array.isArray(runtimeData.deletedCategoryIds) ? runtimeData.deletedCategoryIds : []);
+  const deletedSet = new Set(Array.isArray(runtimeData.deletedCategoryIds) ? runtimeData.deletedCategoryIds.map(String) : []);
+  const builtinEn = CATEGORIES_EN.map((c) => (c.lang === "en" ? c : { ...c, lang: "en" }));
+  const builtinId = CATEGORIES.map((c) => (c.lang ? c : { ...c, lang: "id" }));
   let list;
   if (lang === "en") {
-    list = [...CATEGORIES_EN, ...custom.filter((c) => c.lang === "en")];
+    list = [...builtinEn, ...custom.filter((c) => c.lang === "en")];
   } else if (lang === "id") {
-    list = [...CATEGORIES, ...custom.filter((c) => c.lang !== "en")];
+    list = [...builtinId, ...custom.filter((c) => c.lang !== "en")];
   } else {
-    list = [...CATEGORIES, ...CATEGORIES_EN, ...custom];
+    list = [...builtinId, ...builtinEn, ...custom];
   }
-  return list.filter((c) => c && !deletedSet.has(String(c.id))).map(sanitizeCategoryPresentation);
+  const seenIds = new Set();
+  const result = [];
+  for (const c of list) {
+    if (!c) continue;
+    const cid = String(c.id);
+    if (deletedSet.has(cid) || seenIds.has(cid)) continue;
+    seenIds.add(cid);
+    result.push(sanitizeCategoryPresentation(c));
+  }
+  return result;
 }
 
 function isWorkshopCategory(c) {
@@ -2718,6 +2734,7 @@ app.get("/api/admin/soal", requireAdminPin, (req, res) => {
   const adminCount = categories.filter((c) => c.origin === "admin").length;
   res.json({
     success: true,
+    storage: storage.getStatus(),
     stats: {
       totalCategories: all.length,
       totalAnswers,
@@ -2728,7 +2745,7 @@ app.get("/api/admin/soal", requireAdminPin, (req, res) => {
   });
 });
 
-app.post("/api/admin/themes", requireAdminPin, (req, res) => {
+app.post("/api/admin/themes", requireAdminPin, async (req, res) => {
   const rawLabel = String((req.body && req.body.label) || "").trim();
   const rawId = String((req.body && req.body.id) || rawLabel)
     .toLowerCase()
@@ -2745,23 +2762,24 @@ app.post("/api/admin/themes", requireAdminPin, (req, res) => {
   if (!Array.isArray(runtimeData.customThemes)) runtimeData.customThemes = [];
   const newTheme = { id: rawId, label: rawLabel };
   runtimeData.customThemes.push(newTheme);
-  saveRuntimeData();
-  res.json({ success: true, theme: newTheme, themes: getAllThemes() });
+  const sync = await flushRuntimeDataNow();
+  res.json({ success: true, theme: newTheme, themes: getAllThemes(), cloudSynced: sync.cloudSynced, cloudError: sync.error });
 });
 
-app.delete("/api/admin/themes/:id", requireAdminPin, (req, res) => {
+app.delete("/api/admin/themes/:id", requireAdminPin, async (req, res) => {
   const targetId = String(req.params.id || "").trim();
   if (DEFAULT_THEMES.some((t) => t.id === targetId)) {
     return res.status(400).json({ success: false, message: "Topik bawaan tidak bisa dihapus." });
   }
+  let sync = { cloudSynced: false, error: null };
   if (Array.isArray(runtimeData.customThemes)) {
     runtimeData.customThemes = runtimeData.customThemes.filter((t) => t.id !== targetId);
-    saveRuntimeData();
+    sync = await flushRuntimeDataNow();
   }
-  res.json({ success: true, themes: getAllThemes() });
+  res.json({ success: true, themes: getAllThemes(), cloudSynced: sync.cloudSynced, cloudError: sync.error });
 });
 
-app.post("/api/admin/soal", requireAdminPin, (req, res) => {
+app.post("/api/admin/soal", requireAdminPin, async (req, res) => {
   const { id, theme, lang, title, titleId, titleEn, hint, educationalNote, rawAnswers } = req.body || {};
   const cleanTitleId = String(titleId || (lang !== "en" ? title : "") || "").trim();
   const cleanTitleEn = String(titleEn || (lang === "en" ? title : "") || "").trim();
@@ -2795,9 +2813,9 @@ app.post("/api/admin/soal", requireAdminPin, (req, res) => {
         answers,
         updatedAt: Date.now()
       };
-      saveRuntimeData();
+      const sync = await flushRuntimeDataNow();
       io.emit("categories:updated");
-      return res.json({ success: true, updated: true, categories: [runtimeData.customCategories[idx]], category: runtimeData.customCategories[idx] });
+      return res.json({ success: true, updated: true, categories: [runtimeData.customCategories[idx]], category: runtimeData.customCategories[idx], cloudSynced: sync.cloudSynced, cloudError: sync.error });
     }
     if (!Array.isArray(runtimeData.deletedCategoryIds)) runtimeData.deletedCategoryIds = [];
     if (!runtimeData.deletedCategoryIds.includes(String(id))) {
@@ -2815,9 +2833,9 @@ app.post("/api/admin/soal", requireAdminPin, (req, res) => {
       createdAt: Date.now()
     };
     runtimeData.customCategories.push(replacedCat);
-    saveRuntimeData();
+    const sync = await flushRuntimeDataNow();
     io.emit("categories:updated");
-    return res.json({ success: true, updated: true, categories: [replacedCat], category: replacedCat });
+    return res.json({ success: true, updated: true, categories: [replacedCat], category: replacedCat, cloudSynced: sync.cloudSynced, cloudError: sync.error });
   }
 
   // Mode Tambah Baru: bisa 1 bahasa atau 2 bahasa sekaligus (ID + EN) dengan jawaban yang sama!
@@ -2843,12 +2861,12 @@ app.post("/api/admin/soal", requireAdminPin, (req, res) => {
     created.push(newCat);
   });
 
-  saveRuntimeData();
+  const sync = await flushRuntimeDataNow();
   io.emit("categories:updated");
-  res.json({ success: true, categories: created, category: created[0] });
+  res.json({ success: true, categories: created, category: created[0], cloudSynced: sync.cloudSynced, cloudError: sync.error });
 });
 
-app.delete("/api/admin/soal/:id", requireAdminPin, (req, res) => {
+app.delete("/api/admin/soal/:id", requireAdminPin, async (req, res) => {
   const targetId = String(req.params.id || "");
   if (!targetId) return res.json({ success: true });
   let changed = false;
@@ -2867,14 +2885,15 @@ app.delete("/api/admin/soal/:id", requireAdminPin, (req, res) => {
       changed = true;
     }
   }
+  let sync = { cloudSynced: false, error: null };
   if (changed) {
-    saveRuntimeData();
+    sync = await flushRuntimeDataNow();
     io.emit("categories:updated");
   }
-  res.json({ success: true });
+  res.json({ success: true, cloudSynced: sync.cloudSynced, cloudError: sync.error });
 });
 
-app.post("/api/admin/soal/bulk-delete", requireAdminPin, (req, res) => {
+app.post("/api/admin/soal/bulk-delete", requireAdminPin, async (req, res) => {
   const { ids, deleteAll } = req.body || {};
   if (!Array.isArray(runtimeData.deletedCategoryIds)) runtimeData.deletedCategoryIds = [];
   const delSet = new Set(runtimeData.deletedCategoryIds.map(String));
@@ -2908,12 +2927,12 @@ app.post("/api/admin/soal/bulk-delete", requireAdminPin, (req, res) => {
     runtimeData.deletedCategoryIds = Array.from(delSet);
   }
 
-  saveRuntimeData();
+  const sync = await flushRuntimeDataNow();
   io.emit("categories:updated");
-  res.json({ success: true, deletedCount });
+  res.json({ success: true, deletedCount, cloudSynced: sync.cloudSynced, cloudError: sync.error });
 });
 
-app.post("/api/admin/soal/bulk-import", requireAdminPin, (req, res) => {
+app.post("/api/admin/soal/bulk-import", requireAdminPin, async (req, res) => {
   const body = req.body;
   const rawList = Array.isArray(body)
     ? body
@@ -2994,22 +3013,30 @@ app.post("/api/admin/soal/bulk-import", requireAdminPin, (req, res) => {
     });
   });
 
+  let sync = { cloudSynced: false, error: null };
   if (importedCount > 0 || updatedCount > 0) {
-    saveRuntimeData();
+    sync = await flushRuntimeDataNow();
     io.emit("categories:updated");
   }
-  res.json({ success: true, importedCount, updatedCount, skippedCount });
+  res.json({ success: true, importedCount, updatedCount, skippedCount, cloudSynced: sync.cloudSynced, cloudError: sync.error });
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => {
-  console.log(`🌊 Server PALUNG.IO berjalan di http://localhost:${PORT}`);
-  // Jika bank soal AI masih sedikit, otomatis generate bertahap di background
-  setTimeout(async () => {
-    const needed = Math.max(0, 12 - (runtimeData.customCategories || []).length);
-    const batch = Math.min(5, needed);
-    for (let i = 0; i < batch; i++) {
-      await expandQuestionBankWithAI("all");
-    }
-  }, 4000);
-});
+(async () => {
+  // Tunggu hidrasi data dari Turso Cloud selesai terlebih dahulu sebelum membuka HTTP server
+  await Promise.race([
+    storage.initCloudAndHydrate(runtimeData),
+    new Promise((resolve) => setTimeout(resolve, 8000))
+  ]);
+  server.listen(PORT, () => {
+    console.log(`🌊 Server PALUNG.IO berjalan di http://localhost:${PORT}`);
+    // Jika bank soal AI masih sedikit, otomatis generate bertahap di background
+    setTimeout(async () => {
+      const needed = Math.max(0, 12 - (runtimeData.customCategories || []).length);
+      const batch = Math.min(5, needed);
+      for (let i = 0; i < batch; i++) {
+        await expandQuestionBankWithAI("all");
+      }
+    }, 4000);
+  });
+})();

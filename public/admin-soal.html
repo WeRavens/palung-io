@@ -141,7 +141,10 @@
   <!-- STUDIO UTAMA -->
   <div id="studio-screen" class="wrap hidden">
     <div class="head">
-      <h1>🛠️ Kontrol Penuh Database Soal</h1>
+      <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
+        <h1>🛠️ Kontrol Penuh Database Soal</h1>
+        <span id="db-status-pill" class="count-pill" style="font-size:0.76rem;">Memeriksa DB...</span>
+      </div>
       <div class="actions">
         <button type="button" class="btn btn-primary btn-sm" id="btn-toggle-import">⬆️ Import JSON Massal</button>
         <button type="button" class="btn btn-secondary btn-sm" id="btn-export">⬇️ Export Semua JSON</button>
@@ -444,7 +447,11 @@
           body: JSON.stringify({ ids: Array.from(selectedIds) })
         });
         selectedIds.clear();
-        setMsg("form-msg", `🗑️ ${res.deletedCount} kategori berhasil dihapus.`, "ok");
+        if (res.cloudError) {
+          setMsg("form-msg", `⚠️ Dihapus lokal (${res.deletedCount}), tapi gagal simpan ke Turso: ${res.cloudError}`, "err");
+        } else {
+          setMsg("form-msg", `🗑️ ${res.deletedCount} kategori berhasil dihapus${res.cloudSynced ? " & tersimpan permanen ke Turso Cloud" : ""}.`, "ok");
+        }
         await loadStudio();
       } catch (err) {
         setMsg("form-msg", "❌ " + err.message, "err");
@@ -461,18 +468,46 @@
           body: JSON.stringify({ deleteAll: true })
         });
         selectedIds.clear();
-        setMsg("form-msg", `💣 ${res.deletedCount} kategori berhasil dihapus dari database.`, "ok");
+        if (res.cloudError) {
+          setMsg("form-msg", `⚠️ Dihapus lokal (${res.deletedCount}), tapi gagal simpan ke Turso: ${res.cloudError}`, "err");
+        } else {
+          setMsg("form-msg", `💣 ${res.deletedCount} kategori berhasil dihapus${res.cloudSynced ? " & tersimpan permanen ke Turso Cloud" : ""}.`, "ok");
+        }
         await loadStudio();
       } catch (err) {
         setMsg("form-msg", "❌ " + err.message, "err");
       }
     });
 
+    function renderDbStatus(st) {
+      const pill = $("db-status-pill");
+      if (!pill || !st) return;
+      if (st.configured) {
+        if (st.lastSyncOk === false) {
+          pill.textContent = `⚠️ Error Turso: ${st.lastError || "Gagal sinkron"}`;
+          pill.style.background = "rgba(255,77,109,0.18)";
+          pill.style.color = "#ff8fa3";
+          pill.style.borderColor = "rgba(255,77,109,0.45)";
+        } else {
+          pill.textContent = "☁️ Turso Cloud Aktif";
+          pill.style.background = "rgba(45,232,163,0.16)";
+          pill.style.color = "#2de8a3";
+          pill.style.borderColor = "rgba(45,232,163,0.4)";
+        }
+      } else {
+        pill.textContent = `💾 Mode Lokal (${st.backend || "sqlite"})`;
+        pill.style.background = "rgba(255,193,7,0.14)";
+        pill.style.color = "#ffd166";
+        pill.style.borderColor = "rgba(255,193,7,0.35)";
+      }
+    }
+
     async function loadStudio() {
       const data = await api("/api/admin/soal");
       $("st-cats").textContent = data.stats.totalCategories;
       $("st-ans").textContent = data.stats.totalAnswers;
       $("st-admin").textContent = data.stats.adminCount;
+      renderDbStatus(data.storage);
       allThemes = data.themes || [];
       allCats = data.categories || [];
       renderThemes();
