@@ -61,20 +61,22 @@ function extractJsonObject(text) {
   }
 }
 
-async function callCloudWorkerAI(messages, { temperature = 0.25, maxTokens = 800, timeoutMs = 15000 } = {}) {
+async function callCloudWorkerAI(messages, { temperature = 0.25, maxTokens = 800, timeoutMs = 15000, reasoningEffort = null } = {}) {
   const endpoint = getProxyUrl();
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
+    const payload = {
+      messages,
+      temperature,
+      max_tokens: maxTokens
+    };
+    if (reasoningEffort) payload.reasoning_effort = reasoningEffort;
     const res = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        messages,
-        temperature,
-        max_tokens: maxTokens
-      }),
+      body: JSON.stringify(payload),
       signal: controller.signal
     });
     clearTimeout(timeout);
@@ -280,6 +282,222 @@ async function generateRandomCategoryWithAI(existingTitles = [], preferredTheme 
   return { ...result, theme: pick.theme, lang: lang === "en" ? "en" : "id" };
 }
 
+function parseAnswersTextPairs(rawText) {
+  if (!rawText) return [];
+  const entries = [];
+  const seen = new Set();
+  const parts = String(rawText)
+    .replace(/\r?\n/g, ",")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  for (const part of parts) {
+    const cleaned = part.replace(/^["'\[\]\-\*\d\.\)\s]+|["'\[\]\s]+$/g, "").trim();
+    if (!cleaned) continue;
+    const match = cleaned.match(/^(.+?)\s*:\s*(\d{1,3})$/);
+    if (!match) continue;
+    const score = Math.min(100, Math.max(10, Math.round(Number(match[2]) || 50)));
+    // Jika model sempat menggabung sinonim dengan "/", pecah jadi entri terpisah dengan skor sama
+    const subNames = match[1].split(/\s*\/\s*/);
+    for (const rawName of subNames) {
+      const name = rawName.replace(/^["'\s]+|["'\s]+$/g, "").trim();
+      if (!name || name.length < 2 || name.length > 80) continue;
+      const key = name.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      entries.push({ name, score });
+    }
+  }
+
+  entries.sort((a, b) => a.score - b.score);
+  return entries;
+}
+
+function parseLabeledAdminResponse(text) {
+  if (!text) return null;
+  const cleaned = String(text)
+    .replace(/<think>[\s\S]*?<\/think>/gi, "")
+    .replace(/```[a-z]*\r?\n?/gi, "")
+    .replace(/```/g, "")
+    .trim();
+
+  const grabLine = (label) => {
+    const m = cleaned.match(new RegExp(`^${label}\\s*:\\s*(.+)$`, "im"));
+    return m ? m[1].trim() : "";
+  };
+
+  let answersRaw = "";
+  const ansIdx = cleaned.search(/^ANSWERS\s*:/im);
+  if (ansIdx !== -1) {
+    const colonIdx = cleaned.indexOf(":", ansIdx);
+    answersRaw = cleaned.slice(colonIdx + 1).trim();
+  } else {
+    // Fallback jika AI langsung menulis daftar Name:Score tanpa header ANSWERS:
+    answersRaw = cleaned;
+  }
+
+  const pairs = parseAnswersTextPairs(answersRaw);
+  return {
+    titleId: grabLine("TITLE_ID"),
+    titleEn: grabLine("TITLE_EN"),
+    theme: grabLine("THEME").toLowerCase(),
+    hint: grabLine("HINT"),
+    educationalNote: grabLine("NOTE"),
+    pairs
+  };
+}
+
+async function generateAdminSoalWithAI({
+  titleId = "",
+  titleEn = "",
+  availableThemes = [],
+  existingAnswers = "",
+  mode = "full"
+} = {}) {
+  if (!isEnabled()) {
+    throw new Error("Layanan AI belum aktif.");
+  }
+
+  const cleanId = String(titleId || "").trim();
+  const cleanEn = String(titleEn || "").trim();
+  if (!cleanId && !cleanEn) {
+    throw new Error("Isi minimal satu judul soal (Indonesia atau English) terlebih dahulu.");
+  }
+
+  const themeListStr = (Array.isArray(availableThemes) ? availableThemes : [])
+    .map((t) => `${t.id} (${t.label})`)
+    .join(", ");
+
+  const isExpand = mode === "expand";
+
+  async function requestExpansion(targetTitleId, targetTitleEn, currentPairs, scoreRange = "10-100") {
+    const existingNames = currentPairs.slice(0, 120).map((p) => p.name).join(", ");
+    const expSystem =
+      "Output ONLY one line starting with ANSWERS:, no extra text:\n" +
+      `ANSWERS: <comma-separated Name:Score pairs in score range ${scoreRange}, NOT repeating existing answers. ` +
+      "Include Indonesian, English, and scientific synonyms as separate entries with same score, no slashes, no duplicate words. " +
+      "Example: Chernozem:58, Black Earth:58, Mollisol:58, Tanah Hitam Stepa:58, Anthrosol:100, Tanah Rekayasa Manusia:100>";
+
+    const expUser =
+      `Title ID: ${targetTitleId || "-"}\n` +
+      `Title EN: ${targetTitleEn || "-"}\n` +
+      `Score range: ${scoreRange} (10=common, 100=ultra-rare)\n` +
+      `Already listed (DO NOT repeat): ${existingNames || "-"}\n` +
+      "Give 50 NEW real factual bilingual Name:Score entries.";
+
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        const { model, content } = await callCloudWorkerAI(
+          [
+            { role: "system", content: expSystem },
+            { role: "user", content: expUser }
+          ],
+          { temperature: 0.3, maxTokens: 4500, timeoutMs: 25000, reasoningEffort: "low" }
+        );
+        const parsed = parseLabeledAdminResponse(content);
+        const pairs = (parsed && parsed.pairs) || [];
+        if (pairs.length >= 4) return { model, pairs };
+      } catch (e) {
+        if (attempt === 3) throw e;
+      }
+    }
+    return { model: lastUsedModel || "ai", pairs: [] };
+  }
+
+  if (isExpand) {
+    const existingPairs = parseAnswersTextPairs(existingAnswers);
+    const { model, pairs } = await requestExpansion(cleanId, cleanEn, existingPairs, "10-100");
+    if (pairs.length < 3) {
+      throw new Error("AI tidak menemukan tambahan jawaban baru. Silakan coba klik ulang.");
+    }
+    const mergedMap = new Map();
+    for (const p of existingPairs) mergedMap.set(p.name.toLowerCase(), p);
+    let addedCount = 0;
+    for (const p of pairs) {
+      const k = p.name.toLowerCase();
+      if (!mergedMap.has(k)) {
+        mergedMap.set(k, p);
+        addedCount++;
+      }
+    }
+    const merged = Array.from(mergedMap.values()).sort((a, b) => a.score - b.score);
+    return {
+      modelUsed: model,
+      answersText: merged.map((p) => `${p.name}:${p.score}`).join(", "),
+      answerCount: merged.length,
+      addedCount
+    };
+  }
+
+  const fullSystem =
+    "Output ONLY these 6 lines, no extra text:\n" +
+    "TITLE_ID: <natural Indonesian question>\n" +
+    "TITLE_EN: <accurate natural English translation>\n" +
+    `THEME: <one id from: ${themeListStr || "sains, nusantara, geografi, umum"}>\n` +
+    "HINT: <short Indonesian hint without revealing any answer>\n" +
+    "NOTE: <1 short Indonesian educational sentence>\n" +
+    "ANSWERS: <comma-separated Name:Score pairs from 10 (most common) to 58 (medium), include Indonesian, English, and scientific synonyms as separate entries with same score, no slashes, no duplicate names. Example: Tanah Aluvial:10, Alluvial Soil:10, Fluvisol:10, Tanah Gambut:16, Peat Soil:16, Histosol:16>";
+
+  const fullUser =
+    `Title ID: ${cleanId || "(empty — translate from Title EN)"}\n` +
+    `Title EN: ${cleanEn || "(empty — translate from Title ID)"}\n` +
+    "Give 50 real factual bilingual Name:Score entries (scores 10 to 58).";
+
+  let lastErr = null;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const { model, content } = await callCloudWorkerAI(
+        [
+          { role: "system", content: fullSystem },
+          { role: "user", content: fullUser }
+        ],
+        { temperature: 0.25, maxTokens: 4500, timeoutMs: 25000, reasoningEffort: "low" }
+      );
+
+      const parsed = parseLabeledAdminResponse(content);
+      let pairs = (parsed && parsed.pairs) || [];
+      if (pairs.length < 5) {
+        lastErr = new Error("AI mengembalikan terlalu sedikit jawaban pada percobaan ini.");
+        continue;
+      }
+
+      const finalTitleId = cleanId || parsed.titleId || "";
+      const finalTitleEn = cleanEn || parsed.titleEn || "";
+
+      // Pass 2: otomatis lengkapi jawaban langka hingga ultra-langka (skor 60-100) agar spektrum 10-100 penuh!
+      try {
+        const exp = await requestExpansion(finalTitleId, finalTitleEn, pairs, "60-100");
+        if (exp.pairs.length > 0) {
+          const map = new Map();
+          for (const p of pairs) map.set(p.name.toLowerCase(), p);
+          for (const p of exp.pairs) {
+            const k = p.name.toLowerCase();
+            if (!map.has(k)) map.set(k, p);
+          }
+          pairs = Array.from(map.values()).sort((a, b) => a.score - b.score);
+        }
+      } catch (e) {
+        // Jika pass 2 gagal/timeout, hasil pass 1 tetap valid dipakai
+      }
+
+      return {
+        modelUsed: model,
+        titleId: finalTitleId,
+        titleEn: finalTitleEn,
+        theme: parsed.theme || "",
+        hint: parsed.hint || "",
+        educationalNote: parsed.educationalNote || "",
+        answersText: pairs.map((p) => `${p.name}:${p.score}`).join(", "),
+        answerCount: pairs.length
+      };
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw lastErr || new Error("Gagal menghasilkan soal dengan AI. Silakan coba klik ulang.");
+}
+
 function getAiStatus() {
   return {
     enabled: isEnabled(),
@@ -296,5 +514,6 @@ module.exports = {
   validateAnswerWithAI,
   generateCategoryWithAI,
   generateRandomCategoryWithAI,
+  generateAdminSoalWithAI,
   getAiStatus
 };

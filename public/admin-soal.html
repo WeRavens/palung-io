@@ -215,6 +215,18 @@
           </div>
         </div>
 
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;flex-wrap:wrap;margin:-0.25rem 0 0.9rem;padding:0.65rem 0.8rem;border-radius:10px;background:rgba(0,229,255,0.07);border:1px solid rgba(0,229,255,0.25);">
+          <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-ai-assist" style="background:linear-gradient(135deg,#00e5ff,#7b61ff);color:#04111d;">✨ Auto-Isi AI (Translate + Jawaban Maksimal)</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-ai-expand">➕ Perbanyak Jawaban (AI)</button>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:0.4rem;margin:0;cursor:pointer;font-size:0.78rem;color:#9cc2df;font-weight:600;">
+            <input type="checkbox" id="chk-ai-auto" checked style="width:15px;height:15px;accent-color:#00e5ff;" />
+            Otomatis isi saat selesai ketik judul
+          </label>
+        </div>
+        <div id="ai-assist-msg" class="msg" style="margin:-0.45rem 0 0.75rem;"></div>
+
         <div class="grid-2">
           <div class="field">
             <label for="inp-hint">Petunjuk / Hint (opsional)</label>
@@ -579,6 +591,103 @@
     }
 
     $("btn-cancel-edit").addEventListener("click", resetForm);
+
+    let aiAssistBusy = false;
+    let lastAutoAiTitle = "";
+
+    async function runAiAssist(mode = "full") {
+      if (aiAssistBusy) return;
+      const titleId = $("inp-title-id").value.trim();
+      const titleEn = $("inp-title-en").value.trim();
+      if (titleId.length < 4 && titleEn.length < 4) {
+        setMsg("ai-assist-msg", "❌ Isi minimal satu judul soal (Indonesia atau English) terlebih dahulu.", "err");
+        return;
+      }
+
+      aiAssistBusy = true;
+      const btnFull = $("btn-ai-assist");
+      const btnExp = $("btn-ai-expand");
+      const prevFullTxt = btnFull.textContent;
+      const prevExpTxt = btnExp.textContent;
+      btnFull.disabled = true;
+      btnExp.disabled = true;
+      if (mode === "expand") {
+        btnExp.textContent = "⏳ AI menambah jawaban...";
+        setMsg("ai-assist-msg", "⏳ AI sedang mencari tambahan jawaban & sinonim baru...", "ok");
+      } else {
+        btnFull.textContent = "⏳ AI sedang menerjemahkan & menyusun jawaban...";
+        setMsg("ai-assist-msg", "⏳ AI sedang menerjemahkan judul ke bahasa satunya & menyusun jawaban maksimal (10–100)...", "ok");
+      }
+
+      try {
+        const res = await api("/api/admin/soal/ai-assist", {
+          method: "POST",
+          body: JSON.stringify({
+            titleId,
+            titleEn,
+            existingAnswers: $("inp-answers").value,
+            mode
+          })
+        });
+
+        if (mode === "full") {
+          if (res.titleId && !$("inp-title-id").value.trim()) $("inp-title-id").value = res.titleId;
+          if (res.titleEn && !$("inp-title-en").value.trim()) $("inp-title-en").value = res.titleEn;
+          if (res.theme && allThemes.some((t) => t.id === res.theme)) $("inp-theme").value = res.theme;
+          if (res.hint && !$("inp-hint").value.trim()) $("inp-hint").value = res.hint;
+          if (res.educationalNote && !$("inp-note").value.trim()) $("inp-note").value = res.educationalNote;
+          if (res.answersText) {
+            $("inp-answers").value = res.answersText;
+            $("inp-answers").dispatchEvent(new Event("input"));
+          }
+          lastAutoAiTitle = `${$("inp-title-id").value.trim()}|${$("inp-title-en").value.trim()}`;
+          setMsg(
+            "ai-assist-msg",
+            `✨ Selesai! Judul bilingual terisi & ${res.answerCount} jawaban (skor 10–100) berhasil disusun oleh AI.`,
+            "ok"
+          );
+        } else {
+          if (res.answersText) {
+            $("inp-answers").value = res.answersText;
+            $("inp-answers").dispatchEvent(new Event("input"));
+          }
+          setMsg(
+            "ai-assist-msg",
+            `✨ +${res.addedCount || 0} jawaban baru ditambahkan! Total sekarang ${res.answerCount} jawaban unik.`,
+            "ok"
+          );
+        }
+      } catch (err) {
+        setMsg("ai-assist-msg", "❌ " + err.message, "err");
+      } finally {
+        aiAssistBusy = false;
+        btnFull.disabled = false;
+        btnExp.disabled = false;
+        btnFull.textContent = prevFullTxt;
+        btnExp.textContent = prevExpTxt;
+      }
+    }
+
+    $("btn-ai-assist").addEventListener("click", () => runAiAssist("full"));
+    $("btn-ai-expand").addEventListener("click", () => runAiAssist("expand"));
+
+    function maybeAutoTriggerAi() {
+      if (!$("chk-ai-auto").checked) return;
+      if (aiAssistBusy) return;
+      if ($("edit-id").value) return; // jangan ganggu saat sedang edit soal lama
+      const tId = $("inp-title-id").value.trim();
+      const tEn = $("inp-title-en").value.trim();
+      const hasAnswers = $("inp-answers").value.trim().length > 0;
+      if (hasAnswers) return;
+      if (tId.length < 8 && tEn.length < 8) return;
+      const sig = `${tId}|${tEn}`;
+      if (sig === lastAutoAiTitle) return;
+      lastAutoAiTitle = sig;
+      runAiAssist("full");
+    }
+
+    $("inp-title-id").addEventListener("blur", maybeAutoTriggerAi);
+    $("inp-title-en").addEventListener("blur", maybeAutoTriggerAi);
 
     window.delCat = async (id) => {
       const c = allCats.find((x) => String(x.id) === String(id));

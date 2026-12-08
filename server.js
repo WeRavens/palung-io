@@ -3021,6 +3021,33 @@ app.post("/api/admin/soal/bulk-import", requireAdminPin, async (req, res) => {
   res.json({ success: true, importedCount, updatedCount, skippedCount, cloudSynced: sync.cloudSynced, cloudError: sync.error });
 });
 
+app.post("/api/admin/soal/ai-assist", requireAdminPin, async (req, res) => {
+  try {
+    const { titleId, titleEn, existingAnswers, mode } = req.body || {};
+    const cleanId = String(titleId || "").trim();
+    const cleanEn = String(titleEn || "").trim();
+    if (cleanId.length < 4 && cleanEn.length < 4) {
+      return res.status(400).json({
+        success: false,
+        message: "Masukkan minimal satu judul soal (Indonesia atau English, minimal 4 karakter) dulu."
+      });
+    }
+    const result = await ai.generateAdminSoalWithAI({
+      titleId: cleanId,
+      titleEn: cleanEn,
+      availableThemes: getAllThemes(),
+      existingAnswers: String(existingAnswers || ""),
+      mode: mode === "expand" ? "expand" : "full"
+    });
+    return res.json({ success: true, ...result });
+  } catch (err) {
+    return res.status(502).json({
+      success: false,
+      message: err && err.message ? err.message : "Gagal menghubungi AI generator."
+    });
+  }
+});
+
 const PORT = process.env.PORT || 3000;
 (async () => {
   // Tunggu hidrasi data dari Turso Cloud selesai terlebih dahulu sebelum membuka HTTP server
