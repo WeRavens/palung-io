@@ -287,21 +287,27 @@ function parseAnswersTextPairs(rawText) {
   const entries = [];
   const seen = new Set();
   const parts = String(rawText)
+    .replace(/\*\*/g, "")
     .replace(/\r?\n/g, ",")
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
 
   for (const part of parts) {
-    const cleaned = part.replace(/^["'\[\]\-\*\d\.\)\s]+|["'\[\]\s]+$/g, "").trim();
+    const cleaned = part
+      .replace(/^["'\[\]\-\*\u2022\d\.\)\s]+|["'\[\]\s]+$/g, "")
+      .trim();
     if (!cleaned) continue;
-    const match = cleaned.match(/^(.+?)\s*:\s*(\d{1,3})$/);
+    const match =
+      cleaned.match(/^(.+?)\s*:\s*(\d{1,3})$/) ||
+      cleaned.match(/^(.+?)\s+-\s+(\d{1,3})$/) ||
+      cleaned.match(/^(.+?)\s*\((\d{1,3})\)$/);
     if (!match) continue;
     const score = Math.min(100, Math.max(10, Math.round(Number(match[2]) || 50)));
     // Jika model sempat menggabung sinonim dengan "/", pecah jadi entri terpisah dengan skor sama
     const subNames = match[1].split(/\s*\/\s*/);
     for (const rawName of subNames) {
-      const name = rawName.replace(/^["'\s]+|["'\s]+$/g, "").trim();
+      const name = rawName.replace(/^["'\*\s]+|["'\*\s]+$/g, "").trim();
       if (!name || name.length < 2 || name.length > 80) continue;
       const key = name.toLowerCase();
       if (seen.has(key)) continue;
@@ -372,36 +378,43 @@ async function generateAdminSoalWithAI({
   const isExpand = mode === "expand";
 
   async function requestExpansion(targetTitleId, targetTitleEn, currentPairs, scoreRange = "10-100") {
-    const existingNames = currentPairs.slice(0, 120).map((p) => p.name).join(", ");
+    // Kirim maksimal 65 sampel agar model reasoning tidak kehabisan token hanya untuk memindai daftar lama
+    const existingNames = currentPairs.slice(0, 65).map((p) => p.name).join(", ");
     const expSystem =
-      "Output ONLY one line starting with ANSWERS:, no extra text:\n" +
+      "Output ONLY one line starting with ANSWERS:, no extra text, no markdown:\n" +
       `ANSWERS: <comma-separated Name:Score pairs in score range ${scoreRange}, NOT repeating existing answers. ` +
-      "Include Indonesian, English, and scientific synonyms as separate entries with same score, no slashes, no duplicate words. " +
+      "Include Indonesian, English, regional, and scientific synonyms as separate entries with same score, no slashes. " +
       "Example: Chernozem:58, Black Earth:58, Mollisol:58, Tanah Hitam Stepa:58, Anthrosol:100, Tanah Rekayasa Manusia:100>";
 
-    const expUser =
-      `Title ID: ${targetTitleId || "-"}\n` +
-      `Title EN: ${targetTitleEn || "-"}\n` +
-      `Score range: ${scoreRange} (10=common, 100=ultra-rare)\n` +
-      `Already listed (DO NOT repeat): ${existingNames || "-"}\n` +
-      "Give 50 NEW real factual bilingual Name:Score entries.";
-
+    let lastErr = null;
     for (let attempt = 1; attempt <= 3; attempt++) {
+      const targetCount = attempt === 1 ? 45 : 30;
+      const expUser =
+        `Title ID: ${targetTitleId || "-"}\n` +
+        `Title EN: ${targetTitleEn || "-"}\n` +
+        `Score range: ${scoreRange} (10=common, 100=ultra-rare)\n` +
+        `Avoid repeating these (sample of ${currentPairs.length} existing): ${existingNames || "-"}\n` +
+        `Give ${targetCount} NEW real factual bilingual Name:Score entries (focus on rare, specific, regional, or scientific synonyms not listed yet).`;
+
       try {
         const { model, content } = await callCloudWorkerAI(
           [
             { role: "system", content: expSystem },
             { role: "user", content: expUser }
           ],
-          { temperature: 0.3, maxTokens: 4500, timeoutMs: 25000, reasoningEffort: "low" }
+          { temperature: attempt === 1 ? 0.35 : 0.45, maxTokens: 5500, timeoutMs: 45000, reasoningEffort: "low" }
         );
         const parsed = parseLabeledAdminResponse(content);
         const pairs = (parsed && parsed.pairs) || [];
-        if (pairs.length >= 4) return { model, pairs };
+        if (pairs.length >= 3) return { model, pairs };
+        lastErr = new Error("Respons AI kosong atau belum sesuai format pada percobaan ini.");
       } catch (e) {
-        if (attempt === 3) throw e;
+        lastErr = e && e.name === "AbortError"
+          ? new Error("Koneksi ke AI terlalu lama (timeout saat fallback provider). Silakan coba klik sekali lagi.")
+          : e;
       }
     }
+    if (lastErr) throw lastErr;
     return { model: lastUsedModel || "ai", pairs: [] };
   }
 
@@ -452,7 +465,7 @@ async function generateAdminSoalWithAI({
           { role: "system", content: fullSystem },
           { role: "user", content: fullUser }
         ],
-        { temperature: 0.25, maxTokens: 4500, timeoutMs: 25000, reasoningEffort: "low" }
+        { temperature: 0.25, maxTokens: 5500, timeoutMs: 45000, reasoningEffort: "low" }
       );
 
       const parsed = parseLabeledAdminResponse(content);
