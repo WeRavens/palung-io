@@ -2283,7 +2283,7 @@ body.keyboard-open .app-container {
 .oxygen-tip { display: block; margin-top: 0.4rem; color: var(--text-muted); font-size: 0.72rem; }
 
 /* ==================== PROGRES PENYELAM ==================== */
-.progress-card { margin: 1.1rem auto 0; max-width: 560px; padding: 0.9rem 1rem; border-radius: 14px; background: rgba(15, 40, 70, 0.55); border: 1px solid rgba(56, 189, 248, 0.3); text-align: left; }
+.progress-card { margin: 1.1rem auto 0; max-width: 560px; min-height: 58px; padding: 0.9rem 1rem; border-radius: 14px; background: rgba(15, 40, 70, 0.55); border: 1px solid rgba(56, 189, 248, 0.3); text-align: left; contain: layout style; }
 .pc-head { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
 .pc-rank { display: flex; align-items: center; gap: 0.6rem; }
 .pc-emoji { font-size: 1.9rem; }
