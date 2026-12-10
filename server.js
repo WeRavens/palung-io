@@ -999,9 +999,11 @@ function startGame(room) {
       turnCount: 0,
       eliminatedSeq: 0,
       lastEvent: null,
-      graceUsed: false
+      graceUsed: false,
+      roundTurnsRemaining: room.players.filter((p) => !p.eliminated && (p.lives || 0) > 0).length,
+      explodedInRound: false
     };
-    startPufferTurn(room, false);
+    startPufferTurn(room);
     return;
   }
 
@@ -1035,7 +1037,7 @@ function serializePufferPayload(room) {
   };
 }
 
-function startPufferTurn(room, advanceCategory = false) {
+function startPufferTurn(room) {
   if (!room || room.state !== "PLAYING" || !room.puffer) return;
   clearRoomTimers(room);
 
@@ -1047,17 +1049,25 @@ function startPufferTurn(room, advanceCategory = false) {
 
   const pf = room.puffer;
   pf.currentTyping = null;
-  if (advanceCategory || !pf.category) {
-    pf.categoryIndex += 1;
-    const pool = room.selectedCategories.length ? room.selectedCategories : getAllCategories();
-    pf.category = pool[pf.categoryIndex % pool.length];
-    pf.usedAnswers = [];
-    pf.usedDisplay = [];
-    pf.turnCount = 0;
-    room.players.forEach((p) => {
-      p.lastPufferAnswer = "";
-    });
+
+  // Cek apakah satu putaran penuh (semua pemain hidup sudah kebagian giliran) sudah selesai
+  if ((pf.roundTurnsRemaining || 0) <= 0 || !pf.category) {
+    const shouldAdvance = Boolean(pf.explodedInRound) && room.settings.pufferRotateCat !== false;
+    if (shouldAdvance || !pf.category) {
+      if (pf.category) pf.categoryIndex += 1;
+      const pool = room.selectedCategories.length ? room.selectedCategories : getAllCategories();
+      pf.category = pool[pf.categoryIndex % pool.length];
+      pf.usedAnswers = [];
+      pf.usedDisplay = [];
+      pf.turnCount = 0;
+      room.players.forEach((p) => {
+        p.lastPufferAnswer = "";
+      });
+    }
+    pf.explodedInRound = false;
+    pf.roundTurnsRemaining = alive.length;
   }
+  pf.roundTurnsRemaining = Math.max(0, (pf.roundTurnsRemaining || alive.length) - 1);
 
   // Pilih pemain hidup berikutnya secara berurutan searah lingkaran
   const allPlayers = room.players;
@@ -1195,6 +1205,7 @@ function handlePufferExplosion(room, victimId, reason = "timeout") {
     };
   }
 
+  pf.explodedInRound = true;
   broadcastRoomUpdate(room);
   io.to(room.code).emit("puffer:explode", serializePufferPayload(room));
 
@@ -1204,7 +1215,7 @@ function handlePufferExplosion(room, victimId, reason = "timeout") {
     if (alive.length <= 1) {
       finishPufferGame(room);
     } else {
-      startPufferTurn(room, room.settings.pufferRotateCat !== false);
+      startPufferTurn(room);
     }
   }, 2200);
 }
