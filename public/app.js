@@ -2829,9 +2829,8 @@ window.joinRoomByCode = function (code) {
 // Kembali ke Beranda
 document.getElementById("btn-home-logo").addEventListener("click", () => {
   if (isActiveMultiplayerMatch()) {
-    playErrorBuzz();
-    showToast("⚠️ Tidak bisa keluar saat pertandingan multiplayer sedang berlangsung!");
-    return;
+    const ok = window.confirm("Keluar dari pertandingan multiplayer saat ini?");
+    if (!ok) return;
   }
   if (currentRoom && !isLocalOfflineGame && socket) {
     socket.emit("room:leave");
